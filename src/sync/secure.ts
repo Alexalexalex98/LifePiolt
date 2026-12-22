@@ -40,10 +40,14 @@ export async function loadDeviceId(): Promise<string> {
   return id;
 }
 
+/** Vecchi server spenti: se il telefono li ha ancora in memoria si dimenticano e si usa quello della build. */
+const RETIRED = ['jhyhqxerksfrkzajsuwl'];
+export const isRetiredServer = (url?: string): boolean => RETIRED.some((r) => (url ?? '').includes(r));
+
 export type ServerConfig = { url: string; anonKey: string };
 export async function loadServerConfig(): Promise<ServerConfig> {
   const raw = await getItem(SERVER_KEY);
-  try { const p = raw ? (JSON.parse(raw) as Partial<ServerConfig>) : {}; return { url: p.url ?? '', anonKey: p.anonKey ?? '' }; } catch { return { url: '', anonKey: '' }; }
+  try { const p = raw ? (JSON.parse(raw) as Partial<ServerConfig>) : {}; if (isRetiredServer(p.url)) { await delItem(SERVER_KEY); return { url: '', anonKey: '' }; } return { url: p.url ?? '', anonKey: p.anonKey ?? '' }; } catch { return { url: '', anonKey: '' }; }
 }
 export async function saveServerConfig(c: ServerConfig): Promise<boolean> {
   if (!c.url && !c.anonKey) { await delItem(SERVER_KEY); return true; }

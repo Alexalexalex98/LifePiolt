@@ -56,6 +56,9 @@ async function userToken(refresh = false): Promise<string> {
   } catch { return ''; }
 }
 
+/** Se il server degli account non risponde non si resta appesi: dopo 4 secondi si prosegue da ospite (foto e chat funzionano lo stesso). */
+const tokenFast = (refresh = false): Promise<string> => Promise.race([userToken(refresh), new Promise<string>((r) => setTimeout(() => r(''), 4000))]);
+
 /** Piano e messaggi "completi" rimasti oggi, come li ha detti il server nell'ultima risposta (finiti, Theia risponde in modo piu' breve). */
 export let lastAiInfo: { plan: string; lite: boolean; left?: number; limit?: number } | null = null;
 
@@ -103,7 +106,7 @@ function postXhr(url: string, headers: Record<string, string>, body: string, sig
 async function post(url: string, body: string, signal: AbortSignal, refresh = false): Promise<{ r: Reply; via: string }> {
   /* l'accesso del tuo account va solo al nostro server: a un server scelto da te si manda solo la sua parola d'ordine */
   const ours = url.startsWith(DEFAULT_AI_URL) || url.startsWith(GOOGLE_AI_URL);
-  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${(ours ? await userToken(refresh) : '') || TOKEN}` };
+  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${(ours ? await tokenFast(refresh) : '') || TOKEN}` };
   try {
     const r = await fetch(url, { method: 'POST', headers, body, signal });
     return { r: { ok: r.ok, status: r.status, json: await r.json().catch(() => ({})) }, via: 'fetch' };
@@ -155,7 +158,7 @@ export async function aiChatStream(message: string, q: string | undefined, onTex
   const once = async (refresh: boolean): Promise<string | 401> => {
     const url = `${URL_BASE}/chat`;
     const ours = url.startsWith(DEFAULT_AI_URL);
-    const auth = (ours ? await userToken(refresh) : '') || TOKEN;
+    const auth = (ours ? await tokenFast(refresh) : '') || TOKEN;
     return new Promise<string | 401>((resolve, reject) => {
       const x = new XMLHttpRequest();
       x.open('POST', url);
