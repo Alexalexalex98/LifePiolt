@@ -140,7 +140,7 @@ export async function syncTrial(): Promise<void> {
  *  EXPO_PUBLIC_OAUTH_PROVIDERS (es. "google,apple" oppure "none") può restringere o forzare l'elenco. */
 export function oauthProviders(): ('google' | 'apple')[] {
   if (Platform.OS === 'web') return [];
-  const env = process.env.EXPO_PUBLIC_OAUTH_PROVIDERS;
+  const env: string | undefined = process.env.EXPO_PUBLIC_OAUTH_PROVIDERS;
   if (env !== undefined && env.trim() !== '') return env.split(',').map((x) => x.trim()).filter((x): x is 'google' | 'apple' => x === 'google' || x === 'apple');
   return Platform.OS === 'ios' ? ['apple', 'google'] : ['google'];
 }
