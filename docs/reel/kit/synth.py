@@ -44,3 +44,16 @@ def finish(voice,out):
     fade=np.minimum(1,(T-np.arange(N)/SR)/.5);mix=np.tanh(mix*1.05)*fade[:,None]
     w=wave.open(out,'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((mix/np.abs(mix).max()*.95*32767).astype('<i2').tobytes())
     print('ok',np.sqrt((V**2).mean()),np.sqrt(((L*duck[:,None]*.75)**2).mean()),np.sqrt((S**2).mean()))
+
+def base(fine,pause,p1,p2):
+    bt=60/104;ch=[(57,60,64),(53,57,60),(48,55,60),(55,59,62)];a=.0;k=0
+    while a<fine:
+        c=ch[(k//4)%4];t=tt(.5)
+        if not any(x<a<y for x,y in pause):
+            for q in range(2): add(L,(np.sin(2*np.pi*hz(c[(k+q)%3]+12)*t)+.3*np.sin(4*np.pi*hz(c[(k+q)%3]+12)*t))*np.exp(-9*t),a+q*bt/2,.09,(-.3,.3)[q])
+            if k%2==0 and a>p1: add(L,kick(),a,.3)
+            if a>p2: add(L,hat(),a+bt/2,.06,.3)
+        if k%4==0: t=tt(bt*4);add(L,sum(np.sin(2*np.pi*hz(m-12)*t) for m in c)*np.minimum(1,t/.3)*np.minimum(1,(t[-1]-t)/.4),a,.03)
+        k+=1;a+=bt
+def click():return nz(.02,1500,9000)*np.exp(-tt(.02)*220)
+def scratch(d):t=tt(d);return nz(d,2500,9000)*(.5+.5*np.sin(2*np.pi*19*t))*np.sin(np.pi*t/d)

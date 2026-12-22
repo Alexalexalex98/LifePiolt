@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../kit/pulito.css"><div id="st"><div id="gl" class="a" style="width:1080px;height:1920px"></div><div id="cam"></div><div id="ui" style="position:absolute;inset:0"></div></div><script src="words.js"></script><script src="../kit/pulito.js"></script><script>
+const G='#12a566',Y='#f2a90a';
+// A
+const num=el('<div class="a t" style="font-size:420px;line-height:460px"></div>','ui'),s1=say(),s2=say();
+// B
+const ic=logo(),s3=say(),s4=say(),s5=say();
+const sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const TI=[['Sonno',100,G,'#6a5cff','<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.500 10.500z"/>',6.64],['Movimento',95,G,'#ff7a3d','<path d="M2 12h4l3-8 5 16 3-8h5"/>',7.28],['Umore',69,Y,'#ffb400','<circle cx="12" cy="12" r="9"/><path d="M8 14.500c2 2.500 6 2.500 8 0M9 9.500v.1M15 9.500v.1"/>',8.12],['Soldi',44,RED,'#19b36b','<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.500h1.500"/>',8.72],['Relazioni',33,RED,'#ff4f88','<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.5-4 3-6 6.500-6s6 2 6.500 6M16 5.500a3.500 3.500 0 0 1 0 6.500M18 14c2 .8 3.200 2.600 3.500 5.500"/>',9.2]].map(a=>{const e=el(`<div class="a" style="width:1px;height:1px"><div class="tile" style="background:linear-gradient(150deg,${a[3]},${a[3]}dd)">${sv(a[4])}</div><div class="t it" style="font-size:88px;margin-top:22px">${a[0]}</div><div class="t n" style="font-size:150px;line-height:150px;color:${a[2]}"></div></div>`);return{e,v:a[1],s:a[5]}});
+const sc=el(`<div class="a t" style="font-size:430px;line-height:460px;color:${G}"></div>`,'ui'),c1=path('M-330 20 C-370 -170 -60 -260 200 -215 C450 -170 440 130 160 195 C-120 245 -420 190 -340 -50 C-300 -150 -170 -215 -10 -240',G,17,'ui');
+// C
+const s6=say(),H=shot('health'),HD=dim(H),HL=lift(H,[72,846,1026,142],RED),c2=path('M-75 6 C-90 -46 -10 -72 50 -52 C104 -32 96 40 30 54 C-34 66 -96 46 -78 -14',RED,11,'ui'),s7=say(),ar=path('M210 170 C300 60 250 -60 90 -70 C-20 -76 -60 10 10 40 C70 64 110 -10 40 -80 C0 -130 -60 -170 -120 -200 M-128 -138 L-124 -204 L-58 -200',RED,12,'ui');
+// D
+const F=shot('fin'),FD=dim(F),FA=lift(F,[100,1218,310,170],G),FB=lift(F,[436,1218,306,170],RED),FC=lift(F,[66,1690,1040,168],Y),s8=say(),s9=say(),und=path('M-330 0 C-150 -26 60 24 330 -10',RED,15,'ui');
+// E
+const ic2=logo(),bub=el('<div class="a bub"></div>','ui'),s10=say();
+// F
+const WL=['plan','health','task','spese','chat','fit','note'].map(n=>shot(n)),s11=say(),s12=say();
+const bar=(t)=>0;
+window.render=t=>{const blk=(t>=2.0&&t<3.4)||(t>=11.52&&t<12.36);document.body.style.background=blk||t>=25.86?'#050608':'#fff';
+ // A: il numero gira, poi il vuoto
+ if(t<3.4){const q=t>=2.0,st=Math.floor(t*15),v=10+Math.floor((Math.abs(Math.sin(st*12.9898)*43758.5)%1)*89);num.textContent=q?'?':v;num.style.color=q?'#fff':['#0c0d12',G,RED,Y][st%4];const f=(t*15)%1;T(num,{x:540,y:560+(q?0:(1-ex(f))*40),s:q?(.6+.6*back(P(t,2.0,.4)))*(1+.03*Math.sin(t*9)):.98,o:1-P(t,3.3,.1),b:q?0:(1-ex(f))*5})}else T(num,{o:0});
+ words(s1,t,0,6,{y:1080,fs:96,it:[3,6],out:1.88});words(s2,t,7,8,{y:1080,fs:124,col:'#fff',it:[8],out:3.26});
+ // B: LifePilot, Life Score e lo screenshot che sale
+ if(t>3.4&&t<6.5){const u=io(P(t,5.2,.5)),o=1-P(t,6.36,.12);T(ic,{x:540,y:L(760,330,u),s:(.3+.7*back(P(t,3.42,.4)))*L(1,.6,u),r:(1-ex(P(t,3.42,.5)))*-30,o})}else T(ic,{o:0});
+ words(s3,t,9,10,{y:1010,fs:112,it:[9],out:5.14});words(s4,t,11,14,{y:470,fs:104,it:[11,12,13],out:6.36});
+ // C (prima parte): salute sale in B, poi primo piano in C
+ const inB=t>5.2&&t<6.62,inC=t>=12.34&&t<15.5;
+ if(inB){const k=back(P(t,5.24,.55)),u=inn(P(t,6.4,.22));H.style.transformOrigin='50% 0';T(H,{x:540,y:L(2100,680,k)-u*300,s:.9*(1-u*.5),r:(1-ex(P(t,5.24,.7)))*12,o:1-u});HD.style.opacity=0;L2(HL,0)}
+ else if(inC){const k=ex(P(t,12.34,.4)),z=io(P(t,12.34,.4)),ry=(846+71)*SK+12,s=L(.86,1.22,z)*(1+.012*Math.max(0,t-13)),u=inn(P(t,15.3,.2));H.style.transformOrigin='50% 0';T(H,{x:540-u*1100,y:L(L(420,250,k),700-ry*s,z),s,o:cl(P(t,12.34,.08))});HD.style.opacity=.93*P(t,12.36,.2);L2(HL,P(t,12.98,.34),1.14)}else T(H,{o:0});
+ // tessere: una al centro alla volta, poi tutte insieme risucchiate
+ const at=TI.map(a=>a.s),n=at.filter(a=>t>=a-.12).length-1;let camx=0;at.forEach((a,i)=>{if(i)camx+=700*io(P(t,a-.2,.34))});const zo=io(P(t,9.62,.34)),su=inn(P(t,10.3,.32)),cx=L(camx,1400,zo),z=L(1.12,.29,zo);
+ TI.forEach((a,i)=>{const k=P(t,a.s-.12,.38);if(!k||t>10.7){T(a.e,{o:0});return}a.e.querySelector('.n').textContent=Math.round(a.v*io(P(t,a.s,.42)));T(a.e,{x:540+(i*700-cx)*z*(1-su),y:L(720,760,zo),s:(.4+.6*back(k))*z*(1-su*.9),r:(1-ex(k))*18+su*(i-2)*40,o:cl(k*3)*(1-P(su,.8,.2))})});
+ if(t>10.5&&t<11.52){sc.textContent=Math.round(79*io(P(t,10.54,.38)));T(sc,{x:540,y:540,s:(.3+.7*back(P(t,10.52,.36)))*(1+.02*(t-10.6))});draw(c1.p,io(P(t,10.78,.46)));T(c1.e,{x:530,y:780})}else{T(sc,{o:0});T(c1.e,{o:0})}
+ words(s5,t,21,24,{y:1130,fs:92,it:[24],out:11.4});
+ // C
+ words(s6,t,25,28,{y:850,fs:112,col:'#fff',it:[28],out:12.3});words(s7,t,t<13.62?29:33,t<13.62?32:37,{y:1130,fs:t<13.62?100:92,it:[32,37],out:15.32,col:'#0c0d12'});
+ if(inC)s7.style.cssText+=';color:#fff;text-shadow:0 4px 30px #000';
+ if(inC&&t>13.2){draw(c2.p,io(P(t,13.2,.35)));T(c2.e,{x:882,y:672,s:1.25,o:1-P(t,15.28,.1)})}else T(c2.e,{o:0});
+ if(inC&&t>14.2){draw(ar.p,io(P(t,14.25,.6)));T(ar.e,{x:560,y:960,s:.95,o:1-P(t,15.28,.1)})}else T(ar.e,{o:0});
+ // D: i soldi
+ if(t>15.3&&t<20.66){const k=ex(P(t,15.32,.45)),z1=io(P(t,16.55,.4)),z2=io(P(t,18.6,.42)),y1=(1218+85)*SK+12,y2=(1690+84)*SK+12,s=L(L(.86,1.3,z1),1.22,z2)*(1+.01*Math.max(0,t-17)),yy=L(y1,y2,z2),u=inn(P(t,20.46,.18)),px=0;F.style.transformOrigin='50% 0';T(F,{x:540+(1-k)*1100+px,y:L(430,720-yy*s,z1)-u*1500,s,r:(1-k)*8});FD.style.opacity=.93*P(t,16.6,.2);
+  L2(FA,P(t,16.95,.32),1.2,P(t,18.55,.15));L2(FB,P(t,17.84,.32),1.2,P(t,18.55,.15));L2(FC,P(t,18.92,.34),1.13)}else T(F,{o:0});
+ words(s8,t,t<16.86?38:42,t<16.86?41:45,{y:t<16.86?240:1130,fs:104,it:[41,43,45],out:18.62,col:t<16.6?'#0c0d12':'#fff'});words(s9,t,46,50,{y:1130,fs:92,it:[50],col:'#fff',out:20.44});
+ [s8,s9].forEach(e=>e.style.textShadow=t>16.6?'0 4px 30px #000':'');
+ if(t>19.75&&t<20.44){draw(und.p,ex(P(t,19.78,.4)));T(und.e,{x:520,y:835})}else T(und.e,{o:0});
+ // E
+ if(t>20.6&&t<23.3){const u=1-P(t,23.16,.12);T(ic2,{x:540,y:520,s:(.3+.5*back(P(t,20.6,.35))),o:u});const m='Hai incassato 3500 CHF e ne hai spesi 2950. Ti restano 550 CHF.',c=Math.floor(P(t,21.1,1.35)*m.length),k=back(P(t,20.84,.35));bub.innerHTML=t<21.1?'<span style="letter-spacing:.1em">•••</span>':m.slice(0,c)+`<span style="opacity:0">${m.slice(c)}</span>`;T(bub,{x:540,y:700,s:.4+.6*k,o:cl(k*2)*u});words(s10,t,51,59,{y:1130,fs:74,it:[58,59],out:23.16})}else[ic2,bub,s10].forEach(e=>T(e,{o:0}));
+ // F: tutte le schermate scorrono
+ if(t>23.2&&t<25.9){const k=ex(P(t,23.22,.6)),pr=io(P(t,23.25,2.1)),u=inn(P(t,25.55,.3));WL.forEach((e,i)=>{e.style.transformOrigin='50% 0';const x=(i-3)*L(560,520,k)+L(1250,-1180,pr)*(1),y=L(2000,640,ex(P(t,23.2+i*.035,.6)))+Math.abs(x)*.05;T(e,{x:540+x*(1-u),y:y+u*200,s:.64*(1-u*.8),r:x*.008,o:1-P(u,.7,.3)})})}else WL.forEach(e=>T(e,{o:0}));
+ words(s11,t,60,61,{y:300,fs:140,it:[61],out:25.7});words(s12,t,62,66,{y:480,fs:76,it:[66],out:25.7});
+ finale(t,25.92,26.72,27.92);
+};
+</script>
