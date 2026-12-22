@@ -13,7 +13,7 @@
 <script src="words.js"></script><script src="../kit/pulito.js"></script><script src="theia.js"></script><script>
 const at=i=>W[i].s,en=i=>W[i].e,rnd=i=>{const x=Math.sin(i*127.1+3)*43758.5;return x-Math.floor(x)};
 const A={zero:at(4)-.1,dai:at(8)-.12,th:at(13)-.3,snap:en(16)+.1,scan:at(17)-.3,cal:at(20)-.3,prot:at(22)-.25,salt:at(26)-.12,voto:at(29)-.25,stop:at(32),su:at(33),ahia:at(35)-.05,imp:at(58)-.12,calm:at(36)-.15,sera:at(38)-.1,foto:at(41)-.25,num:at(49)-.25,comm:en(54)+.12,end:at(55)-.35};
-const mk=(h,p='ui')=>el(h,p),photo=mk('<div class="full"><div class="ph"></div><div class="full sh2" style="background:linear-gradient(#05060bd9,#05060b66 38%,#05060b22 62%,#05060bb0)"></div></div>'),ph=photo.firstChild,shd=photo.lastChild;
+const mk=(h,p='ui')=>el(h,p),photo=mk('<div class="full"><div class="ph"></div><div class="full sh2" style="background:linear-gradient(#05060be0,#05060b99 34%,#05060b00 56%,#05060b55)"></div></div>'),ph=photo.firstChild,shd=photo.lastChild;
 const COL=()=>`<div class="col">${[...Array(13)].map((_,i)=>`<i style="top:${i*520}px">${i%10}</i>`).join('')}</div>`;
 // strisce: si muove l'interno
 const slot=mk(`<div class="a slot">${[0,1].map(()=>`<div class="col"><div class="in" style="position:absolute;inset:0">${[...Array(12)].map((_,i)=>`<i style="top:${i*520}px">${i%10}</i>`).join('')}</div></div>`).join('')}</div>`),IN=[...slot.querySelectorAll('.in')];
@@ -34,14 +34,13 @@ window.render=t=>{document.body.style.background='#05060b';const qk=(t>A.ahia&&t
  if(t<A.voto)bg('#eef1ff','#fff6ee');else if(t<A.imp)bg(t<A.stop?'#0b0d1c':'#c5283d',t<A.stop?'#23264a':'#ff7a59');else if(t<A.calm)bg('#fff0ea','#f3f4ff');else if(t<A.num){bg('#d9ffe9','#fdfdf4')}else bg('#eef1ff','#fff6ee');
  // 1 gancio: foto + slot che non si ferma
  const on1=t<A.scan+.9;photo.style.display=on1?'':'none';if(on1){const z=1.22-.17*ex(P(t,0,.5))+.02*t,fo=io(P(t,A.th,.45)),sh=io(P(t,A.scan+.35,.5));
-  ph.style.transform=`translate(${4*Math.sin(t*1.7)}px,${L(0,-40,fo)}px) scale(${L(z,.95,fo)})`;ph.style.filter=`blur(${L(L(9,3,P(t,0,.35)),0,fo)}px)`;shd.style.opacity=1-fo*.85;
+  ph.style.transform=`translate(${4*Math.sin(t*1.7)}px,${L(0,-40,fo)}px) scale(${L(z+[0,1,2,3,8,10].reduce((a,i)=>a+(t>at(i)?.05*Math.exp(-(t-at(i))*9):0),0)+.1*ex(P(t,A.dai,.5)),.95,fo)})`;ph.style.filter=`blur(${L(L(5,0,P(t,0,.25)),0,fo)}px)`;shd.style.opacity=1-fo*.85;
   // la foto si infila nel telefono
   const rx=L(0,258,sh),ry=L(0,597,sh),rr=L(0,258,sh),rb=L(0,1001,sh);photo.style.clipPath=sh>0?`inset(${ry}px ${rr}px ${rb}px ${rx}px round ${40*sh}px)`:'';photo.style.opacity=1-P(t,A.scan+.75,.12)}
  const so=t<A.th+.3?1-P(t,A.th,.25):t>A.voto?1:0;
- if(t<A.th+.3){const v=26,fr=P(t,A.dai,.2);spin(0,t*v,9);spin(1,t*v*1.37+3,9);T(slot,{x:540,y:L(1290,1100,P(t,A.zero,.25))+10*Math.sin(t*31),s:(.55+.45*back(P(t,-.12,.35)))*(1+.05*fr*Math.abs(Math.sin((t-A.dai)*9))),r:2*Math.sin(t*2.1),o:so})}
- else if(t>A.voto&&t<A.imp+.2){const k=P(t,A.voto,.35),lk=[A.stop-.12,A.stop+.14].map(a=>P(t,a,.32));[3,5].forEach((d,j)=>{const f=lk[j];if(f<=0)spin(j,-t*24*(1+.37*j),9);else spin(j,d+(1-ex(f))*4*(1)+(f<1?.12*Math.sin(f*9.4)*(1-f):0),(1-ex(f))*8)});T(slot,{x:540,y:900,s:(.4+.6*back(k))*(1+.1*(P(t,A.stop,.1)-P(t,A.stop+.1,.3))),o:cl(k*3)*(1-P(t,A.imp,.18))})}else T(slot,{o:0});
+ if(t>A.stop-.5&&t<A.imp+.2){const k=P(t,A.stop-.5,.25),lk=[A.stop-.12,A.stop+.14].map(a=>P(t,a,.32));[3,5].forEach((d,j)=>{const f=lk[j];if(f<=0)spin(j,-t*24*(1+.37*j),9);else spin(j,d+(1-ex(f))*4*(1)+(f<1?.12*Math.sin(f*9.4)*(1-f):0),(1-ex(f))*8)});T(slot,{x:540,y:900,s:(.4+.6*back(k))*(1+.1*(P(t,A.stop,.1)-P(t,A.stop+.1,.3))),o:cl(k*3)*(1-P(t,A.imp,.18))})}else T(slot,{o:0});
  {const o=t<A.zero?1:0;hk.style.display=o?'':'none';hk.style.transform=`scale(${1.12-.12*ex(P(t,-.03,.3))})`;[...hk.querySelectorAll('span')].forEach((e,i)=>{const k=P(t,at(i)-.04,.12),z=1-P(t,en(i),.2);e.style.transform=`translateY(${-14*k*z}px) scale(${1+.07*k*z})`})}
- words(s[1],t,4,7,{y:360,fs:150,col:'#fff',it:[7],out:A.dai-.02});words(s[2],t,8,12,{y:360,fs:112,col:'#fff',it:[10],out:A.th});
+ words(s[2],t,8,10,{y:330,fs:176,col:'#fff',it:[10],out:A.th});
  // 2 mirino, scatto
  {const k=P(t,A.th+.1,.35),f=t<A.snap+.25;T(vf,{x:540+L(-60,60,io(P(t,A.th+.2,.5)))-60*io(P(t,A.th+.7,.4)),y:1010,s:L(1.5,1,ex(k))*(1-.05*P(t,A.snap-.15,.12)),o:f?cl(k*3)*(1-P(t,A.snap,.08)):0});const d=vf.querySelector('.d'),z=(t*2)%1;d.setAttribute('r',90-34*z);d.setAttribute('opacity',1-z*.6);
   const c=t<A.snap-.09?0:t<A.snap?P(t,A.snap-.09,.09):1-P(t,A.snap+.05,.16),R=1200*(1-c);iris.innerHTML=c>0?[...Array(7)].map((_,i)=>{const a=i*51.43+c*42;return `<g transform="translate(540 960) rotate(${a})"><path d="M${R} -2400 L2600 -2400 L2600 2600 L${R} 2600 Z" fill="#0b0c12" stroke="#2b2e3b" stroke-width="5"/></g>`}).join(''):'';flash.style.opacity=t>A.snap+.02?.95*(1-ex(P(t,A.snap+.02,.5))):0}
@@ -56,12 +55,12 @@ window.render=t=>{document.body.style.background='#05060b';const qk=(t>A.ahia&&t
  TH.face(m,lx,ly,m=='open'?bl(t):0);TT(TH,x,y,sc,sq,r,o)}
  bub.style.display='none';speak(t,13,16,A.th+.12,A.snap,230,[16])||speak(t,22,25,A.prot+.05,A.salt,250,[25])||speak(t,26,28,A.salt,A.voto,250,[28])||speak(t,36,37,A.calm+.05,A.sera,200,[37])||speak(t,38,40,A.sera,A.foto,200,[40]);
  // 4 calorie: anello e contatore
- {const k=P(t,A.cal,.35),o=cl(k*3)*(1-P(t,A.prot-.06,.16)),n=ex(P(t,A.cal+.05,.95));ring.querySelector('.v').setAttribute('stroke-dasharray',`${42.7*n} 100`);T(ring,{x:540,y:900,s:.5+.5*back(k),r:(1-ex(k))*-60,o});kc.textContent=Math.round(918*n);T(kc,{x:540,y:710,s:.6+.4*back(k),o});T(kc2,{x:540,y:1010,o:o*P(t,A.cal+.3,.25)});words(s[3],t,21,21,{y:1500,fs:170,col:'#14172a',it:[21],out:A.prot-.06})}
+ {const k=P(t,A.cal,.35),o=cl(k*3)*(1-P(t,A.prot-.06,.16)),n=ex(P(t,A.cal+.05,.95));ring.querySelector('.v').setAttribute('stroke-dasharray',`${42.7*n} 100`);T(ring,{x:540,y:900,s:.5+.5*back(k),r:(1-ex(k))*-60,o});kc.textContent=918;T(kc,{x:540,y:710,s:.6+.4*back(k),o});T(kc2,{x:540,y:1010,o:o*P(t,A.cal+.3,.25)});words(s[3],t,21,21,{y:1500,fs:170,col:'#14172a',it:[21],out:A.prot-.06})}
  // 5 carte che si girano + sale che piove
  {const card=(e,a,x)=>{const k=P(t,a,.5),o=1-P(t,A.voto-.1,.16);e.style.display=k>0&&o>0?'':'none';e.style.opacity=o;e.style.transform=`translate(${x}px,${900+10*Math.sin(t*3+x)}px) perspective(1400px) rotateY(${(1-back(k))*-100}deg) scale(${.7+.3*ex(k)})`};card(c1,A.prot+.1,285);card(c2,A.salt+.05,795);
  const c=$('cv').getContext('2d');c.clearRect(0,0,1080,1920);if(t>A.salt+.15&&t<A.voto){c.globalAlpha=1-P(t,A.voto-.12,.12);G.forEach((g,i)=>{const u=t-A.salt-.15-g.d;if(u<0)return;const x=795+(g.x-640)*.95,fl=1183-Math.max(0,150-Math.abs(x-795)*.62)*cl((g.d)/.95)*.95,y=Math.min(fl,300+1900*u*u+500*u);c.save();c.translate(x,y);c.rotate(i+(y<fl?u*9:0));c.fillStyle=i%3?'#fff':'#dfe4f7';c.strokeStyle='#aab2d6';c.lineWidth=1.5;c.fillRect(-g.r,-g.r,g.r*2,g.r*2);c.strokeRect(-g.r,-g.r,g.r*2,g.r*2);c.restore()});c.globalAlpha=1}}
  // 6 voto
- words(s[4],t,29,31,{y:420,fs:170,col:'#fff',it:[31],out:A.stop-.12});{const k=P(t,A.su-.04,.3);T(cento,{x:540,y:1165,s:.4+.6*back(k),o:cl(k*3)*(1-P(t,A.imp,.15))})}words(s[5],t,35,35,{y:290,fs:240,col:'#fff',it:[35],out:A.imp});
+ words(s[4],t,29,31,{y:760,fs:210,col:'#fff',it:[31],out:A.stop-.5});{const k=P(t,A.su-.04,.3);T(cento,{x:540,y:1165,s:.4+.6*back(k),o:cl(k*3)*(1-P(t,A.imp,.15))})}words(s[5],t,35,35,{y:290,fs:240,col:'#fff',it:[35],out:A.imp});
  {const k=back(P(t,A.imp+.05,.45)),o=t>A.imp?1-P(t,A.calm-.05,.16):0;T(rep,{x:540,y:L(2100,470,k),r:(1-k)*8,o});RR.forEach((e,i)=>{const a=A.imp+.85+i*.42,q=ex(P(t,a,.4)),b=back(P(t,a+.12,.32));e.style.opacity=P(t,a,.12);e.querySelector('i').style.width=Math.max(3,RP[i][1]/RP[i][2]*100*q)+'%';const z=e.querySelector('b');z.style.transform=`scale(${b})`;z.style.transformOrigin='0 50%'})}
  words(s[9],t,58,60,{y:270,fs:128,col:'#14172a',it:[60],out:A.calm-.04});
  // 7 il parere vero dell'app
