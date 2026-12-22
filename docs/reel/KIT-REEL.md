@@ -119,4 +119,4 @@ Tutto quello che serve per girare i reel di Instagram, TikTok e YouTube Shorts. 
 
 ## Voci e licenza
 - Le voci fatte con ElevenLabs gratuito NON si possono usare per promuovere l'app, nemmeno abbonandosi dopo: vanno rigenerate con il piano a pagamento. Controllare il piano prima di generare.
-- Alternativa senza costi: Kokoro (Apache 2.0), voci italiane `im_nicola` e `if_sara`. Script in `04-busta-paga/kokoro/k.py`.
+- Voci dei reel: sempre Enea e Theia (Melania) su ElevenLabs. Le voci gratuite Kokoro sono state provate e bocciate da Alex: non usarle.

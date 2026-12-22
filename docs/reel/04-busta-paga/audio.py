@@ -1,6 +1,6 @@
 import sys,json;sys.path.insert(0,'kit')
 import synth as K;from synth import *
-T_=float(open('r5/dur.txt').read());L,S=init(T_);W=json.loads(open('r5/words.js').read()[8:]);s=lambda i:W[i]['s'];e=lambda i:W[i]['e']
+T_=float(open('r5e/dur.txt').read());L,S=init(T_);W=json.loads(open('r5e/words.js').read()[8:]);s=lambda i:W[i]['s'];e=lambda i:W[i]['e']
 B=s(6)-.12;C=s(7)-.25;D=s(14)-.2;E=s(20)-.25;F=s(27)-.3;G=s(39)-.25;H=s(45)-.3;Z=s(51)-.2
 def bass(a,m,d=.42,g=.2):t=tt(d);x=np.sin(2*np.pi*hz(m)*t)+.25*np.sin(4*np.pi*hz(m)*t);add(L,x*np.minimum(1,t/.008)*np.exp(-4.5*t),a,g)
 def pluck(a,m,g=.08,p=0):t=tt(.4);add(L,(np.sin(2*np.pi*hz(m)*t)+.35*np.sin(4*np.pi*hz(m)*t)*np.exp(-14*t)+.15*np.sin(6*np.pi*hz(m)*t)*np.exp(-30*t))*np.exp(-9*t)*np.minimum(1,t/.004),a,g,p)
@@ -53,4 +53,4 @@ add(S,whoosh(.35),H-.1,.2);pad(H,Z-H+.2,am,.035)
 for i in range(12):coinS(H+.05+.03*i,.022,(-1)**i*.5,1568)
 t=tt(.5);add(S,np.sin(2*np.pi*(620*t-420*t*t))*np.exp(-5*t)*np.minimum(1,t/.02),s(48),.12)
 rise(Z-.45,Z,.12);add(S,boom(),Z,.8);[add(S,bell(f),Z+.04+i*.04,.09) for i,f in enumerate((523,659,784,1047))];groove(Z+.02,T_-.4,[do,fa])
-finish(sys.argv[1] if len(sys.argv)>1 else 'r5/voce.wav','r5/mix.wav')
+finish(sys.argv[1] if len(sys.argv)>1 else 'r5e/voce.wav','r5e/mix.wav')
