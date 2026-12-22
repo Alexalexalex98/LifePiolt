@@ -116,3 +116,7 @@ Tutto quello che serve per girare i reel di Instagram, TikTok e YouTube Shorts. 
 - Un'istruzione, una battuta o la presentazione dell'app NON sono un gancio.
 - In ogni proposta o copione la prima riga è «GANCIO: …», con 2-3 alternative. Senza gancio non si propone, non si genera la voce e non si monta.
 - Un'idea sola per video. I reel già approvati non si toccano.
+
+## Voci e licenza
+- Le voci fatte con ElevenLabs gratuito NON si possono usare per promuovere l'app, nemmeno abbonandosi dopo: vanno rigenerate con il piano a pagamento. Controllare il piano prima di generare.
+- Alternativa senza costi: Kokoro (Apache 2.0), voci italiane `im_nicola` e `if_sara`. Script in `04-busta-paga/kokoro/k.py`.

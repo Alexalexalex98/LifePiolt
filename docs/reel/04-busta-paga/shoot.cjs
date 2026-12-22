@@ -1,0 +1,6 @@
+const {chromium}=require('/opt/node-tools/node_modules/playwright');(async()=>{const dir=__dirname,mode=process.argv[2];const b=await chromium.launch({args:['--allow-file-access-from-files','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const mk=async()=>{const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()=='error'&&console.log('CON',m.text().slice(0,300)));await p.goto('file://'+dir+'/index.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(600);await p.evaluate(()=>render(0,1));return p};
+const s=async(p,t,o,q)=>{await p.evaluate(([t,q])=>render(t,q),[t,q]);await p.screenshot({path:o,type:'jpeg',quality:96})};
+if(mode=='t'){const a=process.argv.slice(3);let i=0;await Promise.all([1,2,3,4].map(async()=>{const p=await mk();while(i<a.length){const t=a[i++];await s(p,+t,`${dir}/f/t_${t}.jpg`,1)}}))}
+else{const A=+process.argv[3],Z=+process.argv[4];let i=A;const T0=Date.now();await Promise.all([1,2,3,4].map(async()=>{const p=await mk();while(i<Z){const n=i++;await s(p,n/30,`${dir}/f/${String(n).padStart(4,'0')}.jpg`,3)}}));console.log('frames',A,Z,(Date.now()-T0)/1000)}
+await b.close()})();
