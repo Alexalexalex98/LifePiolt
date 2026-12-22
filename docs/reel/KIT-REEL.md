@@ -109,3 +109,10 @@ Tutto quello che serve per girare i reel di Instagram, TikTok e YouTube Shorts. 
 - **Fatto:** il kit, le 9 schermate, gli script, i testi.
 - **Posso fare su richiesta:** una pagina d'attesa semplice, altre schermate (anche con dati diversi), voice-over con testi più lunghi o in altre lingue, versioni corte da 10 secondi.
 - **Non posso fare:** registrare lo schermo del tuo telefono, creare gli account social, pubblicare per te, né generare video o musica (non ho accesso agli strumenti video).
+
+## Reel: il gancio viene SEMPRE prima (regola di Alex, non farsela ripetere)
+- Ogni reel nuovo parte da un gancio nei primi 2 secondi: scritta grande a schermo, detta dalla voce e con un'immagine che ferma il dito.
+- Il gancio parla direttamente a chi guarda, di solito con una domanda su di sé (esempio di Alex: «Quanto bene stai mangiando?»), e la risposta arriva solo più avanti nel video.
+- Un'istruzione, una battuta o la presentazione dell'app NON sono un gancio.
+- In ogni proposta o copione la prima riga è «GANCIO: …», con 2-3 alternative. Senza gancio non si propone, non si genera la voce e non si monta.
+- Un'idea sola per video. I reel già approvati non si toccano.
