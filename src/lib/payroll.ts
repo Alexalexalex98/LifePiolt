@@ -342,7 +342,11 @@ export function parseContract(text: string): Partial<Contract> | null {
 export const PAYSLIP_PROMPT = 'Questa è la foto o la scansione di una busta paga (cedolino). Rispondi SOLO con un oggetto JSON, senza testo prima o dopo: {"mese":"YYYY-MM mese di competenza","lordo":0,"netto":0,"ore":null,"valuta":"EUR oppure CHF"}. "lordo" è il totale delle competenze lorde, "netto" è l\'importo netto in busta (netto a pagare). Metti null per ciò che non trovi: non inventare nulla.';
 export function parsePayslip(text: string): { month?: string; gross?: number; net?: number; hours?: number; currency?: 'EUR' | 'CHF' } | null {
   const j = json(text); if (!j) return null;
-  const month = typeof j.mese === 'string' && validMonth(j.mese.trim()) ? j.mese.trim() : undefined;
+  // l'AI a volte aggiunge il nome («2026-10 ottobre») o scrive 10/2026: senza il mese giusto il confronto con le ore sparisce
+  const raw = typeof j.mese === 'string' ? j.mese : '';
+  const ym = raw.match(/(?<!\d)(\d{4})[-/.](\d{1,2})(?!\d)/); const my = raw.match(/(?<![\d/.-])(\d{1,2})[-/.](\d{4})(?!\d)/);
+  const guess = ym ? `${ym[1]}-${ym[2]!.padStart(2, '0')}` : my ? `${my[2]}-${my[1]!.padStart(2, '0')}` : '';
+  const month = validMonth(guess) ? guess : undefined;
   const gross = num(j.lordo); const net = num(j.netto); const hours = num(j.ore);
   const cur = txt(j.valuta, 5).toUpperCase();
   if (!month && !gross && !net) return null;

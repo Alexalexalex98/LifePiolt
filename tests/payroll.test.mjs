@@ -92,6 +92,8 @@ test('lettura contratto: la RAL si divide per le mensilità solo se ci sono entr
 test('lettura busta paga', () => {
   const r = parsePayslip('{"mese":"2026-10","lordo":"2.000,00","netto":1580.5,"ore":160}');
   assert.equal(r.month, '2026-10'); assert.equal(r.gross, 2000); assert.equal(r.net, 1580.5); assert.equal(r.hours, 160);
+  for (const m of ['2026-10 ottobre', '10/2026', 'ottobre 10/2026', '2026/10']) assert.equal(parsePayslip(JSON.stringify({ mese: m, netto: 1 })).month, '2026-10');
+  for (const m of ['2026-13', '20/2026', '2026']) assert.equal(parsePayslip(JSON.stringify({ mese: m, netto: 1 })).month, undefined);
   assert.equal(parsePayslip('{"mese":"ottobre"}'), null); assert.equal(parsePayslip('boh'), null);
 });
 test('lettura del foglio ore: orari, ferie, giorni senza anno, righe vuote scartate', () => {
