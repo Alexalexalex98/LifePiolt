@@ -73,6 +73,21 @@ elif D_=='a10':
     X(J);groove(J,K_,[fa,do],108,1,1,1,1);[(sw(s(k)-.03,.28,.1),po(s(k),540+110*i,.32),be(s(k)+.06,(1047,1319,1568)[i],.06)) for i,k in enumerate((78,79,80))];X(s(82)-.05);po(s(82)+.04,500,.3);be(s(86),1568,.08)
     for i,k in enumerate((87,88,89,91)):add(S,boom(),s(k)-.03,.22);po(s(k)-.03,360+55*i,.28)
     pad(K_,FINE-K_+.2,am,.035);finale(FINE,[fa,do],108,1)
+elif D_=='a11':
+    B,C,D,E,F,G,H,I,J,K_,M,N=[s(i)-g for i,g in((7,.14),(10,.12),(12,.1),(19,.12),(20,.1),(23,.12),(25,.1),(33,.12),(36,.1),(41,.14),(45,.08),(46,.14))]
+    ch=[do,so,am,fa]
+    groove(0,B,[am,fa],112,1,1,1,2)
+    for a,f in((.03,560),(s(2)-.08,640),(s(3)-.08,520),(s(4)-.03,700),(s(5)+.04,600),(s(6)+.07,760)):po(a,f,.26)
+    rise(B-.35,B+.1,.1);sw(B,.5,.16);[po(B+.1+i*.05,900-70*i,.14) for i in range(7)];po(B+.42,330,.4);be(s(9),1319,.09);pad(B,C-B+.1,do,.035)
+    for i,(a,b) in enumerate(((C,D),(E,F),(G,H),(I,J))):X(a);po(a+.04,460+60*i,.34);pad(a,b-a+.1,ch[i],.045);bass(a,ch[i][0]-24)
+    X(D);groove(D,E,[do,so],112,1,1,1,2);[po(D+.06+i*.1,480+70*i,.24) for i in range(4)];sw(s(16)-.12,.45,.15);[wood(s(16)+.28+i*.05,360+60*i,.2) for i in range(4)];be(s(18)+.08,1568,.08)
+    X(F);groove(F,G,[am,fa],112,1,1,1,2);po(F+.2,480,.28);[po(F+.15+i*.1,420+45*i,.09) for i in range(9)];be(s(22),1319,.08)
+    X(H);groove(H,I,[fa,do,so],112,1,1,1,2);po(H+.05,520,.3);po(H+.17,640,.2);po(s(26)-.04,500,.28);[po(s(28)+i*.09,380+50*i,.12) for i in range(10)];be(s(32),1319,.08)
+    X(J);groove(J,K_,[am,so],112,1,1,1,2);po(J+.1,480,.28);add(S,boom(),s(39)-.05,.5);[coinS(s(39)+i*.09,.06,0,1760+200*i) for i in range(4)]
+    X(K_);pad(K_,M-K_,am,.04);[po(K_+.04+i*.09,460+80*i,.3) for i in range(4)];[wood(s(42)+i*.1,420+50*i,.16) for i in range(4)];rise(M-.5,M,.16)
+    add(S,boom(),M,.8);[be(M+.02+i*.05,f,.09) for i,f in enumerate((523,784,1047,1568))];groove(M,N,[do],112,1,1,1,2)
+    X(N);pad(N,FINE-N+.2,am,.04);[po(N+.07+i*.085,(420,560,480,640,520,700)[i%6],.16) for i in range(13)]
+    [add(S,boom(),s(k)-.03,.2) for k in(47,48,51)];finale(FINE,[do,fa],112,2)
 elif D_=='a7':
     B,C,D,D2,E,F=s(5)-.15,s(6)-.15,s(13)-.15,s(15)-.12,s(18)-.15,s(23)-.12
     groove(0,B,[am,fa],96,1,0,1,2);be(.02,1319,.09)
