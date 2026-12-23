@@ -133,5 +133,5 @@ Tutto quello che serve per girare i reel di Instagram, TikTok e YouTube Shorts. 
 
 ## Reel che spiegano (richiesta di Alex)
 - Un reel di sezione deve far capire le funzioni principali, quelle che convincono a installare l'app: non basta incuriosire.
-- Le tiene insieme una sola domanda: parte nel gancio e trova risposta alla fine (esempio: 08-finanza-completo).
+- Le tiene insieme una sola domanda: parte nel gancio e trova risposta alla fine (esempio: 08-finanza-completo, 09-fitness-completo).
 - Solo funzioni verificate nell'app, con schermate vere.
