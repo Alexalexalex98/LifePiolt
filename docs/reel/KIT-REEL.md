@@ -130,3 +130,8 @@ Tutto quello che serve per girare i reel di Instagram, TikTok e YouTube Shorts. 
 - Ingredienti: parole in grassetto + corsivo, freccia a pennello col ricciolo, pillole che cambiano forma e colore, cursore, calendario scuro, linee rosse che collegano, emoji grandi, una parola alla volta su nero, Theia sempre presente.
 - Motore in `kit-mano/`; ogni reel ha la sua `regia.js` (05-fitness, 06-finanza, 07-plan). Provini: `node kit-mano/shoot2.cjs <cartella> t <secondi>` (creare prima la sottocartella `f`).
 - Emoji: Fluent Emoji 3D (pacchetto `@lobehub/fluent-emoji-3d`, licenza MIT).
+
+## Reel che spiegano (richiesta di Alex)
+- Un reel di sezione deve far capire le funzioni principali, quelle che convincono a installare l'app: non basta incuriosire.
+- Le tiene insieme una sola domanda: parte nel gancio e trova risposta alla fine (esempio: 08-finanza-completo).
+- Solo funzioni verificate nell'app, con schermate vere.
