@@ -6,3 +6,6 @@
 - Un'istruzione, una battuta o la presentazione dell'app NON sono un gancio.
 - In ogni proposta o copione la prima riga è «GANCIO: …», con 2-3 alternative. Senza gancio non si propone, non si genera la voce e non si monta.
 - Un'idea sola per video. I reel già approvati non si toccano.
+- La voce chiude con la domanda finale. Mai dire «Link in bio».
+- Voci: sempre Enea e Theia (Melania) su ElevenLabs, piano a pagamento.
+- Animazioni: stile piatto e pulito come Ariele D'Amici e i primi reel (vedi KIT-REEL.md). Mai 3D.

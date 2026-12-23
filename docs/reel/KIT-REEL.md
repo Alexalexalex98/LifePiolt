@@ -120,3 +120,13 @@ Tutto quello che serve per girare i reel di Instagram, TikTok e YouTube Shorts. 
 ## Voci e licenza
 - Le voci fatte con ElevenLabs gratuito NON si possono usare per promuovere l'app, nemmeno abbonandosi dopo: vanno rigenerate con il piano a pagamento. Controllare il piano prima di generare.
 - Voci dei reel: sempre Enea e Theia (Melania) su ElevenLabs. Le voci gratuite Kokoro sono state provate e bocciate da Alex: non usarle.
+
+## Finale (regola di Alex)
+- La voce chiude con la domanda finale rivolta a chi guarda. Mai più dire «Link in bio» a voce.
+
+## Stile delle animazioni (regola di Alex)
+- Riferimento: i video di Ariele D'Amici e i primi reel. **Niente 3D**: il reel fitness in 3D è stato bocciato.
+- Sfondo bianco o nero, molto vuoto, un elemento alla volta al centro, camera che scivola piano e stacchi netti.
+- Ingredienti: parole in grassetto + corsivo, freccia a pennello col ricciolo, pillole che cambiano forma e colore, cursore, calendario scuro, linee rosse che collegano, emoji grandi, una parola alla volta su nero, Theia sempre presente.
+- Motore in `kit-mano/`; ogni reel ha la sua `regia.js` (05-fitness, 06-finanza, 07-plan). Provini: `node kit-mano/shoot2.cjs <cartella> t <secondi>` (creare prima la sottocartella `f`).
+- Emoji: Fluent Emoji 3D (pacchetto `@lobehub/fluent-emoji-3d`, licenza MIT).

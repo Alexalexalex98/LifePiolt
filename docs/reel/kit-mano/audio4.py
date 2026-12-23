@@ -1,0 +1,71 @@
+# musica ed effetti dei reel 5, 6, 7: python3 kit/audio3.py r6|r7|r8
+import sys,json;sys.path.insert(0,'kit')
+import synth as K;from synth import *
+D_=sys.argv[1];T_=float(open(D_+'/dur.txt').read());L,S=init(T_);W=json.loads(open(D_+'/words.js').read()[8:].split(',FINE=')[0]);FINE=float(open(D_+'/words.js').read().split('FINE=')[1]);s=lambda i:W[i]['s']
+def bass(a,m,d=.42,g=.2):t=tt(d);x=np.sin(2*np.pi*hz(m)*t)+.25*np.sin(4*np.pi*hz(m)*t);add(L,x*np.minimum(1,t/.008)*np.exp(-4.5*t),a,g)
+def pluck(a,m,g=.08,p=0):t=tt(.4);add(L,(np.sin(2*np.pi*hz(m)*t)+.35*np.sin(4*np.pi*hz(m)*t)*np.exp(-14*t))*np.exp(-9*t)*np.minimum(1,t/.004),a,g,p)
+def pad(a,d,ch,g=.02):
+    t=tt(d);env=np.minimum(1,t/.35)*np.minimum(1,(t[-1]-t)/.35)
+    for m in ch:
+        for dt in(-.0025,.0025):add(L,np.sin(2*np.pi*hz(m)*(1+dt)*t)*env,a,g,(-.4,.4)[dt>0])
+def rise(a,b,g=.12):d=b-a;t=tt(d);add(S,nz(d,500,6000)*(t/d)**3,a,g)
+def coinS(a,g=.05,p=0,f=2093):t=tt(.4);add(S,(np.sin(2*np.pi*f*t)+.6*np.sin(2*np.pi*f*1.5*t))*np.exp(-10*t)*np.minimum(1,t/.002),a,g,p)
+def wood(a,f=320,g=.25,p=0):t=tt(.12);add(S,(np.sin(2*np.pi*f*t)+.5*np.sin(2*np.pi*f*2.7*t))*np.exp(-42*t)+.25*nz(.12,600,4000)*np.exp(-90*t),a,g,p)
+wsh=lambda a,g=.18,d=.4:add(S,whoosh(d),a,g)
+po=lambda a,f=600,g=.3:add(S,pop(f),a,g)
+be=lambda a,f=1047,g=.07:add(S,bell(f),a,g)
+am,fa,do,so,em,dm=(57,60,64),(53,57,60),(60,64,67),(55,59,62),(52,55,59),(50,53,57)
+def groove(a,b,chs,bpm,k_=1,cl_=1,arp=1,st=0):
+    bt=60/bpm;k=0;x=a
+    while x<b-.1:
+        c=chs[(k//4)%len(chs)]
+        if k%4==0:pad(x,min(bt*4+.3,b-x+.2),c)
+        if arp:
+            for q in range(4):
+                if x+q*bt/4<b:pluck(x+q*bt/4,c[((k*4+q)*(1+st))%3]+12*(1+(q==(2,1,3)[st])),.045,(-.5,.2,.5,-.2)[q])
+        bass(x+(bt/2 if k%4==3 else 0),c[0]-24)
+        if st==1:bass(x+bt*.75,c[2]-24,.2,.12)
+        if k_:add(L,kick(),x,.36);add(L,hat(),x+bt/2,.07,.3)
+        if cl_ and k%2:add(L,clap(),x,.1)
+        k+=1;x+=bt
+def finale(Z,ch,bpm,st):
+    rise(Z-.45,Z);add(S,boom(),Z,.8);[be(Z+.04+i*.04,f,.09) for i,f in enumerate((523,659,784,1047))];groove(Z+.02,T_-.3,ch,bpm,st=st)
+
+def sw(a,d=.42,g=.13,p=0):t=tt(d);add(S,nz(d,1800,7500)*np.sin(np.pi*t/d)**1.5*(.75+.25*np.sin(2*np.pi*9*t)),a,g,p)
+def ck(a,g=.5):add(S,K.click(),a,g);po(a+.02,900,.16)
+def curva(a,g=.09):[po(a+i*.04,700+70*i,g) for i in range(3)]
+X=lambda a:wsh(a-.1,.17,.32)
+if D_=='a6':
+    B,C,D,E,E2,F,G,H=s(6)-.12,s(10)-.15,s(14)-.05,s(19)-.12,s(22)-.1,s(25)-.15,s(32)-.2,s(41)-.12
+    groove(0,B,[am,fa],100,1,0)
+    for a in(.42,.86,1.3):po(a+.03,430,.28);sw(a+.34,.22,.2)
+    sw(.25,.22,.2);X(B);po(B+.03,560,.3);groove(B,E,[do,so,am,fa],100);curva(s(6));be(s(9),1319);sw(s(9)+.12,.3)
+    X(C);po(C+.03,480,.28);po(s(11)-.04,640,.24);[po(s(11)+.13+i*.09,760+90*i,.16) for i in range(3)];ck(s(13)+.24)
+    sw(D+.02,.42);po(s(17)-.05,520,.34);X(s(17)-.05);be(s(18)+.1,1047,.05)
+    for i in(19,20,21):add(S,boom(),s(i)-.03,.22);po(s(i)-.03,380+60*(i-19),.34)
+    X(E2);groove(E2,F,[fa,so],100);po(E2+.05,500,.28);sw(s(24)+.05,.32);X(F);pad(F,s(27)-F,am,.035);po(F+.04,600,.3);[wood(F+.1+i*.25,600+(i%2)*120,.09) for i in range(10)];po(s(27)-.08,460,.28);groove(s(27)-.1,G,[am,fa],100,1,0);po(s(29)-.05,700,.25);be(s(31),1319,.06)
+    X(G);groove(G,H,[do,so,am],100);[(sw(s(k)-.42,.45),po(s(k)-.04,540+110*i,.32),be(s(k),(784,880,1047)[i],.045)) for i,k in enumerate((37,38,40))];[wsh(s(k)-.2,.13,.4) for k in(38,40)]
+    X(H);pad(H,FINE-H+.2,am,.035);po(H+.16,440,.26);ck(s(44)+.1,.6);be(s(44)+.16,1568,.08);finale(FINE,[do,fa],100,0)
+elif D_=='a7':
+    B,C,D,D2,E,F=s(5)-.15,s(6)-.15,s(13)-.15,s(15)-.12,s(18)-.15,s(23)-.12
+    groove(0,B,[am,fa],96,1,0,1,2);be(.02,1319,.09)
+    for i in range(9):wsh(.3+i*.17,.1,.35);coinS(.3+i*.17,.03,(-1)**i*.5,1760+90*i)
+    X(B);po(B+.04,560,.3);po(B+.2,760,.24);curva(s(5));groove(B,D,[fa,do,so,am],96,1,1,1,2);sw(s(5)+.75,.6)
+    po(C+.04,460,.3);po(C+.14,600,.2)
+    for i,k in enumerate((9,10,11,12)):sw(s(k)-.38,.45,.13,(-1)**i*.3);po(s(k)-.04,520+90*i,.34);coinS(s(k)+.16,.045,0,1760+120*i);wsh(s(k)-.15,.1,.35)
+    wsh(D-.55,.18,.5);pad(D,D2-D+.2,am,.04);po(s(13),400,.32);po(s(14),620,.26);add(S,boom(),s(14)-.03,.35)
+    X(D2);groove(D2,F,[fa,so,do],96,1,1,1,2);po(D2+.07,520,.28);sw(s(17)+.02,.35,.17)
+    X(E);po(E+.04,480,.32);sw(s(19)-.1,.45);[(coinS(s(19)+.25+i*.2,.07,0,1568+190*i),wood(s(19)+.25+i*.2,220,.22)) for i in range(3)];po(s(20)-.06,640,.28);be(s(22),1319,.08)
+    for i,k in enumerate((23,26,27)):add(S,boom(),s(k)-.03,.24);po(s(k)-.03,380+60*i,.3)
+    pad(F,FINE-F+.2,am,.035);[wsh(s(27)+i*.1,.1,.35) for i in range(4)];finale(FINE,[fa,do],96,2)
+else:
+    B,C,C2,D,D2,E,F=s(5)-.15,s(7)-.15,s(11)-.12,s(14)-.15,s(17)-.12,s(19)-.15,s(25)-.12
+    for i in range(int(B/.0834)):po(i*.0834,300+35*(i%4),.075)
+    [wood(i*.25,(620,470)[i%2],.2) for i in range(9)];groove(0,B,[em,am],104,1,0,1,1);rise(B-.6,B,.12)
+    X(B);pad(B,s(6)-B,do,.03);[po(s(6)-.2+i*.035,440+30*i,.12) for i in range(12)];be(s(6)+.25,1319,.08);groove(s(6)-.05,E,[do,so,am,fa],104,1,1,1,1)
+    X(C);[(wsh(s(8)-.1+i*.17,.09,.3),po(s(8)+.1+i*.17,460+60*i,.24)) for i in range(4)];po(s(10)+.38,560,.24);ck(s(13)+.05,.6);be(s(13)+.14,1319,.08)
+    X(D);[(sw(s(k)-.42,.46),po(s(k)-.04,540+110*i,.32),be(s(k),(784,880,1047)[i],.045)) for i,k in enumerate((14,15,16))];[wsh(s(k)-.2,.12,.4) for k in(15,16)];X(D2);po(D2+.05,520,.32)
+    X(E);pad(E,F-E+.2,am,.045);[po(E-.05+i*.1,400+60*i,.18) for i in range(3)];po(s(21)-.03,500,.3);[be(s(23)+i*.11,f,.08) for i,f in enumerate((784,988,1175,1568))];sw(s(24)+.12,.35)
+    for i,k in enumerate((25,27,28)):add(S,boom(),s(k)-.03,.24);po(s(k)-.03,380+60*i,.3)
+    [po(s(27)-.03+i*.13,620+90*i,.24) for i in range(4)];pad(F,FINE-F+.2,am,.035);finale(FINE,[do,so],104,1)
+finish(D_+'/voce.wav',D_+'/mix.wav')
