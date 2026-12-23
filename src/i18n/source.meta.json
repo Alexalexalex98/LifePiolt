@@ -1,5 +1,5 @@
 {
- "count": 20049,
+ "count": 20063,
  "byFile": {
   "src/app/(tabs)/activity.tsx": 19,
   "src/app/(tabs)/adminReports.tsx": 19,
@@ -32,7 +32,7 @@
   "src/app/(tabs)/extraCheck.tsx": 18,
   "src/app/(tabs)/fasting.tsx": 11,
   "src/app/(tabs)/fitnessBody.tsx": 23,
-  "src/app/(tabs)/fitnessCook.tsx": 27,
+  "src/app/(tabs)/fitnessCook.tsx": 43,
   "src/app/(tabs)/fitnessDay.tsx": 39,
   "src/app/(tabs)/fitnessDiary.tsx": 59,
   "src/app/(tabs)/fitnessExercise.tsx": 31,
@@ -853,5 +853,5 @@
   "src/sync/transport.ts": 2,
   "src/widgets/now.tsx": 3
  },
- "withPlaceholders": 2517
+ "withPlaceholders": 2524
 }

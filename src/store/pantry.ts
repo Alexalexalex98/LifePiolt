@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 
-import { addStock, consume, norm, stockGrams, syncShopping, type Line, type PantryItem, type ShopItem, type Unit } from '@/lib/fitness/pantry';
+import { addStock, consume, norm, syncShopping, type Line, type PantryItem, type ShopItem, type Unit } from '@/lib/fitness/pantry';
 import { shoppingList } from '@/lib/fitness/aiPlan';
+import { haveOf } from '@/lib/fitness/cooking';
 import { DEFAULT_MEAL_ALERT, type MealAlertCfg } from '@/lib/fitness/mealStock';
 import { generatePlan, type PlanDay, type PlanPrefs } from '@/lib/fitness/mealPlan';
 import { uid } from '@/lib/format';
@@ -104,7 +105,7 @@ export const usePantry = create<State>()(persisted<State>('pantry', (set, get) =
     shopForPlan: (days = 7) => {
       const plan = get().plan; if (!plan) return [];
       const have = new Map<string, number>();
-      for (const it of get().items) if (it.foodId) have.set(it.foodId, (have.get(it.foodId) ?? 0) + stockGrams(it));
+      for (const id of new Set(plan.flat().flatMap((m) => m.items.map((i) => i.foodId)))) have.set(id, haveOf(id, get().items).grams);
       const list = shoppingList(plan, (new Date().getDay() + 6) % 7, Math.min(7, Math.max(1, days)), get().prefs.people ?? 1, have);
       for (const x of list) get().addShop(x.name, x.grams, 'g');
       return list;

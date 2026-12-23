@@ -7289,5 +7289,19 @@
 "Prima di comprare, aspetta ventiquattro ore: se lo vuoi ancora, allora vale.": "قبل الشراء، انتظر أربعًا وعشرين ساعة: إن كنت لا تزال تريده، فهو يستحق.",
 "Prima di dormire, due minuti. Cosa ho fatto? Cosa sposto a domani? C'è qualcosa che mi pesa e che posso scrivere per toglierlo dalla testa? Una nota breve vale più di un'ora di buoni propositi.": "قبل النوم، دقيقتان. ماذا فعلت؟ ماذا أؤجل إلى الغد؟ هل هناك ما يثقل عليّ ويمكنني كتابته لإخراجه من رأسي؟ ملاحظة قصيرة تساوي أكثر من ساعة من النوايا الحسنة.",
 "Prima di pagare vedi un riepilogo e confermi. L'operazione versa i LifePoints e dopo la conferma finale non si annulla. Per seminari e servizi i LifePoints restano bloccati fino alla fine dell'evento.": "قبل الدفع ترى ملخصًا وتؤكد. تودع العملية LifePoints ولا يمكن إلغاؤها بعد التأكيد النهائي. بالنسبة للندوات والخدمات تبقى LifePoints محجوزة حتى نهاية الحدث.",
-"Prima di partire": "قبل المغادرة"
+"Prima di partire": "قبل المغادرة",
+"{0} g di fibre: negli ultimi giorni erano poche": "{0} غ من الألياف: كانت قليلة في الأيام الأخيرة",
+"{0} g di proteine: oggi te ne mancano {1} g": "{0} غ من البروتين: ينقصك اليوم {1} غ",
+"{0} kcal: oggi te ne restano {1}": "{0} سعرة: يتبقى لك اليوم {1}",
+"Consigliati per te": "موصى به لك",
+"Dimagrire": "إنقاص الوزن",
+"Dimmi il tuo obiettivo e metto in cima i piatti più adatti a te.": "أخبرني بهدفك وسأضع الأطباق الأنسب لك في الأعلى.",
+"Leggero: {0} kcal": "خفيف: {0} سعرة",
+"Mantenere": "الحفاظ على الوزن",
+"Negli ultimi giorni poche proteine: {0} g su {1}": "بروتين قليل في الأيام الأخيرة: {0} غ من {1}",
+"Obiettivo: {0}. Guardo anche cosa hai mangiato oggi e negli ultimi giorni.": "الهدف: {0}. أنظر أيضًا إلى ما أكلته اليوم وفي الأيام الأخيرة.",
+"Pochi grassi saturi: negli ultimi giorni erano troppi": "دهون مشبعة قليلة: كانت كثيرة في الأيام الأخيرة",
+"Poco sale: negli ultimi giorni era troppo": "ملح قليل: كان كثيرًا في الأيام الأخيرة",
+"Sostanzioso: {0} kcal": "مشبع: {0} سعرة",
+"Vuoi un consiglio su misura?": "هل تريد اقتراحًا يناسبك؟"
 }

@@ -1,26 +1,22 @@
 /** «Cosa cucino?» (modulo PURO): confronta una ricetta con il frigo, dice cosa manca e quali piatti si possono fare con quello che c'è. */
+import { kinFactor } from './foodKin.ts';
 import { FOOD } from './nutrition.ts';
 import { stockGrams, type PantryItem } from './pantry.ts';
 
 export type RecipeLike = { id: string; name: string; method: string; items: { foodId: string; grams: number }[] };
-export type IngStatus = { foodId: string; name: string; need: number; have: number; missing: number; /** si usa un alimento simile (stessa famiglia) */ similar?: boolean; /** si dà per scontato che sia in casa */ staple?: boolean };
+export type IngStatus = { foodId: string; name: string; need: number; have: number; missing: number; /** si usa un alimento simile */ similar?: boolean; /** si dà per scontato che sia in casa */ staple?: boolean };
 
 /** Ingredienti che si danno per scontati (sale, acqua, olio, spezie…): non si contano come mancanti. */
-const STAPLE = /^(sale|acqua|pepe|olio|aceto|spezie|brodo|zucchero|peperoncino|origano|basilico|prezzemolo|aglio|alloro|rosmarino|salvia|noce-moscata|farina|lievito|vino|limone)/;
+const STAPLE = /^(sale|acqua|pepe|olio|aceto|spezie|brodo|zucchero|peperoncino|origano|basilico|prezzemolo|aglio|alloro|rosmarino|salvia|noce-moscata|farina|lievito|vino|limone)(?=-|$)/;
 export const isStaple = (foodId: string) => STAPLE.test(foodId);
-const family = (id: string) => id.split('-')[0];
-const isRaw = (id: string) => /(cruda|crudo|crudi|secch)/.test(id);
 
-/** Quanto ne hai per questo ingrediente: lo stesso alimento, oppure della stessa famiglia (il crudo vale circa 2,5 volte il cotto in peso). */
+/** Quanto ne hai per questo ingrediente: lo stesso alimento, oppure uno equivalente (con la resa tra crudo e cotto). */
 export function haveOf(foodId: string, items: PantryItem[]): { grams: number; similar: boolean } {
   let exact = 0, near = 0;
   for (const it of items) {
     if (!it.foodId) continue;
     if (it.foodId === foodId) exact += stockGrams(it);
-    else if (family(it.foodId) === family(foodId)) {
-      const factor = isRaw(it.foodId) && !isRaw(foodId) ? 2.5 : !isRaw(it.foodId) && isRaw(foodId) ? 0.4 : 1;
-      near += stockGrams(it) * factor;
-    }
+    else near += stockGrams(it) * kinFactor(it.foodId, foodId);
   }
   return { grams: Math.round(exact + near), similar: exact === 0 && near > 0 };
 }

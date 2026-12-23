@@ -7,13 +7,31 @@ import { Body, Btn, Card, H, Input, Page, Pill, Row, Sheet, TabRow } from '@/com
 import { useTheme } from '@/hooks/use-theme';
 import { t as tl } from '@/i18n/core';
 import { cookable, recipeStatus, type RecipeLike } from '@/lib/fitness/cooking';
+import { rankForYou, type Why } from '@/lib/fitness/cookFor';
 import { RECIPES, matchRecipes } from '@/lib/fitness/foodDb';
+import { dayOf, periodStats, sumTotals } from '@/lib/fitness/mealInsights';
 import { FOOD, NUTRITION_DISCLAIMER, macrosFor, sumMacros } from '@/lib/fitness/nutrition';
 import { Icon } from '@/lib/icons';
 import { go } from '@/lib/nav';
 import { useFitness } from '@/store/fitness';
 import { usePantry } from '@/store/pantry';
 import { toast } from '@/store/toast';
+
+const GOAL = { dimagrire: 'Dimagrire', mantenere: 'Mantenere', massa: 'Mettere massa' } as const;
+/** Perché questo piatto: una frase con i numeri veri del piatto e della giornata. */
+function whyText(w: Why): string {
+  const [a, b] = w.n;
+  switch (w.id) {
+    case 'proteine': return tl('{0} g di proteine: oggi te ne mancano {1} g', a, b);
+    case 'proteine-poche': return tl('Negli ultimi giorni poche proteine: {0} g su {1}', a, b);
+    case 'fibre': return tl('{0} g di fibre: negli ultimi giorni erano poche', a);
+    case 'saturi': return tl('Pochi grassi saturi: negli ultimi giorni erano troppi');
+    case 'sale': return tl('Poco sale: negli ultimi giorni era troppo');
+    case 'leggero': return tl('Leggero: {0} kcal', a);
+    case 'energia': return tl('Sostanzioso: {0} kcal', a);
+    default: return tl('{0} kcal: oggi te ne restano {1}', a, b);
+  }
+}
 
 /** «Cosa cucino?»: scegli un piatto (ricetta e cosa manca) oppure guarda cosa puoi preparare con quello che hai in frigo. */
 export default function Cook() {
@@ -26,6 +44,11 @@ export default function Cook() {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<RecipeLike | null>(null);
   const can = useMemo(() => cookable(RECIPES, items, servings), [items, servings]);
+  const forYou = useMemo(() => {
+    if (!fit.body || !can.now.length) return [];
+    const now = Date.now(); const today = dayOf(now);
+    return rankForYou(can.now.map((x) => x.r), { body: fit.body, today: sumTotals(fit.meals.filter((m) => dayOf(m.ts) === today).map((m) => m.macros)), trend: periodStats(fit.meals, fit.water ?? {}, now, 7) });
+  }, [fit.body, fit.meals, fit.water, can.now]);
   const found = q.trim() ? matchRecipes(q, 20).map((x) => x.recipe) : RECIPES.slice(0, 20);
   const st = open ? recipeStatus(open, items, servings) : null;
 
@@ -61,6 +84,23 @@ export default function Cook() {
       {tab === 'Con quello che ho' ? (
         items.length ? (
           <>
+            {forYou.length && fit.body ? (
+              <Card accent={FIT}>
+                <H>{tl('Consigliati per te')}</H>
+                <Body small muted>{tl('Obiettivo: {0}. Guardo anche cosa hai mangiato oggi e negli ultimi giorni.', tl(GOAL[fit.body.goal]))}</Body>
+                {forYou.map((x) => (
+                  <Pressable key={x.r.id} accessibilityRole="button" accessibilityLabel={x.r.name} onPress={() => setOpen(x.r)} style={{ marginTop: 12 }}>
+                    <Row><View style={{ flex: 1 }}><Body bold>{x.r.name}</Body>{x.why.map((w) => <Body key={w.id} small color={FIT}>{whyText(w)}</Body>)}</View><Icon name="chevron" size={18} color={t.muted} /></Row>
+                  </Pressable>
+                ))}
+              </Card>
+            ) : !fit.body && can.now.length ? (
+              <Card>
+                <Body bold>{tl('Vuoi un consiglio su misura?')}</Body>
+                <Body small muted style={{ marginTop: 4 }}>{tl('Dimmi il tuo obiettivo e metto in cima i piatti più adatti a te.')}</Body>
+                <Btn style={{ marginTop: 10 }} small ghost title={tl('Imposta l\'obiettivo')} onPress={() => go('fitnessMeal')} />
+              </Card>
+            ) : null}
             <H>{tl('Puoi cucinarli adesso')}</H>
             {can.now.length ? can.now.slice(0, 25).map((x) => row(x.r)) : <Card><Body muted>{tl('Con il frigo di adesso nessun piatto completo. Guarda quelli a cui manca poco.')}</Body></Card>}
             {can.soon.length ? (

@@ -1,5 +1,6 @@
 /** Frigo virtuale e lista della spesa (modulo PURO): scorte, scontrino, consumi, confronto con il piano. Le quantità dei pezzi sono stime (1 pezzo = una porzione tipica). */
-import { FOOD, searchFoods, type Food } from './nutrition.ts';
+import { kinFactor, matchGrocery } from './foodKin.ts';
+import { FOOD, type Food } from './nutrition.ts';
 
 export type Unit = 'g' | 'ml' | 'pz';
 export type PantryItem = { id: string; name: string; foodId?: string; qty: number; unit: Unit; /** sotto questa quantità finisce nella lista della spesa */ min: number; addedAt: number };
@@ -10,35 +11,36 @@ export const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 /** L'alimento del database più simile al nome sullo scontrino (o nulla se non c'è un riscontro). */
-export function matchFood(name: string): Food | undefined {
-  const q = norm(name).replace(/\b(bio|conf|kg|gr?|ml|cl|lt?|pz|x\d+)\b/g, ' ').replace(/\d+/g, ' ').replace(/\s+/g, ' ').trim();
-  if (q.length < 3) return undefined;
-  return searchFoods(q, 1)[0];
-}
+export const matchFood = (name: string): Food | undefined => matchGrocery(name);
 
 /** Grammi (o ml) di una scorta; i pezzi valgono una porzione tipica dell'alimento. */
 export const stockGrams = (it: Pick<PantryItem, 'qty' | 'unit' | 'foodId'>): number => (it.unit === 'pz' ? it.qty * (it.foodId ? FOOD(it.foodId)?.portion ?? 100 : 100) : it.qty);
 
 export function defaultMin(qty: number, unit: Unit): number { return unit === 'pz' ? 1 : Math.max(20, Math.round(qty * 0.2)); }
 
+/** Voci generiche: prodotti diversi che nel database sono la stessa cosa (due merendine di marche diverse) restano righe separate. */
+const GROUPED = new Set(['snack-al-cioccolato', 'patatine-in-sacchetto', 'patatine-paprika']);
 /** Aggiunge una riga alle scorte: se c'è già lo stesso alimento (o lo stesso nome) somma la quantità. */
 export function addStock(items: PantryItem[], line: Line, id: string, now: number): PantryItem[] {
   const food = matchFood(line.name);
   const key = norm(line.name);
-  const i = items.findIndex((x) => x.unit === line.unit && ((food && x.foodId === food.id) || norm(x.name) === key));
+  const i = items.findIndex((x) => x.unit === line.unit && ((food && !GROUPED.has(food.id) && x.foodId === food.id) || norm(x.name) === key));
   if (i >= 0) return items.map((x, k) => (k === i ? { ...x, qty: r1(x.qty + line.qty) } : x));
   return [{ id, name: line.name.trim().slice(0, 60), ...(food ? { foodId: food.id } : {}), qty: r1(line.qty), unit: line.unit, min: defaultMin(line.qty, line.unit), addedAt: now }, ...items];
 }
 
-/** Toglie dalle scorte ciò che si è mangiato (grammi di un alimento). Non va mai sotto zero. */
+/** Toglie dalle scorte ciò che si è mangiato (grammi di un alimento, anche se in frigo c'è crudo e si è mangiato cotto). Non va mai sotto zero. */
 export function consume(items: PantryItem[], foodId: string, grams: number): PantryItem[] {
   let left = grams;
-  const out = items.map((x) => {
-    if (x.foodId !== foodId || left <= 0) return x;
-    const have = stockGrams(x);
-    const take = Math.min(have, left); left -= take;
-    const qty = x.unit === 'pz' ? r1(x.qty - take / (FOOD(foodId)?.portion ?? 100)) : r1(x.qty - take);
-    return { ...x, qty: Math.max(0, qty) };
+  const out = [...items];
+  /* prima lo stesso alimento, poi quelli equivalenti */
+  for (const exact of [true, false]) out.forEach((x, i) => {
+    if (!x.foodId || left <= 0 || (x.foodId === foodId) !== exact) return;
+    const f = kinFactor(x.foodId, foodId);
+    if (!f) return;
+    const take = Math.min(stockGrams(x) * f, left); left -= take;
+    const qty = x.unit === 'pz' ? x.qty - take / f / (FOOD(x.foodId)?.portion ?? 100) : x.qty - take / f;
+    out[i] = { ...x, qty: Math.max(0, r1(qty)) };
   });
   return out;
 }
@@ -64,6 +66,8 @@ export const FRIDGE_PROMPT = 'Foto del contenuto di un frigo o di una dispensa. 
 /** Ripulisce il nome letto da uno scontrino: pesi e volumi diventano quantita', via prezzi, codici e sigle dei supermercati. */
 export function tidyReceiptLine(name: string, qty: number, unit: Unit): { name: string; qty: number; unit: Unit } {
   let n = name.replace(/\s+/g, ' ').trim(); let q = qty; let u = unit;
+  /* «0.766» nella colonna della quantità è un peso in chili: non esistono 0,766 pezzi */
+  if (q > 0 && q < 20 && Math.abs(q * 2 - Math.round(q * 2)) > 0.001 && (u === 'pz' || q < 5)) { q = Math.round(q * 1000); u = u === 'ml' ? 'ml' : 'g'; }
   const w = /(?:^|\s)(\d+(?:[.,]\d+)?)\s?(kg|g|gr|ml|cl|l|lt)\b/i.exec(n);
   if (w) {
     const v = Number(w[1]!.replace(',', '.')); const k = w[2]!.toLowerCase();

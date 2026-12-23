@@ -8185,5 +8185,19 @@
 "Respira, non inarcare la schiena": "呼吸し、背中を反らさない",
 "Respira: inspira inarcando, espira arrotondando": "呼吸：息を吸って反らし、吐いて丸める",
 "Respira: la maggior parte delle urgenze può aspettare cinque minuti.": "呼吸しましょう。ほとんどの緊急事態は5分待てます。",
-"Responsabile": "担当者"
+"Responsabile": "担当者",
+"{0} g di fibre: negli ultimi giorni erano poche": "食物繊維 {0} g:ここ数日は少なめでした",
+"{0} g di proteine: oggi te ne mancano {1} g": "たんぱく質 {0} g:今日はあと {1} g 必要です",
+"{0} kcal: oggi te ne restano {1}": "{0} kcal:今日の残りは {1}",
+"Consigliati per te": "あなたへのおすすめ",
+"Dimagrire": "減量",
+"Dimmi il tuo obiettivo e metto in cima i piatti più adatti a te.": "目標を教えてください。あなたに合う料理を上に表示します。",
+"Leggero: {0} kcal": "軽め:{0} kcal",
+"Mantenere": "維持",
+"Negli ultimi giorni poche proteine: {0} g su {1}": "ここ数日はたんぱく質が少なめ:{1} g 中 {0} g",
+"Obiettivo: {0}. Guardo anche cosa hai mangiato oggi e negli ultimi giorni.": "目標:{0}。今日とここ数日の食事も参考にします。",
+"Pochi grassi saturi: negli ultimi giorni erano troppi": "飽和脂肪が少なめ:ここ数日はとりすぎでした",
+"Poco sale: negli ultimi giorni era troppo": "塩分控えめ:ここ数日はとりすぎでした",
+"Sostanzioso: {0} kcal": "しっかり:{0} kcal",
+"Vuoi un consiglio su misura?": "あなたに合った提案がほしいですか?"
 }

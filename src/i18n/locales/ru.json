@@ -7886,5 +7886,19 @@
 "Scendi piegando i gomiti all'indietro": "Опускайтесь, сгибая локти назад",
 "Schede dei contenuti": "Карточки с контентом",
 "Schede di vocabolario": "Карточки со словарём",
-"schema piu' nuovo del supportato": "схема новее поддерживаемой"
+"schema piu' nuovo del supportato": "схема новее поддерживаемой",
+"{0} g di fibre: negli ultimi giorni erano poche": "{0} г клетчатки: в последние дни её было мало",
+"{0} g di proteine: oggi te ne mancano {1} g": "{0} г белка: сегодня не хватает ещё {1} г",
+"{0} kcal: oggi te ne restano {1}": "{0} ккал: на сегодня остаётся {1}",
+"Consigliati per te": "Рекомендуем вам",
+"Dimagrire": "Похудеть",
+"Dimmi il tuo obiettivo e metto in cima i piatti più adatti a te.": "Укажите цель, и самые подходящие блюда будут вверху.",
+"Leggero: {0} kcal": "Лёгкое: {0} ккал",
+"Mantenere": "Поддерживать вес",
+"Negli ultimi giorni poche proteine: {0} g su {1}": "В последние дни мало белка: {0} г из {1}",
+"Obiettivo: {0}. Guardo anche cosa hai mangiato oggi e negli ultimi giorni.": "Цель: {0}. Также учитываю, что вы ели сегодня и в последние дни.",
+"Pochi grassi saturi: negli ultimi giorni erano troppi": "Мало насыщенных жиров: в последние дни их было слишком много",
+"Poco sale: negli ultimi giorni era troppo": "Мало соли: в последние дни её было слишком много",
+"Sostanzioso: {0} kcal": "Сытное: {0} ккал",
+"Vuoi un consiglio su misura?": "Хотите совет специально для вас?"
 }
