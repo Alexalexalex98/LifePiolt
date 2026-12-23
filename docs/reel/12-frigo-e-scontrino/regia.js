@@ -1,20 +1,20 @@
 const S1=s(9)-.12,S2=s(14)-.14,S3=s(17)-.12,S4=s(31)-.12,S5=s(41)-.1,S6=s(45)-.12,S7=s(54)-.12,S8=s(58)-.12,V=s(63)-.16;
 const VI='#6b4dff',GI='#ffd21f',VE='#12a84c',AR='#ff7a1f',RO='#ff4d4d';
 const box=(A,css,h='')=>el(`<div class="a" style="${css}">${h}</div>`,A.q.id);
-const foto=(A,f)=>{const g=box(A,'width:1080px;height:1918px;margin:-959px 0 0 -540px;background:url(fr.jpg) center/cover');A.fn(t=>T(g,f(t)));return g};
 const velo=(A,css)=>box(A,'left:-200px;width:1480px;'+css);
 const disco=(A,c,x,y,z,col,f)=>{const g=box(A,`width:${z}px;height:${z}px;margin:${-z/2}px 0 0 ${-z/2}px;border-radius:50%;background:${col};box-shadow:0 14px 26px #0003`,`<img src="../kit/emo/${c}.webp" style="position:absolute;left:14%;top:14%;width:72%;height:72%">`);A.fn(t=>T(g,f(t)));return g};
 // sportello piatto: ruota sul cardine a sinistra. k=0 chiuso, 1 aperto
 const porta=(A,x,y,w,h,col,f,inv=1)=>{const g=el(`<div class="a" style="width:${w}px;height:${h}px;transform-origin:0 50%;background:${col};border-radius:26px;box-shadow:inset 0 0 0 10px #ffffff40"><div style="position:absolute;right:${w*.06}px;top:${h*.36}px;width:${w*.035}px;height:${h*.28}px;border-radius:30px;background:#9aa3b8"></div><img src="${LOGO}" style="position:absolute;left:${w*.31}px;top:${h*.34}px;width:${w*.38}px;filter:invert(${inv})"></div>`,A.q.id);A.fn(t=>{const k=f(t);g.style.transform=`translate(${x}px,${y}px) scaleX(${Math.cos(k*1.52)}) skewY(${-k*13}deg)`;g.style.filter=`brightness(${1-.2*k})`;g.style.opacity=k>.985?0:1});return g};
 const PR=[230,310,385,455,530,610,695,780,870,960,1050,1140,1228,1318,1405,1495,1585,1670,1755,1840].map(y=>y/2296);
 const carta=(A,w,f)=>{const h=w*1.418+70,g=box(A,`width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;filter:drop-shadow(0 26px 30px #0004)`,`<div style="position:absolute;inset:0;background:#fff url(sc.jpg) 0 30px/${w}px auto no-repeat;clip-path:polygon(0 0,100% 0,${[...Array(25)].map((_,i)=>`${100-i*100/24}% ${i%2?100:97.8}%`).join()})"></div>`);A.fn(t=>T(g,f(t)));return g};
-// GANCIO: lo sportello si apre sulla foto vera
-scena(0,S1,'#dfe5ee',[[0,540,900,1.0],[s(5),540,900,1.02],[S1,540,900,1.08]],A=>{const no=s(5)-.05;
- foto(A,t=>({x:540,y:950,s:1.04+.16*ex(P(t,no,.5)),r:t>no?1.2*Math.sin((t-no)*7)*Math.exp(-(t-no)*2):0}));
- velo(A,'top:-200px;height:860px;background:linear-gradient(#000c 50%,#0000)');velo(A,'top:1200px;height:900px;background:linear-gradient(#0000,#000c 35%)');
- porta(A,-60,-140,1200,2180,'#2f5bff',t=>.3+.7*ex(P(t,-.12,.75)),0);
- A.tx([[{t:-1},'Hai'],[{t:-1},'il'],[{t:-1},'frigo']],540,215,165);A.tx([[{t:-1},'pieno,','i']],540,400,235,{col:GI});
- A.tx([[4,'e'],[5,'non'],[6,'sai']],540,1420,140);A.tx([[7,'cosa'],[8,'cucinare?','i']],540,1580,142,{col:GI})});
+// GANCIO: frigo disegnato, pieno zeppo, che si apre
+const DENTRO=[['1f951','1f95b','1f9c0','1f345','1f96c'],['1f95a','1f357','1fad0','1f96a','1f955'],['1f952','1f35e','1f957','1f9c5','1f372']];
+scena(0,S1,'#2f5bff',[[0,540,900,1.0],[s(5),540,900,1.02],[S1,540,900,1.05]],A=>{const no=s(5)-.05,X=50,Y0=515,W_=980,H=815;
+ box(A,`left:${X}px;top:${Y0}px;width:${W_}px;height:${H}px;border-radius:56px;background:#eef2f8;box-shadow:0 34px 60px #0005`,`<div style="position:absolute;inset:24px;border-radius:38px;background:#cfe6f7"></div>${[0,1,2].map(i=>`<div style="position:absolute;left:24px;right:24px;top:${252+i*250}px;height:16px;background:#fff;box-shadow:0 7px 0 #a9cbe3"></div>`).join('')}`);
+ DENTRO.forEach((r,i)=>r.forEach((c,n)=>{const h=i*5+n;A.em(c,160+n*190,Y0+162+i*250,196,{mv:t=>{const a=Math.max(0,t-no-(n*.03)),b=t>.25?Math.max(0,t-.25-h*.018):9;return[0,-46*Math.abs(Math.sin(a*8))*Math.exp(-a*2.2)*(a>0?1:0)-30*Math.abs(Math.sin(b*9))*Math.exp(-b*4),1,7*Math.sin(a*12+h)*Math.exp(-a*1.6)*(a>0?1:0)]}})}));
+ porta(A,X,Y0,W_,H,'#eef2f8',t=>.42+.58*ex(P(t,-.08,.7)));
+ A.tx([[{t:-1},'Hai'],[{t:-1},'il'],[{t:-1},'frigo']],540,185,165);A.tx([[{t:-1},'pieno,','i']],540,365,230,{col:GI});
+ A.tx([[4,'e'],[5,'non'],[6,'sai']],540,1435,140);A.tx([[7,'cosa'],[8,'cucinare?','i']],540,1595,142,{col:GI})});
 // foto allo scontrino
 const PX=540,PY=1120;
 scena(S1,S2,GI,[[S1,540,900,1.08],[S1+.35,540,900,1.0],[S2,540,900,1.05]],A=>{const sc=s(11)+.12;
@@ -75,7 +75,7 @@ scena(S8,V,'#eafff2',[[S8,540,900,1.05],[S8+.3,540,900,1.0],[V,540,900,1.05]],A=
  A.card('s8.png',[28,276,362,473],540,1040,940,{in:S8+.05,r:18});
  [303,350,397,443].forEach((y,i)=>{const g=box(A,`width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:${VE};box-shadow:0 10px 18px #0004`,'<svg width="104" height="104"><path d="M29 54L46 71L77 36" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>');A.fn(t=>T(g,{x:90,y:1040+(y-374.5)*940/334,s:Math.max(.001,spr(t,s(59)+i*.12,1.8,8))}))});
  A.th([[S8,'happy']],{x:540,y:1590,s:.8,in:S8+.1})});
-scena(V,99,'#000',[[V,540,900,1.08],[V+.4,540,900,1.0],[FINE,540,900,1.06]],A=>{foto(A,t=>({x:540,y:950,s:1.04}));velo(A,'top:-200px;height:2400px;background:#0009');
- const PI=[['1f357',GI],['1f957',RO],['1f373','#2f8bff'],['1f35d',VE],['1f951',AR],['1f345',VI]];PI.forEach(([c,col],i)=>disco(A,c,0,0,250,'#fff',t=>{const w=i/6*6.283+t*.9;return{x:540+330*Math.cos(w),y:960+330*Math.sin(w),s:Math.max(.001,spr(t,V+.06+i*.06,1.6,8)),r:8*Math.sin(t*4+i)}}));
+scena(V,99,'#2f5bff',[[V,540,900,1.08],[V+.4,540,900,1.0],[FINE,540,900,1.06]],A=>{
+ const PI=[['1f357',GI],['1f957',RO],['1f373',VI],['1f35d',VE],['1f951',AR],['1f345',VI]];PI.forEach(([c,col],i)=>disco(A,c,0,0,250,'#fff',t=>{const w=i/6*6.283+t*.9;return{x:540+330*Math.cos(w),y:960+330*Math.sin(w),s:Math.max(.001,spr(t,V+.06+i*.06,1.6,8)),r:8*Math.sin(t*4+i)}}));
  A.th([[V,'open'],[s(67),'happy']],{x:540,y:960,s:.82,in:V+.05});
  A.tx([[63,'E'],[64,'tu,','i']],540,260,240);A.tx([[65,'cosa'],[66,'cucini']],540,1470,150);A.tx([[67,'stasera?','i']],540,1625,210,{col:GI})});
