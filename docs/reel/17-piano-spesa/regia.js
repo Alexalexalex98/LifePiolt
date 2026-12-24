@@ -8,7 +8,7 @@ scena(0,B,'#ff5b3d',[[0,540,900,1.0],[s(4),540,900,1.02],[B,540,900,1.05]],A=>{c
  dieta(A,640,t=>({x:L(540,-80,mv(t)),y:L(1130,1500,mv(t)),r:L(-3,-16,mv(t))+1.2*Math.sin(t*5),s:L(1.1,.8,mv(t))}));
  const X=600,Y=1170,fr=frigo(A,{w:640,items:F3,f:t=>({x:L(1700,X,mv(t)),y:Y,r:(1-mv(t))*10})});
  [[0,.8,'1f95b'],[1,.8,'1f96c'],[2,.52,'1f951'],[2,.84,'1f955']].forEach(([r,x,c],i)=>{const[a,b]=fr.pos(r,x);buco(A,X+a,Y+b,150,s(6)-.1+i*.2,c)});
- A.tx([[{t:-1},'Hai'],[{t:-1},'una'],[{t:-1},'dieta,','i']],540,225,165,{col:'#fff'});A.tx([[{t:-1},'ma'],[{t:-1},'manca'],[{t:-1},'qualcosa?','i']],540,395,112,{col:GI})});
+ A.tx([[{t:-1},'Hai'],[{t:-1},'una'],[{t:-1},'dieta,','i']],540,225,150,{col:'#fff'});A.tx([[{t:-1},'ma'],[{t:-1},'manca'],[{t:-1},'qualcosa?','i']],540,390,101,{col:GI})});
 app(B,C,9);
 // unisce: tre cerchi che si incontrano
 scena(C,D,'#fff',[[C,540,900,1.1],[C+.3,540,900,1.0],[D,540,900,1.05]],A=>{const u=t=>io(P(t,s(17)+.1,.45));A.tx([[12,'unisce'],[13,'unisce']].slice(1),540,240,190,{mode:'c'});
@@ -16,7 +16,8 @@ scena(C,D,'#fff',[[C,540,900,1.1],[C+.3,540,900,1.0],[D,540,900,1.05]],A=>{const
   A.fn(t=>{const k=spr(t,s(i)-.08,1.6,8),q=u(t);T(g,{x:L(x,540+(x-540)*.62,q),y:L(y,980+(y-980)*.62,q),s:Math.max(.001,k)*(1+.08*Math.sin(3.14*q)),o:t<s(i)-.08?0:1})})});
  A.th([[C,'open'],[s(17)+.3,'happy']],{x:540,y:1760,s:.85,in:C+.05,lx:t=>5*Math.sin(t*5)})});
 // il piano del nutrizionista entra nell'app
-scena(D,E,'#fff',[[D,540,900,1.0],[E,540,900,1.05]],A=>{const go=s(22)+.12;fono(A,'p2.png',560,t=>({x:540,y:1200+(1-spr(t,D+.02,1.4,8))*900,s:1+.05*Math.exp(-7*Math.max(0,t-go-.42))*(t>go+.42)}));
+scena(D,E,'#fff',[[D,540,900,1.0],[E,540,900,1.05]],A=>{const go=s(22)+.12,ph=fono(A,'p1.png',560,t=>({x:540,y:1200+(1-spr(t,D+.02,1.4,8))*900,s:1+.05*Math.exp(-7*Math.max(0,t-go-.42))*(t>go+.42)}));
+ {const n=document.createElement('img');n.src='p2.png';n.style.cssText='position:absolute;left:0;top:0;width:100%';ph.querySelector('.sc').appendChild(n);A.fn(t=>n.style.opacity=P(t,go+.42,.12))}
  ric(A,'piano.png',560,1.02,t=>{const k=spr(t,s(20)-.1,1.3,8),u=io(P(t,go,.45));return{x:540,y:L(960-(1-k)*900,1150,u),r:L(L(14,-3,Math.min(1,k)),0,u),s:L(1.15,.2,u),o:u>=1||t<s(20)-.1?0:1}});
  A.tx([[18,'Dammi'],[19,'il'],[20,'piano']],540,215,132,{mode:'c'});A.tx([[21,'del'],[22,'nutrizionista','i']],540,380,134,{mode:'c',col:RO});A.th([[D,'open'],[go+.3,'happy']],{x:910,y:1790,s:.7,in:D+.05})});
 // oppure lo preparo io
