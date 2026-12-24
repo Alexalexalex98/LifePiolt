@@ -129,6 +129,42 @@ elif D_=='a14':
     X(F);groove(F,G,[do,so],100);po(F+.05,500,.28);po(s(31)-.05,700,.2);ck(s(32)+.08,.6);be(s(32)+.14,1568,.09)
     X(G);groove(G,H,[am,fa],100,1,0);po(s(36)-.07,360,.32);sw(s(37)-.05,.34);po(s(38),640,.28);wsh(s(39)-.1,.15,.35);[be(s(40)+i*.13,(1319,1568)[i%2],.08) for i in range(4)]
     X(H);pad(H,FINE-H+.2,am,.035);po(H+.03,520,.28);po(s(43)+.02,420,.26);ck(s(47)+.4,.6);be(s(47)+.46,1568,.08);finale(FINE,[do,fa],100,0)
+elif D_ in('a15','a16','a17','a18'):
+    # finale «scrivi un commento»: il campo arriva, si scrive, parte l'invio; la musica resta fino in fondo
+    def comm(Z,i_,da,n,chs,bpm,st,v=9):
+        X(Z);groove(Z,T_-.25,chs,bpm,1,1,1,st);po(Z+.04,500,.28);wsh(i_,.12,.4);po(i_+.12,420,.24);sw(i_+.35,.35)
+        for k in range(n):wood(da+k/v,520+70*(k%3),.07)
+        be(da+n/v+.05,1319,.07);be(da+n/v+.17,1568,.07)
+    if D_=='a15':
+        B,C,D,E,F,G,H,I,J=[s(i)-g for i,g in((7,.12),(10,.1),(16,.12),(21,.12),(24,.1),(29,.12),(34,.1),(38,.05),(42,.13))];ch=[am,fa,do,so]
+        [wood(.08+i*.085,170+25*(i%2),.12) for i in range(10)];pad(0,B+.2,am,.035);wsh(s(5)-.05,.2,.45);add(S,boom(),s(5)-.03,.35);[po(s(5)+i*.025,360+45*i,.1) for i in range(11)];[be(s(6)-.05+i*.12,880+90*i,.06) for i in range(3)]
+        X(B);po(B+.04,560,.3);curva(s(7));be(s(9),1319);groove(B,G,ch,102);X(C);[po(C+.12+i*.09,420+45*i,.12) for i in range(11)]
+        X(D);wsh(s(18)-.05,.1,.35);ck(s(20)+.4,.7);X(E);[po(E+.2+i*.24,520+90*i,.3) for i in range(3)]
+        X(F);[wsh(F+i*.09,.08,.3) for i in range(3)];[(po(s(26)+i*.17,680-90*i,.3),wood(s(26)+i*.17,300-40*i,.16)) for i in range(3)]
+        X(G);pad(G,H-G+.2,am,.04);[wood(G+.2+i*.17,420-28*i,.13) for i in range(8)]
+        X(H);[be(s(35)-.05+i*.13,(1319,1568)[i%2],.09) for i in range(4)];groove(H,J,[fa,so],102,1,0);ck(s(37)+.12,.7);X(I);po(I+.04,560,.3);sw(s(41)+.12,.3,.2);be(s(41)+.3,1568,.08);comm(J,s(43)-.05,s(47),10,[do,so,am,fa],102,0)
+    elif D_=='a16':
+        B,C,D,E,F,G,H,I=[s(i)-g for i,g in((9,.12),(12,.08),(18,.12),(21,.12),(24,.12),(28,.12),(31,.1),(35,.13))]
+        [sw(i*.165,.13,.13) for i in range(int(B/.165))];[wood(i*.165,560,.05) for i in range(int(B/.165))];groove(0,B,[am,fa],106,1,0,1,1);rise(B-.6,B,.12)
+        X(B);po(B+.04,560,.3);curva(s(9));be(s(11),1319);groove(B,F,[do,so,am,fa],106,1,1,1,1);X(C);sw(s(14)-.05,.18,.2);sw(s(14)+.06,.18,.2);po(s(16)-.06,640,.32);ck(s(17)+.1,.7)
+        X(D);wsh(D+.12,.14,.4);ck(s(20)+.34,.7);X(E);[(po(E+.05+i*.16,440+70*i,.28),be(E+.33+i*.16,1047+80*i,.04)) for i in range(6)]
+        X(F);groove(F,H,[fa,so],106,1,1,1,1);[wood(F+i*.06,230+40*(i%2),.12) for i in range(9)];[po(s(25)+.3+i*.13,420+80*i,.3) for i in range(3)]
+        X(G);ck(s(30)+.4,.7);X(H);groove(H,I,[am,fa],106,1,1,1,1);[(sw(H+.3+i*.13,.12,.1),po(H+.32+i*.13,560+60*i,.18)) for i in range(5)];comm(I,s(36)-.05,s(43),12,[do,so,am,fa],106,1)
+    elif D_=='a17':
+        B,C,D,E,F,G,H=[s(i)-g for i,g in((9,.12),(12,.08),(17,.12),(22,.1),(27,.12),(30,.1),(34,.14))]
+        pad(0,B+.2,am,.035);[wsh(x,.16,.4) for x in(.02,1.02,s(6)+.06)];[(wood(x+.12,140,.4),add(S,boom(),x+.12,.25)) for x in(.62,1.5)];[be(s(7)+i*.14,784-100*i,.07) for i in range(2)]
+        X(B);po(B+.04,560,.3);curva(s(9));be(s(11),1319);groove(B,E,[fa,do,so,am],98,1,1,1,2);X(C);[po(s(14)-.05+i*.12,460+80*i,.28) for i in range(4)]
+        X(D);[(po(D+.2+i*.13,500+60*i,.18),be(D+.22+i*.13,1047+70*i,.03)) for i in range(7)];X(E);groove(E,H,[am,fa,do,so],98,1,1,1,2);[po(E+.3+i*.12,420+60*i,.24) for i in range(6)]
+        X(F);po(F+.05,520,.3);sw(s(29)-.03,.35);X(G);[(sw(s(32)-.08+i*.13,.2,.16),po(s(32)+.05+i*.13,560+70*i,.16)) for i in range(4)];be(s(33),1568,.08)
+        [po(H+.55+i*.1,480+60*i,.2) for i in range(3)];[po(s(40)-.1+i*.32,560+110*i,.32) for i in range(3)];comm(H,s(38)-.05,s(40),17,[do,so,am,fa],98,2)
+    else:
+        B,C,D,E,F,G,G2,H=[s(i)-g for i,g in((9,.12),(12,.08),(18,.12),(23,.12),(27,.12),(33,.1),(39,.12),(43,.14))]
+        groove(0,s(3)-.05,[do],104,1,0,1,0);wsh(s(3)-.05,.2,.45);pad(s(3)-.05,B-s(3)+.2,am,.04);[(po(s(6)-.1+i*.2,520-60*i,.3),wood(s(6)-.1+i*.2,220,.2)) for i in range(4)]
+        X(B);po(B+.04,560,.3);curva(s(9));be(s(11),1319);groove(B,E,[do,so,am,fa],104);X(C);[po(s(k)-.08,460+110*i,.34) for i,k in enumerate((14,15,17))];wsh(s(17)+.1,.18,.45);be(s(17)+.5,1568,.08)
+        X(D);po(D+.05,480,.28);sw(s(20)-.1,.3);wsh(s(22)+.12,.18,.45);po(s(22)+.54,640,.34);be(s(22)+.6,1319,.08)
+        X(E);groove(E,G,[fa,so],104);po(E+.05,520,.3);be(s(26)-.05,1319,.07);X(F);[(po(s(29)-.05+i*.13,560+70*i,.24),be(s(29)-.03+i*.13,1175+60*i,.03)) for i in range(5)]
+        X(G);pad(G,G2-G+.2,am,.04);[wood(s(36)-.12+i*.1,260-20*i,.26) for i in range(4)];X(G2);groove(G2,H,[am,fa],104);[po(G2+.15+i*.09,420+45*i,.13) for i in range(9)];po(s(42)-.1,560,.32);be(s(42),1568,.07)
+        comm(H,s(47)-.05,s(52),8,[do,so,am,fa],104,0,8)
 elif D_=='a7':
     B,C,D,D2,E,F=s(5)-.15,s(6)-.15,s(13)-.15,s(15)-.12,s(18)-.15,s(23)-.12
     groove(0,B,[am,fa],96,1,0,1,2);be(.02,1319,.09)
