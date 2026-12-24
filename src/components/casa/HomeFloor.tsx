@@ -19,6 +19,7 @@ const fmt = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
 /** Crea le stanze dai metri quadrati e dal numero di stanze. Niente faccende: quelle si scelgono poi, stanza per stanza, in Pulizie. */
 export function QuickStart({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone?: () => void }) {
   const { addRooms, rooms: have, set } = useCasa();
+  const th = useTheme();
   const [m2, setM2] = useState(''); const [cnt, setCnt] = useState({ camera: 1, bagno: 1, cameretta: 0, studio: 0, balcone: 0 }); const [extras, setExtras] = useState<RoomType[]>(['cucina', 'soggiorno', 'ingresso']);
   const bump = (k: keyof typeof cnt, d: number) => setCnt({ ...cnt, [k]: Math.max(0, Math.min(6, cnt[k] + d)) });
   const toggle = (t: RoomType) => setExtras(extras.includes(t) ? extras.filter((x) => x !== t) : [...extras, t]);
@@ -33,10 +34,10 @@ export function QuickStart({ open, onClose, onDone }: { open: boolean; onClose: 
     <Sheet visible={open} title="Crea la tua casa" onClose={onClose}>
       <Body small muted style={{ marginBottom: 8 }}>{tl('Basta una stima. Poi trascini e ridimensioni le stanze finché la planimetria somiglia alla tua casa.')}</Body>
       <Body small bold muted style={{ marginBottom: 6 }}>{tl('QUANTI METRI QUADRATI È LA CASA?').toUpperCase()}</Body>
-      <Row><Input flex={1} placeholder="Per esempio 70" keyboardType="numeric" value={m2} onChangeText={setM2} /><Text style={{ fontSize: 20, fontWeight: '800' }}>m²</Text></Row>
+      <Row><Input flex={1} placeholder="Per esempio 70" keyboardType="numeric" value={m2} onChangeText={setM2} /><Text style={{ fontSize: 20, fontWeight: '800', color: th.text }}>m²</Text></Row>
       <Body small bold muted style={{ marginBottom: 6 }}>{tl('STANZE').toUpperCase()}</Body>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>{(['cucina', 'soggiorno', 'ingresso', 'corridoio', 'lavanderia', 'cantina', 'garage'] as RoomType[]).map((t) => <Pill key={t} label={ROOM_TYPES.find((x) => x.id === t)!.label} on={extras.includes(t)} onPress={() => toggle(t)} />)}</View>
-      {(Object.keys(cnt) as (keyof typeof cnt)[]).map((k) => <Row key={k} style={{ marginBottom: 4 }}><Body style={{ flex: 1 }}>{ROOM_TYPES.find((x) => x.id === k)!.label}</Body><Btn small ghost title="−" onPress={() => bump(k, -1)} /><Text style={{ width: 24, textAlign: 'center', fontWeight: '800' }}>{cnt[k]}</Text><Btn small ghost title="+" onPress={() => bump(k, 1)} /></Row>)}
+      {(Object.keys(cnt) as (keyof typeof cnt)[]).map((k) => <Row key={k} style={{ marginBottom: 4 }}><Body style={{ flex: 1 }}>{ROOM_TYPES.find((x) => x.id === k)!.label}</Body><Btn small ghost title="−" onPress={() => bump(k, -1)} /><Text style={{ width: 24, textAlign: 'center', fontWeight: '800', color: th.text }}>{cnt[k]}</Text><Btn small ghost title="+" onPress={() => bump(k, 1)} /></Row>)}
       {have.length ? <Body small muted style={{ marginTop: 6 }}>{tl('Hai già {0} stanze: queste si aggiungono.', have.length)}</Body> : null}
       <View style={{ height: 8 }} /><Btn icon="check" title="Crea le stanze" onPress={go} />
     </Sheet>

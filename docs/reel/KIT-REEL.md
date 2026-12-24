@@ -142,3 +142,19 @@ Tutto quello che serve per girare i reel di Instagram, TikTok e YouTube Shorts. 
 - Lo scopo è far capire che è un'app e cosa sa fare, con le schermate vere. Si promettono solo funzioni che nell'app esistono e sono state provate.
 - L'ordine della storia deve avere senso (lo scontrino si fotografa dopo la spesa, per mettere nel frigo ciò che si è comprato).
 - Mai foto o documenti personali di Alex nei video senza il suo sì.
+
+## Reel 18-25 (una funzione per video)
+| Reel | Gancio | Domanda finale |
+|---|---|---|
+| 18 abbonamenti | Quanti abbonamenti stai pagando? | Quanti ne hai? |
+| 19 turni | Cerchi sempre la foto dei turni? | Mattina, sera o notte? |
+| 20 bollette | Quale bolletta hai dimenticato? | Quale bolletta odi di più? |
+| 21 vacanza | Vuoi partire quest'estate, ma con quali soldi? | Dove vorresti andare? |
+| 22 faccende | Chi pulisce il bagno a casa tua? | Chi è che non pulisce mai? |
+| 23 codice a barre | Cosa c'è davvero nella tua merenda? | Quale prodotto controlliamo? |
+| 24 impegni | Due impegni alla stessa ora? | Cena o palestra, cosa sposti? |
+| 25 digiuno | A che ora hai mangiato l'ultima volta? | Quando era l'ultimo pasto? |
+
+- Ogni funzione è stata provata dal vivo prima del video. Documenti, nomi e marche mostrati sono inventati.
+- Schermate, voci e video non stanno nel repository: `p1.png`… vanno rifatte dall'app.
+- Pezzi pronti in `kit-mano/utili.js`: `cb` (riquadro centrato), `su` (entrata a molla), `vu` (spunta), `anello` (cerchio su una schermata), `commenti` (finale). Montaggio voci: `kit-mano/voci12.py`.

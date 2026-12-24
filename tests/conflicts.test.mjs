@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { overlaps, conflictsWith, freeStarts, incomingConflicts, rangeOf } from '../src/lib/conflicts.ts';
+import { overlaps, conflictsWith, freeStarts, incomingConflicts, nearestFree, rangeOf } from '../src/lib/conflicts.ts';
 
 test('sovrapposizioni: toccarsi non è scontrarsi', () => {
   assert.equal(overlaps([600, 660], [630, 690]), true); assert.equal(overlaps([600, 660], [660, 720]), false); assert.equal(overlaps([600, 660], [540, 600]), false);
@@ -20,4 +20,8 @@ test('orari liberi dove entra l\'impegno', () => {
 test('impegno in arrivo contro i miei, senza contare se stesso', () => {
   const mine = [{ time: '10:00', dur: 60, title: 'Dentista' }, { time: '10:00', dur: 60, title: 'Riunione', wid: 'w1' }];
   assert.deepEqual(incomingConflicts(mine, { time: '10:30', dur: 30, wid: 'w1' }).map((x) => x.e.title), ['Dentista']);
+});
+test('orario libero piu\' vicino a quello chiesto', () => {
+  const l = [{ time: '18:00', dur: 60, title: 'Palestra' }, { time: '19:00', dur: 90, title: 'Cena' }, { time: '00:00', dur: 1440, title: 'Festa' }];
+  assert.equal(nearestFree(l, '18:00', 60), '20:30'); assert.equal(nearestFree(l, '21:30', 60), '21:00'); assert.equal(nearestFree([{ time: '07:00', dur: 900, title: 'X' }], '10:00', 60), null);
 });

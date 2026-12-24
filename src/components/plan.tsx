@@ -5,6 +5,7 @@ import { Text } from '@/components/T';
 import { ColorPicker, bandsOnDay, useBands, useCalColors } from '@/components/CalendarViews';
 import { confirmDelete } from '@/lib/confirm';
 import { alertT } from '@/lib/alert';
+import { conflictsWith, nearestFree } from '@/lib/conflicts';
 import { vacationOn } from '@/lib/planBooking';
 import { Body, Btn, Card, ChipBtn, Empty, H, IconBtn, Input, Item, Link, Pill, Row, RowCard, Select, Sheet, Switch, Toggle, XBtn } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
@@ -462,7 +463,8 @@ export function DaySheet({ day, onClose, onVacation }: { day: string | null; onC
         <Btn style={{ marginTop: 12 }} icon="plus" title="Aggiungi al calendario" onPress={() => {
           const ti = title.trim(); if (!ti) return;
           const vac = vacationOn(day);
-          const have = (useLife.getState().events[day] ?? []).length;
+          const list = useLife.getState().events[day] ?? []; const t24 = time.trim().padStart(5, '0');
+          const clash = /^\d{2}:\d{2}$/.test(t24) ? conflictsWith(list, t24, 60)[0]?.e : undefined;
           const go = (at?: { day: string; time: string }) => {
             const d0 = at?.day ?? day; const t0 = at?.time ?? (time.trim() || '--:--');
             const work = area ? { team: area, wid: newEventId(), color: WORK_COLOR_ID } : {};
@@ -482,7 +484,10 @@ export function DaySheet({ day, onClose, onVacation }: { day: string | null; onC
             }
           }
           if (vac) alertT('Sei in vacanza', `In questo giorno hai «${vac.name}»: la vacanza occupa tutta la giornata. Aggiungo comunque?`, [{ text: 'Annulla', style: 'cancel' }, { text: 'Aggiungi comunque', onPress: () => go() }]);
-          else if (have > 0) alertT('Hai già impegni', `In questo giorno hai già ${have} ${have === 1 ? 'impegno' : 'impegni'}. Aggiungo comunque?`, [{ text: 'Annulla', style: 'cancel' }, { text: 'Aggiungi', onPress: () => go() }]);
+          else if (clash) {
+            const alt = nearestFree(list, t24, 60);
+            alertT('Hai già un impegno', alt ? tl('Alle {0} hai «{1}». Il primo orario libero è alle {2}: lo metto lì?', clash.time, clash.title, alt) : tl('Alle {0} hai «{1}». Aggiungo comunque?', clash.time, clash.title), [{ text: 'Annulla', style: 'cancel' }, ...(alt ? [{ text: tl('Sì, alle {0}', alt), onPress: () => go({ day, time: alt }) }] : []), { text: tl('Aggiungi comunque'), onPress: () => go() }]);
+          }
           else go();
         }} />
       </View>

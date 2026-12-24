@@ -314,6 +314,14 @@ function decodeBytes(codes: number[], f: Font | undefined): string {
   return out;
 }
 
+/** I PDF creati dal browser posizionano una lettera alla volta: qui arrivano come «T o t a l e  d a» (uno spazio fra le lettere, due fra le parole).
+ *  Se quasi tutta la riga e' fatta di lettere singole le ricompone; le righe normali restano identiche. */
+export function joinLetters(line: string): string {
+  const tok = line.split(/ +/).filter(Boolean);
+  if (tok.length < 3 || tok.filter((x) => x.length === 1).length / tok.length < 0.75) return line;
+  return line.trim().split(/ {2,}/).map((w) => w.replace(/ /g, '')).join(' ');
+}
+
 /** Operatori di testo di un flusso di contenuto -> righe di testo. */
 export type PdfRun = { x: number; y: number; text: string };
 export type PdfRect = { x: number; y: number; w: number; h: number };
@@ -325,7 +333,7 @@ function contentText(src: string, fonts: Map<string, Font>, sink?: PdfLayoutPage
   let font: Font | undefined;
   let y = 0;
   let tx = 0, ty = 0; // posizione del testo (solo per il layout)
-  const flush = () => { if (cur.trim()) lines.push(cur.replace(/[ ]{2,}/g, ' ').trimEnd()); cur = ''; };
+  const flush = () => { if (cur.trim()) lines.push(joinLetters(cur).replace(/[ ]{2,}/g, ' ').trimEnd()); cur = ''; };
   const stack: unknown[] = [];
   let i = 0;
   const n = src.length;

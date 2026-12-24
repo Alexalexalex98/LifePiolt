@@ -26,3 +26,9 @@ export const unionBusy = (lists: Range[][]): Range[] => lists.flat();
 export function incomingConflicts<T extends Span & { wid?: string }>(mine: T[], incoming: { time: string; dur?: number; wid?: string }): { e: T; idx: number }[] {
   return conflictsWith(mine, incoming.time, incoming.dur ?? 60, (e) => !!incoming.wid && e.wid === incoming.wid);
 }
+
+/** L'orario libero piu' vicino a quello chiesto (prima quelli dopo, poi quelli prima), nella giornata 7-22. null se non c'e' posto. */
+export function nearestFree(list: Span[], time: string, dur: number, win: Range = [7 * 60, 22 * 60]): string | null {
+  const free = freeStarts(list.filter((e) => timed(e) && (e.dur ?? 60) < 1440).map(rangeOf), dur, win); const at = toMin(time);
+  return free.find((x) => toMin(x) >= at) ?? free[free.length - 1] ?? null;
+}

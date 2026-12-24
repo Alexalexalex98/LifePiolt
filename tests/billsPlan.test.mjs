@@ -7,7 +7,7 @@ import zlib from 'node:zlib';
 import { addBusinessDays, addDays, addMonths, diffDays, easter, holidaysOf, isBusinessDay, weekdayOf } from '../src/lib/bills/dates.ts';
 import { buildPlan, dueItemsOf, estimateFixedOutflows, estimateIncomes, lateCost, nextOccurrence, outstanding, sortInvoices, splitInstallments, statusOf, upcoming } from '../src/lib/bills/plan.ts';
 import { billPrefix, billReminderId, planBillReminders, atLocal, DEFAULT_BILL_SLOTS } from '../src/lib/bills/reminders.ts';
-import { extractPdfText, inflate } from '../src/lib/bills/pdfText.ts';
+import { extractPdfText, inflate, joinLetters } from '../src/lib/bills/pdfText.ts';
 import { DEFAULT_BILL_PREFS } from '../src/lib/bills/types.ts';
 
 const TODAY = '2026-10-11'; // domenica
@@ -294,4 +294,10 @@ test('PDF + analisi: il testo estratto da un PDF finisce nella bozza', async () 
   const r = extractPdfText(mkPdf(TXT));
   const d = parseBillText(r.text, { today: TODAY });
   assert.equal(d.amount.value, 84.53); assert.equal(d.dueDate.value, '2026-11-04'); assert.equal(d.issuer.value, 'ACME Energie AG');
+});
+
+test('PDF del browser: le lettere staccate tornano parole, le righe normali non cambiano', () => {
+  assert.equal(joinLetters('T o t a l e  d a  p a g a r e'), 'Totale da pagare');
+  assert.equal(joinLetters('C H F  1 2 1 . 5 0'), 'CHF 121.50'); assert.equal(joinLetters('1 5 . 0 1 . 2 0 2 7'), '15.01.2027');
+  assert.equal(joinLetters('Totale da pagare  CHF 121.50'), 'Totale da pagare  CHF 121.50'); assert.equal(joinLetters('A B'), 'A B');
 });
