@@ -81,6 +81,17 @@ const KIN: { ids: string[]; raw?: string[]; yield?: number }[] = [
 ];
 const KIN_OF = new Map(KIN.flatMap((k) => k.ids.map((id) => [id, k] as const)));
 
+const AS = new Map<string, string>();
+/** Un ingrediente creato dall'AI per un piano («ai-passata-di-pomodoro») è lo stesso che sta in frigo con il suo nome del database. */
+export function groceryId(id: string): string {
+  if (!id.startsWith('ai-')) return id;
+  const known = AS.get(id);
+  if (known) return known;
+  const name = id.slice(3).replace(/-/g, ' ');
+  const r = / (con|e) /.test(name) ? id : matchGrocery(name)?.id ?? id;
+  AS.set(id, r);
+  return r;
+}
 /** Quanti grammi di `want` si ricavano da 1 g di `have`; 0 se non sono lo stesso alimento. */
 export function kinFactor(have: string, want: string): number {
   if (have === want) return 1;

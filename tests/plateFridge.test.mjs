@@ -18,6 +18,10 @@ test('foto del piatto: gli ingredienti letti si scalano dal frigo', () => {
   assert.equal(has(r.used, 'fusilli').qty, 90); assert.equal(has(r.used, 'passata').qty, 100); assert.equal(r.used.length, 2);
   assert.equal(r.items.find((x) => x.name === 'fusilli').qty, 910);
 });
+test('la salsa di pomodoro del piatto si toglie dalla passata in frigo', () => {
+  const r = takeFromFridge([{ foodId: 'x', name: 'Spaghetti', grams: 250, parts: [{ name: 'spaghetti', grams: 100 }, { name: 'salsa di pomodoro', grams: 80 }] }], F);
+  assert.equal(has(r.used, 'passata').qty, 80); assert.equal(has(r.used, 'fusilli').qty, 100);
+});
 test('piatto scelto per nome: vale la ricetta, con il peso da crudo', () => {
   const u = eat('pasta al pomodoro', 280);
   assert.ok(has(u, 'passata')); const g = has(u, 'fusilli').qty; assert.ok(g > 50 && g < 110, String(g));

@@ -7,6 +7,7 @@
 - In ogni proposta o copione la prima riga è «GANCIO: …», con 2-3 alternative. Senza gancio non si propone, non si genera la voce e non si monta.
 - Un'idea sola per video. I reel già approvati non si toccano.
 - La voce chiude con la domanda finale. Mai dire «Link in bio».
+- Finale (regola di Alex, da ora in poi): NIENTE schermata «LifePilot / Entra nella beta». Il video finisce facendo scrivere un commento: una domanda facile, personale o un gioco, a cui si risponde con una parola, un numero o tre cose. A schermo un campo «Aggiungi un commento…» disegnato. Mai commenti finti di altre persone. Anche la didascalia ripete la domanda.
 - Voci: sempre Enea e Theia (Melania) su ElevenLabs, piano a pagamento.
 - Animazioni: stile piatto e pulito come Ariele D'Amici e i primi reel (vedi KIT-REEL.md). Mai 3D.
 

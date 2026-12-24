@@ -49,7 +49,12 @@ export function needsOf(it: PlateItem, items: PantryItem[]): Need[] {
   const self: Need = { foodId: it.foodId, name, grams: it.grams };
   /* se in frigo c'è proprio quello (una lasagna pronta, un'insalata), si toglie quello */
   if (haveOf(it.foodId, items).grams > 0) return [self];
-  if (it.parts?.length) return it.parts.map((p) => ({ foodId: matchGrocery(p.name)?.id, name: p.name, grams: p.grams }));
+  if (it.parts?.length) return it.parts.map((p) => {
+    const id = matchGrocery(p.name)?.id;
+    /* in casa la salsa di pomodoro si fa con la passata: se in frigo c'è solo quella, si toglie quella */
+    const sauce = /\b(salsa|sugo)\b.*\bpomodor/i.test(p.name) && !(id && haveOf(id, items).grams > 0);
+    return { foodId: sauce ? 'passata-di-pomodoro' : id, name: p.name, grams: p.grams };
+  });
   const own = RECIPES.find((r) => r.id === (SHORT[it.foodId] ?? it.foodId))?.items ?? COMPOSED_PARTS.get(it.foodId);
   if (own) return scaled(own, it.grams);
   const r = recipeOf(name);

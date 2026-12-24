@@ -123,6 +123,7 @@ Tutto quello che serve per girare i reel di Instagram, TikTok e YouTube Shorts. 
 
 ## Finale (regola di Alex)
 - La voce chiude con la domanda finale rivolta a chi guarda. Mai più dire «Link in bio» a voce.
+- **Niente più schermata «LifePilot / Entra nella beta».** Il video finisce facendo scrivere un commento: domanda facile, personale o gioco (una parola, un numero, tre cose), con il campo «Aggiungi un commento…» disegnato a schermo. Mai commenti finti. La didascalia ripete la domanda.
 
 ## Stile delle animazioni (regola di Alex)
 - Riferimento: i video di Ariele D'Amici e i primi reel. **Niente 3D**: il reel fitness in 3D è stato bocciato.

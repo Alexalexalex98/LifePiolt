@@ -1,5 +1,5 @@
 /** «Cosa cucino?» (modulo PURO): confronta una ricetta con il frigo, dice cosa manca e quali piatti si possono fare con quello che c'è. */
-import { kinFactor } from './foodKin.ts';
+import { groceryId, kinFactor } from './foodKin.ts';
 import { FOOD } from './nutrition.ts';
 import { stockGrams, type PantryItem } from './pantry.ts';
 
@@ -20,6 +20,9 @@ export function haveOf(foodId: string, items: PantryItem[]): { grams: number; si
   }
   return { grams: Math.round(exact + near), similar: exact === 0 && near > 0 };
 }
+
+/** Lo stesso, per un ingrediente di un piano: quelli creati dall'AI si cercano con il loro nome. */
+export const planHave = (foodId: string, items: PantryItem[]) => { const h = haveOf(foodId, items); return h.grams > 0 ? h : haveOf(groceryId(foodId), items); };
 
 export function recipeStatus(r: RecipeLike, items: PantryItem[], servings = 1): { ings: IngStatus[]; missing: IngStatus[]; ok: boolean } {
   const ings = r.items.map((i): IngStatus => {
