@@ -9,3 +9,9 @@
 - La voce chiude con la domanda finale. Mai dire «Link in bio».
 - Voci: sempre Enea e Theia (Melania) su ElevenLabs, piano a pagamento.
 - Animazioni: stile piatto e pulito come Ariele D'Amici e i primi reel (vedi KIT-REEL.md). Mai 3D.
+
+## Reel: problema di tanti, poi l'app che lo risolve (regola di Alex)
+- Ogni reel parte da un problema che sentono in tanti (garanzia che non si trova, frigo da tenere d'occhio, «cosa mangio?»), poi dice chiaramente che LifePilot è un'app, poi mostra passo per passo come lo risolve.
+- Lo scopo è far capire che è un'app e cosa sa fare, con le schermate vere. Si promettono solo funzioni che nell'app esistono e sono state provate.
+- L'ordine della storia deve avere senso (lo scontrino si fotografa dopo la spesa, per mettere nel frigo ciò che si è comprato).
+- Mai foto o documenti personali di Alex nei video senza il suo sì.

@@ -47,6 +47,13 @@ export function consume(items: PantryItem[], foodId: string, grams: number): Pan
 
 export const lowStock = (items: PantryItem[]): PantryItem[] => items.filter((x) => x.qty <= x.min);
 
+/** Ciò che ha appena cominciato a finire: prima bastava, adesso no, e non è già nella lista. Serve a far partire l'avviso una volta sola. */
+export function newlyLow(before: PantryItem[], after: PantryItem[], shop: ShopItem[]): PantryItem[] {
+  const was = new Map(before.map((x) => [x.id, x.qty > x.min]));
+  const listed = new Set(shop.filter((s) => !s.done).map((s) => norm(s.name)));
+  return lowStock(after).filter((x) => was.get(x.id) === true && !listed.has(norm(x.name)));
+}
+
 /** Ciò che sta finendo entra nella lista della spesa (una volta sola, senza doppioni). Ritorna la lista nuova e cosa è stato aggiunto. */
 export function syncShopping(shop: ShopItem[], items: PantryItem[], newId: () => string): { shop: ShopItem[]; added: ShopItem[] } {
   const have = new Set(shop.filter((s) => !s.done).map((s) => norm(s.name)));

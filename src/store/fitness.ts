@@ -12,9 +12,10 @@ import { DEFAULT_LUNCH, type LunchAnswer, type LunchCfg } from '@/lib/fitness/lu
 import type { Override } from '@/lib/fitness/dayPlan';
 import { persisted } from './persist';
 import { usePantry } from './pantry';
+import type { Used } from '@/lib/fitness/plateFridge';
 
-export type MealItem = { foodId: string; name: string; grams: number };
-export type Meal = { id: string; ts: number; name: string; foodId?: string; grams: number; macros: Macros; photo?: string; /** ingredienti scelti uno per uno */ items?: MealItem[] };
+export type MealItem = { foodId: string; name: string; grams: number; /** ingredienti visti nella foto (da crudi), per scalarli dal frigo */ parts?: { name: string; grams: number }[] };
+export type Meal = { id: string; ts: number; name: string; foodId?: string; grams: number; macros: Macros; photo?: string; /** ingredienti scelti uno per uno */ items?: MealItem[]; /** cosa è uscito dal frigo per questo pasto */ used?: Used[] };
 import type { Invite } from '@/lib/fitness/gymSearch';
 export type GymRequest = { id: string; ts: number; name: string; kind: Gym['kind']; city: string; address: string; email: string; services: string; status: 'in verifica' | 'approvata' };
 
@@ -66,8 +67,12 @@ type State = {
   set: (p: Partial<Omit<State, 'set'>>) => void;
   logWorkout: (w: Omit<Workout, 'id'>) => void;
   /** salva un pasto e ne restituisce l'id */
-  addMeal: (m: Omit<Meal, 'id'>) => string;
+  /** `fridge: false` = mangiato fuori: il frigo non si tocca */
+  addMeal: (m: Omit<Meal, 'id' | 'used'>, opts?: { fridge?: boolean }) => string;
+  /** toglie il pasto e rimette in frigo ciò che era uscito */
   delMeal: (id: string) => void;
+  /** il pasto resta, gli ingredienti tornano in frigo */
+  undoFridge: (id: string) => void;
   addWater: (ml: number, day?: string) => number;
   setWaterRemind: (p: Partial<State['waterRemind']>) => void;
   setEveningCheck: (p: Partial<State['eveningCheck']>) => void;
@@ -112,8 +117,18 @@ export const useFitness = create<State>()(
     finishDay: (date, key, total) => set((s) => ({ exDone: { ...(s.exDone ?? {}), [date]: { key, idx: Array.from({ length: total }, (_, i) => i) } } })),
     set: (p) => set(p),
     logWorkout: (w) => set((s) => ({ history: [...s.history, { ...w, id: uid() }].slice(-1000) })),
-    addMeal: (m) => { const id = uid(); set((s) => ({ meals: [{ ...m, id }, ...s.meals].slice(0, 2000) })); try { usePantry.getState().consumeMeal({ foodId: m.foodId, grams: m.grams, items: m.items }); } catch { /* frigo non disponibile */ } return id; },
-    delMeal: (id) => set((s) => ({ meals: s.meals.filter((m) => m.id !== id) })),
+    addMeal: (m, opts) => {
+      const id = uid(); let used: Used[] = [];
+      if (opts?.fridge !== false) try { used = usePantry.getState().consumeMeal({ foodId: m.foodId, name: m.name, grams: m.grams, items: m.items }); } catch { /* frigo non disponibile */ }
+      set((s) => ({ meals: [{ ...m, id, ...(used.length ? { used } : {}) }, ...s.meals].slice(0, 2000) }));
+      return id;
+    },
+    undoFridge: (id) => {
+      const used = get().meals.find((m) => m.id === id)?.used; if (!used?.length) return;
+      try { usePantry.getState().giveBack(used); } catch { /* frigo non disponibile */ }
+      set((s) => ({ meals: s.meals.map((m) => { if (m.id !== id) return m; const { used: _u, ...rest } = m; return rest; }) }));
+    },
+    delMeal: (id) => { get().undoFridge(id); set((s) => ({ meals: s.meals.filter((m) => m.id !== id) })); },
     addWater: (ml, day) => {
       const k = day ?? dayOf(Date.now());
       const total = Math.max(0, Math.round(((get().water ?? {})[k] ?? 0) + ml));

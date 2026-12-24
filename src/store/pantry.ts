@@ -1,9 +1,10 @@
 import { create } from 'zustand';
 
-import { addStock, consume, norm, syncShopping, type Line, type PantryItem, type ShopItem, type Unit } from '@/lib/fitness/pantry';
+import { addStock, consume, lowStock, norm, syncShopping, type Line, type PantryItem, type ShopItem, type Unit } from '@/lib/fitness/pantry';
 import { shoppingList } from '@/lib/fitness/aiPlan';
 import { haveOf } from '@/lib/fitness/cooking';
 import { DEFAULT_MEAL_ALERT, type MealAlertCfg } from '@/lib/fitness/mealStock';
+import { putBack, takeFromFridge, type PlateItem, type Used } from '@/lib/fitness/plateFridge';
 import { generatePlan, type PlanDay, type PlanPrefs } from '@/lib/fitness/mealPlan';
 import { uid } from '@/lib/format';
 import { useApp } from './app';
@@ -27,7 +28,15 @@ type State = {
   autoConsume: boolean;
   addLines: (lines: Line[]) => number;
   consumeFood: (foodId: string, grams: number) => void;
-  consumeMeal: (m: { foodId?: string; grams: number; items?: { foodId: string; grams: number }[] }) => void;
+  /** toglie dal frigo gli ingredienti di un pasto e dice cosa ha tolto */
+  consumeMeal: (m: { foodId?: string; name?: string; grams: number; items?: PlateItem[] }) => Used[];
+  /** rimette in frigo ciò che era uscito per un pasto */
+  giveBack: (used: Used[]) => void;
+  /** avviso quando qualcosa sta finendo */
+  lowAlert: boolean;
+  setLowAlert: (v: boolean) => void;
+  /** mette nella lista della spesa ciò che sta finendo (tutto, o solo gli id scelti); dice quanti ne ha aggiunti */
+  addLow: (ids?: string[]) => number;
   setQty: (id: string, qty: number) => void;
   setMin: (id: string, min: number) => void;
   removeItem: (id: string) => void;
@@ -56,13 +65,8 @@ type State = {
 
 /** Frigo virtuale, lista della spesa e piano alimentare: restano sul telefono; la condivisione manda la lista in chat. */
 export const usePantry = create<State>()(persisted<State>('pantry', (set, get) => {
-  /** Ricalcola ciò che sta finendo; se compaiono voci nuove e il frigo è condiviso, avvisa in chat. */
-  const sync = () => {
-    const r = syncShopping(get().shop, get().items, uid);
-    if (r.added.length) { set({ shop: r.shop }); if (get().shared.length) get().shareShopping(); }
-  };
   return {
-    items: [], shop: [], plan: null, planMeta: null, mealAlert: DEFAULT_MEAL_ALERT, shared: [], autoConsume: true, seed: 0,
+    items: [], shop: [], plan: null, planMeta: null, mealAlert: DEFAULT_MEAL_ALERT, shared: [], autoConsume: true, lowAlert: true, seed: 0,
     prefs: { diet: 'onnivoro', avoid: [], meals: 4, kcal: 2000 },
     addLines: (lines) => {
       let items = get().items;
@@ -73,15 +77,27 @@ export const usePantry = create<State>()(persisted<State>('pantry', (set, get) =
       set({ items, shop: get().shop.filter((s) => !(s.auto && bought.has(norm(s.name)))) });
       return lines.length;
     },
-    consumeFood: (foodId, grams) => { set({ items: consume(get().items, foodId, grams) }); sync(); },
+    consumeFood: (foodId, grams) => set({ items: consume(get().items, foodId, grams) }),
     consumeMeal: (m) => {
-      if (!get().autoConsume) return;
-      const list = m.items?.length ? m.items : m.foodId ? [{ foodId: m.foodId, grams: m.grams }] : [];
-      let items = get().items;
-      for (const it of list) items = consume(items, it.foodId, it.grams);
-      set({ items }); sync();
+      if (!get().autoConsume || !get().items.length) return [];
+      const list: PlateItem[] = m.items?.length ? m.items : m.foodId ? [{ foodId: m.foodId, name: m.name, grams: m.grams }] : [];
+      const r = takeFromFridge(list, get().items);
+      if (r.used.length) set({ items: r.items });
+      return r.used;
     },
-    setQty: (id, qty) => { set({ items: get().items.map((x) => (x.id === id ? { ...x, qty: Math.max(0, qty) } : x)) }); sync(); },
+    giveBack: (used) => {
+      const items = putBack(get().items, used);
+      const low = new Set(lowStock(items).map((x) => norm(x.name)));
+      const back = new Set(used.map((u) => norm(u.name)));
+      set({ items, shop: get().shop.filter((s) => !(s.auto && !s.done && back.has(norm(s.name)) && !low.has(norm(s.name)))) });
+    },
+    setLowAlert: (v) => set({ lowAlert: v }),
+    addLow: (ids) => {
+      const r = syncShopping(get().shop, ids ? get().items.filter((x) => ids.includes(x.id)) : get().items, uid);
+      if (r.added.length) { set({ shop: r.shop }); if (get().shared.length) get().shareShopping(); }
+      return r.added.length;
+    },
+    setQty: (id, qty) => set({ items: get().items.map((x) => (x.id === id ? { ...x, qty: Math.max(0, qty) } : x)) }),
     setMin: (id, min) => set({ items: get().items.map((x) => (x.id === id ? { ...x, min: Math.max(0, min) } : x)) }),
     removeItem: (id) => set({ items: get().items.filter((x) => x.id !== id) }),
     addShop: (name, qty, unit) => { const n = name.trim(); if (!n || get().shop.some((s) => !s.done && norm(s.name) === norm(n))) return; set({ shop: [{ id: uid(), name: n.slice(0, 60), ...(qty ? { qty } : {}), ...(unit ? { unit } : {}), done: false }, ...get().shop] }); },

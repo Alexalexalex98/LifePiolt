@@ -6,6 +6,7 @@ import { t } from '@/i18n/core';
 import { errToString, log } from '@/lib/log';
 import { buildPush, decidePush, dedupeKey, KIND_ORDER, KINDS, kindEnabled } from '@/lib/notifyKinds';
 import { buildRef, pushData } from '@/lib/notifyLinks';
+import { LOW_ACTION } from '@/lib/lowStockAction';
 import { REPLY_ACTION, REPLY_CATEGORY, canReply } from '@/lib/quickReply';
 import { ID_PREFIX, planReminders } from '@/lib/reminders';
 import { useApp } from '@/store/app';
@@ -384,6 +385,8 @@ export function startReminderSync(): void {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         mealTimer = setTimeout(() => { void (require('@/lib/mealAlerts') as typeof import('@/lib/mealAlerts')).refreshMealAlerts(); }, 2500);
       });
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      (require('@/lib/lowStockAlerts') as typeof import('@/lib/lowStockAlerts')).watchLowStock();
     } catch { /* avvisi dei pasti non disponibili */ }
     useInterests.subscribe((s, p) => { if (s.homeCity !== p.homeCity) later(); });
     useApp.subscribe((s, p) => { if (s.reminders !== p.reminders || s.notifKinds !== p.notifKinds) { later(); void refreshUrgentPin(); } });
@@ -447,7 +450,7 @@ export async function lastTap(): Promise<TapEvent | null> {
   try {
     const r = await N.getLastNotificationResponseAsync();
     if (!r) return null;
-    return { id: `${r.notification.request.identifier}|${r.notification.date}`, data: r.notification.request.content.data };
+    return { id: `${r.notification.request.identifier}|${r.notification.date}`, data: r.notification.request.content.data, ...(r.actionIdentifier === LOW_ACTION ? { action: LOW_ACTION } : {}) };
   } catch { return null; }
 }
 

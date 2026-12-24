@@ -27,6 +27,8 @@ import { FOOD, dailyTarget, macrosFor } from '@/lib/fitness/nutrition';
 import { router } from 'expo-router';
 import { go } from '@/lib/nav';
 import { useFitness } from '@/store/fitness';
+import { usedText } from '@/lib/fitness/plateFridge';
+import { LowStockCard } from '@/components/fitness/LowStockCard';
 
 const SLOT: Record<string, string> = { colazione: 'Colazione', pranzo: 'Pranzo', merenda: 'Merenda', cena: 'Cena', notte: 'Dopo cena' };
 
@@ -56,6 +58,18 @@ export default function FitnessMealCard() {
         </Row>
         <Body small muted style={{ marginTop: 10 }}>{tl('zuccheri {0} g · grassi saturi {1} g · fibre {2} g · sale {3} g', x.sug ?? 0, x.sat ?? 0, x.fib ?? 0, x.salt ?? 0)} · {tl('stima')}</Body>
       </Card>
+      {m.used?.length ? (
+        <Card>
+          <H>{tl('Tolto dal frigo')}</H>
+          <Body>{usedText(m.used)}</Body>
+          <Body small muted style={{ marginTop: 4 }}>{tl('Sono stime dalla porzione: se non torna, rimettilo nel frigo o correggi le quantità lì.')}</Body>
+          <Row gap={8} style={{ marginTop: 10, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
+            <Btn small ghost icon="rotate" title={tl('Rimetti nel frigo')} onPress={() => { fit.undoFridge(m.id); toast(tl('Rimesso nel frigo')); }} />
+            <Btn small ghost title={tl('Apri il frigo')} onPress={() => go('fitnessFridge')} />
+          </Row>
+        </Card>
+      ) : null}
+      {m.used?.length ? <LowStockCard ids={m.used.map((u) => u.id)} /> : null}
       <Card accent={FIT}>
         <Row><H style={{ flex: 1 }}>Il parere di Theia</H><Pill label={op.verdict === 'ok' ? 'Va bene' : 'Da migliorare'} on={op.verdict === 'ok'} off={op.verdict !== 'ok'} /></Row>
         <Body style={{ marginTop: 6 }}>{op.text}</Body>

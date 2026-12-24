@@ -90,11 +90,11 @@ async function routeList(ims: ExtImage[], kind: 'frigo' | 'scontrino', push: Pus
 async function routeMeal(im: ExtImage, push: Push) {
   saveMediaToDrive({ uri: im.uri, media: 'photo', from: 'Pasto' });
   try {
-    const found = resolveItems(parseMealReply(await aiReadFiles(MEAL_PROMPT, [{ uri: im.uri, mime: im.mime || 'image/jpeg' }], 70000, 1024))).filter((x) => x.food);
+    const found = resolveItems(parseMealReply(await aiReadFiles(MEAL_PROMPT, [{ uri: im.uri, mime: im.mime || 'image/jpeg' }], 70000, 1600))).filter((x) => x.food);
     if (!found.length) { push(t('Sembra un piatto ma non riesco a riconoscere gli alimenti: inquadralo più da vicino e con più luce.')); return; }
-    const rows = found.map((x) => ({ food: x.food!, g: x.grams }));
+    const rows = found.map((x) => ({ food: x.food!, g: x.grams, parts: x.parts }));
     const m = sumMacros(rows.map((r) => macrosFor(r.food, r.g)));
-    const items = rows.map((r) => ({ foodId: r.food.id, name: r.food.name, grams: r.g }));
+    const items = rows.map((r) => ({ foodId: r.food.id, name: r.food.name, grams: r.g, ...(r.parts ? { parts: r.parts } : {}) }));
     push(`${t('È un piatto: vedo')} ${rows.map((r) => `${r.food.name} (${r.g} g)`).join(', ')}.\n\n${t('Circa {0} kcal · proteine {1} g · carboidrati {2} g · grassi {3} g. È una stima dalla foto.', m.kcal, Math.round(m.p), Math.round(m.c), Math.round(m.f))}`, {
       ext: { actions: [{ kind: 'meal-save', label: t('Salva nel diario'), items, kcal: m.kcal, foods: rows.map((r) => r.food).filter((f) => f.id.startsWith('ai-')), photo: im.uri }, { kind: 'open', label: t('Apri il diario dei pasti'), page: 'fitnessDiary' }, { kind: 'dismiss', label: t('Non salvare') }] },
     });

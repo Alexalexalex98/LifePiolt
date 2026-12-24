@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import { readSignals } from '@/components/tour/hooks';
 import { go } from '@/lib/nav';
 import { postByKey } from '@/lib/network';
+import { LOW_ACTION, lowIds } from '@/lib/lowStockAction';
+import { usePantry } from '@/store/pantry';
 import { REPLY_ACTION } from '@/lib/quickReply';
 import { sendQuickReply } from '@/lib/quickReplyActions';
 import { lastTap, onNotificationTap, type TapEvent } from '@/lib/notify';
@@ -176,6 +178,13 @@ function handleTap(e: TapEvent, ready: boolean) {
   if (e.action === REPLY_ACTION) {
     if (d.nid !== undefined) markReadByRef(d.nid);
     if (!sendQuickReply(d.ref, e.text)) toast(t('Non sono riuscito a inviare la risposta'));
+    return;
+  }
+  // «Metti in lista» dall'avviso «sta finendo»: aggiungo e apro la lista per far vedere che c'è
+  if (e.action === LOW_ACTION) {
+    const n = usePantry.getState().addLow(lowIds(e.data));
+    toast(n === 0 ? t('È già nella lista della spesa') : n === 1 ? t('Aggiunto alla lista della spesa') : t('Aggiunti {0} prodotti alla lista della spesa', n));
+    openRef('reminder:list');
     return;
   }
   if (d.nid !== undefined) markReadByRef(d.nid);

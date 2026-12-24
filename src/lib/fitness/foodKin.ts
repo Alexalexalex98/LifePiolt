@@ -32,7 +32,7 @@ const RULES: [RegExp, string | null][] = [
 const STOP = new Set(['di', 'da', 'del', 'della', 'dei', 'delle', 'al', 'alla', 'ai', 'per', 'con', 'in', 'il', 'la', 'lo', 'le', 'gli', 'un', 'una', 'bio', 'conf', 'kg', 'gr', 'ml', 'cl', 'lt', 'pz', 'prix', 'garantie', 'ips']);
 const clean = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\b\w*\d\w*\b/g, ' ').replace(/\s+/g, ' ').trim();
 const stem = (w: string) => (w.length > 3 ? w.replace(/[aeio]$/, '').replace(/h$/, '') : w);
-const wordsOf = (s: string) => clean(s).split(' ').filter((w) => w.length >= 3 && !STOP.has(w)).map(stem);
+export const wordsOf = (s: string) => clean(s).split(' ').filter((w) => w.length >= 3 && !STOP.has(w)).map(stem);
 
 /** I piatti pronti e le ricette non sono cose che si mettono in frigo dallo scontrino («zucchine» non è «frittata di zucchine»). */
 const SHOPPABLE = FOODS.filter((f) => !f.recipe && !/^(ric|mix)-/.test(f.id)).map((f) => ({ f, name: wordsOf(f.name), tags: wordsOf(f.tags ?? '') }));
@@ -89,3 +89,6 @@ export function kinFactor(have: string, want: string): number {
   const a = !!k.raw?.includes(have), b = !!k.raw?.includes(want);
   return a === b ? 1 : a ? k.yield ?? 1 : 1 / (k.yield ?? 1);
 }
+
+/** Quanti grammi cotti escono da 1 g di questo alimento; 1 se non è un alimento che cambia peso in cottura. */
+export const cookedYield = (id: string): number => { const k = KIN_OF.get(id); return k?.raw?.includes(id) ? k.yield ?? 1 : 1; };

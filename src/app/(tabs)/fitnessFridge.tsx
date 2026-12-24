@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text } from '@/components/T';
 
 import { AiNote } from '@/components/AiNote';
+import { LowStockCard } from '@/components/fitness/LowStockCard';
 import { FIT } from '@/components/fitness/kit';
 import { Body, Btn, Card, H, Input, Page, Pill, Row, Sheet, TabRow } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
@@ -10,8 +12,9 @@ import { t as tl } from '@/i18n/core';
 import { askSend, logSend } from '@/lib/aiConsent';
 import { aiReadFiles, aiServerConfigured } from '@/lib/aiServer';
 import { saveMediaToDrive } from '@/lib/driveSave';
-import { FRIDGE_PROMPT, RECEIPT_ITEMS_PROMPT, lowStock, googleMayBeBetter, parseReceiptItems, parseTypedList, type Line, type PantryItem } from '@/lib/fitness/pantry';
+import { FRIDGE_PROMPT, RECEIPT_ITEMS_PROMPT, googleMayBeBetter, parseReceiptItems, parseTypedList, type Line, type PantryItem } from '@/lib/fitness/pantry';
 import { Icon } from '@/lib/icons';
+import { requestPermission } from '@/lib/notify';
 import { pickNetMedia, takeNetPhoto } from '@/lib/netMedia';
 import { useApp } from '@/store/app';
 import { useChat } from '@/store/chat';
@@ -31,6 +34,8 @@ export default function Fridge() {
   const me = useApp((s) => s.account.name);
   const p = usePantry();
   const [tab, setTab] = useState('Frigo');
+  const { tab: want, at } = useLocalSearchParams<{ tab?: string; at?: string }>();
+  useEffect(() => { if (want === 'lista') setTab('Lista della spesa'); }, [want, at]);
   const [review, setReview] = useState<Line[] | null>(null);
   const [typed, setTyped] = useState(false);
   const [text, setText] = useState('');
@@ -58,7 +63,6 @@ export default function Fridge() {
   const q = who.trim().toLowerCase();
   const shown = q ? [...known, ...pool].filter((n) => n.toLowerCase().includes(q)).slice(0, 40) : known.slice(0, 12);
   const toggle = (n: string) => p.setShared(p.shared.includes(n) ? p.shared.filter((x) => x !== n) : [...p.shared, n]);
-  const low = lowStock(p.items);
 
   /* l'ultima foto letta, per poterla rifare con Google se la lettura sembra debole */
   const [again, setAgain] = useState<{ uri: string; what: 'receipt' | 'fridge' } | null>(null);
@@ -105,13 +109,7 @@ export default function Fridge() {
             <Btn small ghost icon="edit" title={tl('Scrivi la lista')} onPress={() => setTyped(true)} />
             <Btn small ghost danger icon="trash" title={tl('Svuota il frigo')} disabled={!p.items.length} onPress={confirmClearFridge} />
           </Row>
-          {low.length ? (
-            <Card accent={t.warn}>
-              <H>{tl('Sta finendo')}</H>
-              {low.map((x) => <Body key={x.id} small>{x.name}: {fmt(x.qty, x.unit)}</Body>)}
-              <Body small muted style={{ marginTop: 6 }}>{tl('Sono già nella lista della spesa.')}</Body>
-            </Card>
-          ) : null}
+          <LowStockCard />
           {p.items.length ? p.items.map((x) => {
             const isLow = x.qty <= x.min;
             return (
@@ -121,6 +119,7 @@ export default function Fridge() {
             );
           }) : <Card><Body muted>{tl('Il frigo è vuoto. Carica uno scontrino o scrivi cosa hai comprato.')}</Body></Card>}
           <Row gap={10}><View style={{ flex: 1 }}><Body>{tl('Scala dal frigo ciò che mangi')}</Body><Body small muted>{tl('Quando segni un pasto con i suoi ingredienti, le scorte calano da sole. Le quantità dei pezzi sono stime.')}</Body></View><Pill label={p.autoConsume ? tl('Sì') : tl('No')} on={p.autoConsume} onPress={() => p.setAutoConsume(!p.autoConsume)} /></Row>
+          <Row gap={10}><View style={{ flex: 1 }}><Body>{tl('Avvisami quando sta finendo')}</Body><Body small muted>{tl('Ti arriva una notifica: con un tocco lo metti nella lista della spesa.')}</Body></View><Pill label={p.lowAlert ? tl('Sì') : tl('No')} on={p.lowAlert} onPress={() => { p.setLowAlert(!p.lowAlert); if (!p.lowAlert) void requestPermission(); }} /></Row>
         </>
       ) : (
         <>
@@ -131,7 +130,7 @@ export default function Fridge() {
               <View style={{ flex: 1 }}><Body style={s.done ? { opacity: 0.5, textDecorationLine: 'line-through' } : undefined}>{s.name}</Body>{s.auto ? <Body small muted>{tl('Stava finendo')}</Body> : null}</View>
               {s.qty ? <Body small muted>{fmt(s.qty, s.unit ?? '')}</Body> : null}
             </Pressable>
-          )) : <Card><Body muted>{tl('La lista è vuota. Ciò che sta finendo nel frigo compare qui da solo.')}</Body></Card>}
+          )) : <Card><Body muted>{tl('La lista è vuota. Quando qualcosa sta finendo ti avviso e lo aggiungi con un tocco.')}</Body></Card>}
           {p.plan ? <Btn ghost icon="note" title={tl('Prepara la lista dal piano alimentare')} onPress={() => { const n = p.shopForPlan(7).length; toast(n ? tl('Aggiunti {0} prodotti: ciò che serve per 7 giorni e non hai in frigo', n) : tl('In frigo hai già tutto per 7 giorni')); }} /> : null}
           <Body small muted>{tl('Tieni premuto su una voce per toglierla.')}</Body>
           <Btn small ghost danger icon="trash" style={{ alignSelf: 'flex-start' }} title={tl('Cancella tutta la lista')} disabled={!p.shop.length} onPress={confirmClearShopping} />
@@ -187,7 +186,7 @@ export default function Fridge() {
       </Sheet>
 
       <Sheet visible={share} title={tl('Condividi il frigo')} onClose={() => { setShare(false); setWho(''); }}>
-        <Body small muted>{tl('Chi scegli riceve la lista della spesa in chat quando qualcosa sta finendo. Prima i contatti con cui scrivi di più.')}</Body>
+        <Body small muted>{tl('Chi scegli riceve la lista della spesa in chat quando ci metti ciò che sta finendo. Prima i contatti con cui scrivi di più.')}</Body>
         <Input placeholder={tl('Cerca un contatto per nome')} value={who} onChangeText={setWho} />
         {p.shared.length ? <Row style={{ justifyContent: 'flex-start', flexWrap: 'wrap', marginBottom: 6 }} gap={8}>{p.shared.map((n) => <Pill key={`s-${n}`} label={`${n}  ✕`} on onPress={() => toggle(n)} />)}</Row> : null}
         {shown.length ? <Row style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }} gap={8}>{shown.map((n) => <Pill key={n} label={n} on={p.shared.includes(n)} onPress={() => toggle(n)} />)}</Row> : <Body muted>{tl('Non hai ancora contatti.')}</Body>}

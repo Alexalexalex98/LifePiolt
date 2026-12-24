@@ -44,7 +44,7 @@ export type TheiaAction =
   /** aggiunge al frigo i prodotti letti da una foto (dopo la conferma) */
   | { kind: 'pantry-add'; label: string; lines: { name: string; qty: number; unit: 'g' | 'ml' | 'pz' }[] }
   /** salva nel diario il piatto riconosciuto da una foto */
-  | { kind: 'meal-save'; label: string; items: { foodId: string; name: string; grams: number }[]; kcal: number; foods: import('../fitness/nutrition.ts').Food[]; photo?: string }
+  | { kind: 'meal-save'; label: string; items: { foodId: string; name: string; grams: number; parts?: { name: string; grams: number }[] }[]; kcal: number; foods: import('../fitness/nutrition.ts').Food[]; photo?: string }
   /** sposta le foto in una sezione (frigo, scontrino, piatto, corpo) e le analizza lì */
   | { kind: 'photo-route'; label: string; to: 'corpo' | 'frigo' | 'piatto' | 'scontrino'; uris: string[] }
   /** mette i turni letti da un file al posto (o accanto) a quelli di prima, dopo la conferma */

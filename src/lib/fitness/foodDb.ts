@@ -97,6 +97,8 @@ export function recipeAsFood(r: Recipe): DbFood {
   return { id: r.id, name: r.name, kcal: Math.round((k / d) * 100), p: r1((p / d) * 100), c: r1((c / d) * 100), f: r1((f / d) * 100), fib: r1((fib / d) * 100), portion: Math.round(g), cat: 'Piatti e ricette', recipe: true, tags: 'ricetta piatto' };
 }
 
+/** Di cosa sono fatti i prodotti composti (id -> ingredienti di una porzione). */
+export const COMPOSED_PARTS = new Map<string, { foodId: string; grams: number }[]>();
 /** Prodotti composti generati: panini, insalate, pasta con condimento, frullati, yogurt con topping. */
 function composed(): DbFood[] {
   const get = (nm: string) => BY_NAME.get(norm(nm));
@@ -106,6 +108,7 @@ function composed(): DbFood[] {
     let g = 0, k = 0, p = 0, c = 0, f = 0, fib = 0;
     for (const [nm, gr] of parts) { const x = get(nm); if (!x) return; const m = gr / 100; g += gr; k += x.kcal * m; p += x.p * m; c += x.c * m; f += x.f * m; fib += x.fib * m; }
     seen.add(id); const d = g || 1;
+    COMPOSED_PARTS.set(id, parts.map(([nm, gr]) => ({ foodId: get(nm)!.id, grams: gr })));
     out.push({ id, name, kcal: Math.round((k / d) * 100), p: r1((p / d) * 100), c: r1((c / d) * 100), f: r1((f / d) * 100), fib: r1((fib / d) * 100), portion: Math.round(g), cat, recipe: true, tags: 'composto' });
   };
   const byCat = (c: string) => BASE.filter((f) => f.cat.toLowerCase().includes(c));

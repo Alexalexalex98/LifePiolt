@@ -64,6 +64,7 @@ import { useShifts } from '@/store/shifts';
 import { workoutTalk } from '@/lib/fitness/aiWorkout';
 import { importPlanPdf } from '@/lib/fitness/planPdfRun';
 import { offerFor, routeAs, routePhotos } from '@/lib/assistant/photoRouting';
+import { usedText } from '@/lib/fitness/plateFridge';
 import { usePantry } from '@/store/pantry';
 import { useFitness } from '@/store/fitness';
 import { FOOD, macrosFor, sumMacros } from '@/lib/fitness/nutrition';
@@ -913,7 +914,8 @@ export async function runAction(msgId: string, action: TheiaAction): Promise<voi
       const total = action.items.reduce((s, x) => s + x.grams, 0);
       const macros = sumMacros(action.items.map((x) => { const f = FOOD(x.foodId); return f ? macrosFor(f, x.grams) : { kcal: 0, p: 0, c: 0, f: 0 }; }));
       const id = fit.addMeal({ ts: Date.now(), name: mealTitle(action.items.map((x) => x.name)), grams: Math.round(total), macros, photo: action.photo, items: action.items });
-      pushAi(t('Salvato nel diario: circa {0} kcal.', Math.round(macros.kcal)), { ext: { actions: [{ kind: 'open', label: t('Apri il pasto'), page: 'fitnessMealCard', params: { id } }] } });
+      const used = useFitness.getState().meals.find((m) => m.id === id)?.used ?? [];
+      pushAi(`${t('Salvato nel diario: circa {0} kcal.', Math.round(macros.kcal))}${used.length ? ` ${t('Dal frigo ho tolto: {0}.', usedText(used))}` : ''}`, { ext: { actions: [{ kind: 'open', label: t('Apri il pasto'), page: 'fitnessMealCard', params: { id } }] } });
       return;
     }
     case 'photo-route': store().push({ who: 'me', text: action.label, source: 'chat' }); await routeAs(action.to, action.uris, (txt, extra) => pushAi(txt, extra)); return;

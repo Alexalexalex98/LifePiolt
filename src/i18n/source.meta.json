@@ -1,5 +1,5 @@
 {
- "count": 20063,
+ "count": 20083,
  "byFile": {
   "src/app/(tabs)/activity.tsx": 19,
   "src/app/(tabs)/adminReports.tsx": 19,
@@ -36,13 +36,13 @@
   "src/app/(tabs)/fitnessDay.tsx": 39,
   "src/app/(tabs)/fitnessDiary.tsx": 59,
   "src/app/(tabs)/fitnessExercise.tsx": 31,
-  "src/app/(tabs)/fitnessFridge.tsx": 62,
+  "src/app/(tabs)/fitnessFridge.tsx": 63,
   "src/app/(tabs)/fitnessGroup.tsx": 39,
   "src/app/(tabs)/fitnessGroups.tsx": 53,
   "src/app/(tabs)/fitnessGymRegister.tsx": 20,
   "src/app/(tabs)/fitnessGyms.tsx": 39,
-  "src/app/(tabs)/fitnessMeal.tsx": 81,
-  "src/app/(tabs)/fitnessMealCard.tsx": 31,
+  "src/app/(tabs)/fitnessMeal.tsx": 84,
+  "src/app/(tabs)/fitnessMealCard.tsx": 36,
   "src/app/(tabs)/fitnessMealPlan.tsx": 76,
   "src/app/(tabs)/fitnessPass.tsx": 27,
   "src/app/(tabs)/fitnessPlanDay.tsx": 30,
@@ -292,6 +292,7 @@
   "src/components/fitness/ExercisePhotos.tsx": 5,
   "src/components/fitness/ExercisePicker.tsx": 28,
   "src/components/fitness/GymPay.tsx": 20,
+  "src/components/fitness/LowStockCard.tsx": 7,
   "src/components/fitness/LunchBanner.tsx": 9,
   "src/components/fitness/MealCalendar.tsx": 10,
   "src/components/fitness/NutrientSheet.tsx": 16,
@@ -487,7 +488,7 @@
   "src/lib/assistant/reports.ts": 20,
   "src/lib/assistant/run.ts": 1,
   "src/lib/assistant/style.ts": 4,
-  "src/lib/assistant/theiaFlow.ts": 169,
+  "src/lib/assistant/theiaFlow.ts": 170,
   "src/lib/assistant/trialNote.ts": 8,
   "src/lib/assistant/wellbeingFlow.ts": 39,
   "src/lib/assistantCommands.ts": 46,
@@ -634,6 +635,7 @@
   "src/lib/liveTheme.ts": 4,
   "src/lib/lockScreen.ts": 20,
   "src/lib/lockSync.ts": 1,
+  "src/lib/lowStockAlerts.ts": 8,
   "src/lib/lpActions.ts": 5,
   "src/lib/lpIncomingActions.ts": 4,
   "src/lib/lpMoney.ts": 8,
@@ -671,7 +673,7 @@
   "src/lib/notify.ts": 25,
   "src/lib/notifyKinds.ts": 45,
   "src/lib/notifyLinks.ts": 2,
-  "src/lib/notifyOpen.ts": 2,
+  "src/lib/notifyOpen.ts": 5,
   "src/lib/offerActions.ts": 13,
   "src/lib/offerEdit.ts": 25,
   "src/lib/officeText.ts": 2,
@@ -853,5 +855,5 @@
   "src/sync/transport.ts": 2,
   "src/widgets/now.tsx": 3
  },
- "withPlaceholders": 2524
+ "withPlaceholders": 2531
 }

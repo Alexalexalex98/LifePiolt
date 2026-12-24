@@ -17,7 +17,9 @@ import { t as tl } from '@/i18n/core';
 import { AiNote } from '@/components/AiNote';
 import { FOODS, FOOD, NUTRITION_DISCLAIMER, dailyTarget, dailyTargets, macrosFor, searchFoods, sumMacros, type Body as BodyT, type Food } from '@/lib/fitness/nutrition';
 import { matchRecipes, recipeAsFood, type Recipe } from '@/lib/fitness/foodDb';
-import { MEAL_PROMPT, parseMealReply, resolveItems, type Resolved } from '@/lib/fitness/mealPhoto';
+import { MEAL_PROMPT, parseMealReply, resolveItems, type Part, type Resolved } from '@/lib/fitness/mealPhoto';
+import { putBack, takeFromFridge, usedText } from '@/lib/fitness/plateFridge';
+import { usePantry } from '@/store/pantry';
 import { hasPremiumFeature } from '@/lib/premiumApp';
 import { routeRequest } from '@/lib/aiRouter';
 import { aiReadFiles, aiServerConfigured, AiServerError } from '@/lib/aiServer';
@@ -26,7 +28,7 @@ import { go } from '@/lib/nav';
 import { Icon } from '@/lib/icons';
 import { keptCopy, livePhoto, saveMediaToDrive } from '@/lib/driveSave';
 import { pickNetMediaMany, takeNetPhoto } from '@/lib/netMedia';
-import { useFitness } from '@/store/fitness';
+import { useFitness, type MealItem } from '@/store/fitness';
 import { toast } from '@/store/toast';
 
 const DEFAULT_BODY: BodyT = { sex: 'f', age: 30, weightKg: 65, heightCm: 168, activity: 'media', goal: 'mantenere' };
@@ -39,7 +41,9 @@ export default function FitnessMeal() {
   const [viewer, setViewer] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [manualOpen, setManualOpen] = useState(false);
-  const [plate, setPlate] = useState<{ food: Food; grams: string; share?: number }[]>([]);
+  const [plate, setPlate] = useState<{ food: Food; grams: string; share?: number; /** ingredienti dalla foto, per `base` grammi */ parts?: Part[]; base?: number }[]>([]);
+  const pantry = usePantry();
+  const [fromFridge, setFromFridge] = useState(true);
   const [busy, setBusy] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [editTs, setEditTs] = useState(0);
@@ -56,6 +60,9 @@ export default function FitnessMeal() {
   const gOf = (v: string) => Number(v.replace(',', '.')) || 0;
   const rows = plate.map((x) => { const g = Math.round(gOf(x.grams) * (x.share ?? 1) * 10) / 10; return { ...x, g, m: macrosFor(x.food, g) }; });
   const preview = rows.length && rows.every((r) => r.g > 0) ? sumMacros(rows.map((r) => r.m)) : null;
+  const itemsOf = () => rows.map((r) => ({ foodId: r.food.id, name: r.food.name, grams: r.g, ...(r.parts && r.base ? { parts: r.parts.map((x) => ({ name: x.name, grams: Math.round(x.grams * r.g / r.base!) })) } : {}) }));
+  const oldUsed = editId ? fit.meals.find((m) => m.id === editId)?.used ?? [] : [];
+  const willUse = preview && pantry.autoConsume && pantry.items.length ? takeFromFridge(itemsOf(), putBack(pantry.items, oldUsed)).used : [];
   const cooked = cookQ.trim() ? matchRecipes(cookQ) : [];
 
   const snap = async (camera: boolean) => {
@@ -80,7 +87,7 @@ export default function FitnessMeal() {
       if (aiServerConfigured) {
         if (!(await askSend('food'))) { setReport({ found: [], note: tl('Non invio la foto: senza il permesso non posso analizzare il piatto. Puoi comporlo tu qui sotto.') }); return; }
         logSend('food', 0, ['image/jpeg']);
-        reply = await aiReadFiles(MEAL_PROMPT, [{ uri, mime: 'image/jpeg' }], google ? 90000 : 70000, 1024, google);
+        reply = await aiReadFiles(MEAL_PROMPT, [{ uri, mime: 'image/jpeg' }], google ? 90000 : 70000, 1600, google);
       }
       else {
         const gate = await askSendRouted('food');
@@ -93,7 +100,7 @@ export default function FitnessMeal() {
       }
       const found = resolveItems(parseMealReply(reply));
       if (!found.length) { setReport({ found: [], note: tl('Non ho trovato nessun piatto in questa foto. Inquadra il cibo da vicino e con più luce, oppure scegli tu gli alimenti qui sotto.') }); return; }
-      setPlate(found.flatMap((x) => (x.food ? [{ food: x.food, grams: String(x.grams) }] : [])));
+      setPlate(found.flatMap((x) => (x.food ? [{ food: x.food, grams: String(x.grams), ...(x.parts ? { parts: x.parts, base: x.grams } : {}) }] : [])));
       setReport({ found });
     } catch (e) { setReport({ found: [], note: e instanceof AiServerError ? e.message : tl('Non sono riuscito a contattare il servizio di analisi.') }); }
     finally { setBusy(false); }
@@ -110,14 +117,14 @@ export default function FitnessMeal() {
     const aiUsed = rows.filter((r) => r.food.id.startsWith('ai-')).map((r) => r.food);
     if (aiUsed.length) fit.set({ aiFoods: [...aiUsed, ...fit.aiFoods.filter((f) => !aiUsed.some((u) => u.id === f.id))].slice(0, 300) });
     if (editId) fit.delMeal(editId);
-    const newId = fit.addMeal({ ts: editId ? editTs : Date.now(), name: name ?? mealTitle(rows.map((r) => r.food.name)), foodId: one ? rows[0].food.id : undefined, grams: Math.round(total), macros: preview, photo: photo ?? undefined, items: rows.map((r) => ({ foodId: r.food.id, name: r.food.name, grams: r.g })) });
-    toast(editId ? tl('Pasto aggiornato: {0} kcal', preview.kcal) : tl('Aggiunto: {0} kcal', preview.kcal)); setPlate([]); setPhoto(null); setQ(''); setEditId(null); setReport(null); setManualOpen(false); go('fitnessMealCard', { id: newId });
+    const newId = fit.addMeal({ ts: editId ? editTs : Date.now(), name: name ?? mealTitle(rows.map((r) => r.food.name)), foodId: one ? rows[0].food.id : undefined, grams: Math.round(total), macros: preview, photo: photo ?? undefined, items: itemsOf() }, { fridge: fromFridge });
+    toast(editId ? tl('Pasto aggiornato: {0} kcal', preview.kcal) : tl('Aggiunto: {0} kcal', preview.kcal)); setPlate([]); setPhoto(null); setQ(''); setEditId(null); setReport(null); setManualOpen(false); setFromFridge(true); go('fitnessMealCard', { id: newId });
   };
   const editMeal = (m: (typeof fit.meals)[number]) => {
-    const items = m.items?.length ? m.items : m.foodId ? [{ foodId: m.foodId, name: m.name, grams: m.grams }] : [];
-    const rowsIn = items.flatMap((i) => { const f = FOOD(i.foodId); return f ? [{ food: f, grams: String(i.grams) }] : []; });
+    const items: MealItem[] = m.items?.length ? m.items : m.foodId ? [{ foodId: m.foodId, name: m.name, grams: m.grams }] : [];
+    const rowsIn = items.flatMap((i) => { const f = FOOD(i.foodId); return f ? [{ food: f, grams: String(i.grams), ...(i.parts ? { parts: i.parts, base: i.grams } : {}) }] : []; });
     if (!rowsIn.length) { toast('Questo pasto non si può modificare: eliminalo e rifallo'); return; }
-    setPlate(rowsIn); setPhoto(livePhoto(m.photo) ?? null); setEditId(m.id); setEditTs(m.ts); setReport(null); toast('Modifica gli alimenti e i grammi, poi salva');
+    setPlate(rowsIn); setPhoto(livePhoto(m.photo) ?? null); setEditId(m.id); setEditTs(m.ts); setFromFridge(!!m.used?.length); setReport(null); toast('Modifica gli alimenti e i grammi, poi salva');
   };
   const loadRecipe = (r: Recipe) => { setPlate(r.items.flatMap((i) => { const f = FOOD(i.foodId); return f ? [{ food: f, grams: String(i.grams) }] : []; })); setCookOpen(false); setCookSel(null); setCookQ(''); };
   const confirmRecipe = (r: Recipe) => {
@@ -139,7 +146,7 @@ export default function FitnessMeal() {
     if (m) editMeal(m);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [edit]);
-  const cancelEdit = () => { setEditId(null); setPlate([]); setPhoto(null); setQ(''); };
+  const cancelEdit = () => { setEditId(null); setPlate([]); setPhoto(null); setQ(''); setFromFridge(true); };
   const editor = rows.length ? (
 
       <View style={{ marginTop: 10 }}>
@@ -161,6 +168,12 @@ export default function FitnessMeal() {
         ))}
         {preview ? <Body bold style={{ marginTop: 8 }}>{preview.kcal} kcal · P {preview.p} g · C {preview.c} g · G {preview.f} g</Body> : null}
         {preview ? <Body small muted style={{ marginTop: 2 }}>{tl('zuccheri {0} g · grassi saturi {1} g · fibre {2} g · sale {3} g', preview.sug ?? 0, preview.sat ?? 0, preview.fib ?? 0, preview.salt ?? 0)} · {tl('stima')}</Body> : null}
+        {willUse.length ? (
+          <Row gap={10} style={{ marginTop: 10, padding: 12, borderRadius: 14, backgroundColor: t.item }}>
+            <View style={{ flex: 1 }}><Body bold>{tl('Tolgo dal frigo')}</Body><Body small muted>{fromFridge ? usedText(willUse) : tl('Niente: hai mangiato fuori o non vuoi scalarlo.')}</Body></View>
+            <Pill label={fromFridge ? tl('Sì') : tl('No')} on={fromFridge} onPress={() => setFromFridge(!fromFridge)} />
+          </Row>
+        ) : null}
         <Btn style={{ marginTop: 8 }} title={editId ? 'Salva le modifiche' : 'Salva e vedi il resoconto del pasto'} onPress={() => add()} />
         {editId ? <Btn style={{ marginTop: 6 }} ghost title="Annulla la modifica" onPress={cancelEdit} /> : null}
       </View>
