@@ -7,14 +7,17 @@ const disco=(A,c,x,y,z,col,f)=>{const g=box(A,`width:${z}px;height:${z}px;margin
 const porta=(A,x,y,w,h,col,f,inv=1)=>{const g=el(`<div class="a" style="width:${w}px;height:${h}px;transform-origin:0 50%;background:${col};border-radius:26px;box-shadow:inset 0 0 0 10px #ffffff40"><div style="position:absolute;right:${w*.06}px;top:${h*.36}px;width:${w*.035}px;height:${h*.28}px;border-radius:30px;background:#9aa3b8"></div><img src="${LOGO}" style="position:absolute;left:${w*.31}px;top:${h*.34}px;width:${w*.38}px;filter:invert(${inv})"></div>`,A.q.id);A.fn(t=>{const k=f(t);g.style.transform=`translate(${x}px,${y}px) scaleX(${Math.cos(k*1.52)}) skewY(${-k*13}deg)`;g.style.filter=`brightness(${1-.2*k})`;g.style.opacity=k>.985?0:1});return g};
 const PR=[230,310,385,455,530,610,695,780,870,960,1050,1140,1228,1318,1405,1495,1585,1670,1755,1840].map(y=>y/2296);
 const carta=(A,w,f)=>{const h=w*1.418+70,g=box(A,`width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;filter:drop-shadow(0 26px 30px #0004)`,`<div style="position:absolute;inset:0;background:#fff url(sc.jpg) 0 30px/${w}px auto no-repeat;clip-path:polygon(0 0,100% 0,${[...Array(25)].map((_,i)=>`${100-i*100/24}% ${i%2?100:97.8}%`).join()})"></div>`);A.fn(t=>T(g,f(t)));return g};
-// GANCIO: frigo disegnato, pieno zeppo, che si apre
-const DENTRO=[['1f951','1f95b','1f9c0','1f345','1f96c'],['1f95a','1f357','1fad0','1f96a','1f955'],['1f952','1f35e','1f957','1f9c5','1f372']];
-scena(0,S1,'#2f5bff',[[0,540,900,1.0],[s(5),540,900,1.02],[S1,540,900,1.05]],A=>{const no=s(5)-.05,X=50,Y0=515,W_=980,H=815;
- box(A,`left:${X}px;top:${Y0}px;width:${W_}px;height:${H}px;border-radius:56px;background:#eef2f8;box-shadow:0 34px 60px #0005`,`<div style="position:absolute;inset:24px;border-radius:38px;background:#cfe6f7"></div>${[0,1,2].map(i=>`<div style="position:absolute;left:24px;right:24px;top:${252+i*250}px;height:16px;background:#fff;box-shadow:0 7px 0 #a9cbe3"></div>`).join('')}`);
- DENTRO.forEach((r,i)=>r.forEach((c,n)=>{const h=i*5+n;A.em(c,160+n*190,Y0+162+i*250,196,{mv:t=>{const a=Math.max(0,t-no-(n*.03)),b=t>.25?Math.max(0,t-.25-h*.018):9;return[0,-46*Math.abs(Math.sin(a*8))*Math.exp(-a*2.2)*(a>0?1:0)-30*Math.abs(Math.sin(b*9))*Math.exp(-b*4),1,7*Math.sin(a*12+h)*Math.exp(-a*1.6)*(a>0?1:0)]}})}));
- porta(A,X,Y0,W_,H,'#eef2f8',t=>.42+.58*ex(P(t,-.08,.7)));
- A.tx([[{t:-1},'Hai'],[{t:-1},'il'],[{t:-1},'frigo']],540,185,165);A.tx([[{t:-1},'pieno,','i']],540,365,230,{col:GI});
- A.tx([[4,'e'],[5,'non'],[6,'sai']],540,1435,140);A.tx([[7,'cosa'],[8,'cucinare?','i']],540,1595,142,{col:GI})});
+// GANCIO: la borsa della spesa cade sul tavolo e i prodotti saltano fuori
+scena(0,S1,'#2f5bff',[[0,540,900,1.0],[s(5),540,900,1.02],[S1,540,900,1.05]],A=>{const no=s(5)-.05,Y=1330,ca=t=>-60*(1-inn(P(t,-.12,.3))),sq=t=>t<.18?0:.12*Math.sin((t-.18)*16)*Math.exp(-(t-.18)*6),sa=t=>Math.max(0,t-.18);
+ velo(A,'top:1300px;height:900px;background:#2145cf');
+ const it=(c,x,y,z,n)=>A.em(c,x,y,z,{mv:t=>{const a=sa(t-n*.015),b=Math.max(0,t-no-n*.03);return[0,ca(t)-90*Math.abs(Math.sin(a*7))*Math.exp(-a*3.2)-70*Math.abs(Math.sin(b*8))*Math.exp(-b*2.4),1,(n%2?1:-1)*(6+8*Math.sin(b*11)*Math.exp(-b*1.8))]}});
+ [['1f96c',350,665,250],['1f35e',555,630,250],['1f95b',750,660,230],['1f357',300,800,220],['1f952',660,790,230],['1f9c0',480,800,210],['1f345',800,810,200]].forEach(([c,x,y,z],n)=>it(c,x,y,z,n));
+ const sc=carta(A,190,t=>{const u=spr(t,s(7)-.05,1.4,8),v=inn(P(t,S1-.22,.24));return{x:640,y:900-210*u-1500*v,s:Math.max(.001,Math.min(1,u*2)),r:7}});
+ const g=box(A,'width:640px;height:540px;margin:-540px 0 0 -320px',`<div style="position:absolute;inset:0;background:#d9a066;clip-path:polygon(${[...Array(17)].map((_,i)=>`${i*100/16}% ${i%2?0:4}%`).join()},95% 100%,5% 100%)"></div><div style="position:absolute;inset:0;background:#c48a50;clip-path:polygon(84% 3%,100% 4%,95% 100%,80% 100%)"></div><img src="${LOGO}" style="position:absolute;left:180px;top:150px;width:240px;filter:invert(1);opacity:.85">`);
+ g.style.transformOrigin='50% 100%';A.fn(t=>T(g,{x:540,y:Y+ca(t)+270-270,s:1+sq(t)*.5,r:1.6*Math.sin(Math.max(0,t-no)*12)*Math.exp(-Math.max(0,t-no)*2)}));
+ [['1f95a',-1,150,170],['1f345',1,945,170]].forEach(([c,d,x,z],n)=>A.em(c,x,Y-65,z,{in:.14+n*.06,mv:t=>{const u=P(t,.14+n*.06,.42),b=Math.max(0,t-.56-n*.06);return[(540-x)*(1-u),-620*Math.sin(3.14*Math.min(1,.25+.75*u))*(u<1?1:0)-40*Math.abs(Math.sin(b*10))*Math.exp(-b*5),1,d*(360*u)]}}));
+ A.tx([[{t:-1},'Hai'],[{t:-1},'appena'],[{t:-1},'fatto']],540,180,126);A.tx([[{t:-1},'la'],[{t:-1},'spesa.','i']],540,345,220,{col:GI});
+ A.tx([[5,'Sai'],[6,'già']],540,1445,150);A.tx([[7,'cosa'],[8,'cucinare?','i']],540,1605,142,{col:GI})});
 // foto allo scontrino
 const PX=540,PY=1120;
 scena(S1,S2,GI,[[S1,540,900,1.08],[S1+.35,540,900,1.0],[S2,540,900,1.05]],A=>{const sc=s(11)+.12;
@@ -32,10 +35,11 @@ scena(S2,S3,VI,[[S2,540,900,1.0],[S3,540,900,1.05]],A=>{const w=900,Y=1130,r0=s(
  A.pill(540,1640,150,[[S3-.5,700,GI,'<b style="color:#0b0b10">20 prodotti letti</b>']])});
 // tutto in frigo: frigo disegnato piatto, una mensola per prodotto, schede vere dell'app
 scena(S3,S4,VE,[[S3,540,900,1.1],[S3+.35,540,900,1.0],[S4,540,900,1.03]],A=>{const X=90,Y0=560,W_=900,H=1130,ch=s(30)-.16;
- const f=box(A,`width:${W_}px;height:${H}px;margin:${-H/2}px 0 0 ${-W_/2}px;border-radius:60px;background:#eef2f8;box-shadow:0 34px 60px #0004`,`<div style="position:absolute;inset:26px;border-radius:42px;background:#cfe6f7"></div>${[0,1,2].map(i=>`<div style="position:absolute;left:26px;right:26px;top:${345+i*350}px;height:18px;background:#fff;box-shadow:0 8px 0 #a9cbe3"></div>`).join('')}`);
+ const f=box(A,`width:${W_}px;height:${H}px;margin:${-H/2}px 0 0 ${-W_/2}px;border-radius:60px;background:#eef2f8;box-shadow:0 34px 60px #0004`,`<div style="position:absolute;inset:26px;border-radius:42px;background:#cfe6f7"></div>${[0,1,2].map(i=>`<div style="position:absolute;left:26px;right:26px;top:${282+i*268}px;height:16px;background:#fff;box-shadow:0 8px 0 #a9cbe3"></div>`).join('')}`);
  const bo=t=>1+.035*Math.sin(3.14*P(t,ch+.2,.22));A.fn(t=>T(f,{x:540,y:Y0+H/2+(1-ex(P(t,S3,.4)))*900,s:bo(t)}));
- [['1f357',18,'k1'],['1f95a',22,'k2'],['1f345',24,'k3']].forEach(([c,q,k],i)=>{const a=s(q)-.12,y=Y0+215+i*350;
-  A.em(c,205,y+22,215,{in:a,mv:t=>{const u=ex(P(t,a,.36)),d=Math.max(0,t-a-.3);return[0,-700*(1-u)+(-38*Math.abs(Math.sin(d*11))*Math.exp(-d*6)),1,0]}});
+ ['1f951','1f955','1f952','1fad0'].forEach((c,i)=>A.em(c,190+i*138,Y0+196,165,{mv:t=>[0,(1-ex(P(t,S3,.4)))*900,1,0]}));A.pill(805,Y0+196,84,[[S3+.3,250,'#ffe1cc','<b style="color:#c24f00">c’era già</b>']]);
+ [['1f357',18,'k1'],['1f95a',22,'k2'],['1f345',24,'k3']].forEach(([c,q,k],i)=>{const a=s(q)-.12,y=Y0+440+i*268;
+  A.em(c,205,y+22,195,{in:a,mv:t=>{const u=ex(P(t,a,.36)),d=Math.max(0,t-a-.3);return[0,-700*(1-u)+(-38*Math.abs(Math.sin(d*11))*Math.exp(-d*6)),1,0]}});
   A.card(k+'.png',[16,361,374,436],640,y+20,640,{in:a+.12,r:22,mv:t=>[(1-ex(P(t,a+.12,.35)))*500,0,1,0]})});
  porta(A,X,Y0,W_,H,'#eef2f8',t=>1-inn(P(t,ch,.34)));
  A.tx([[17,'Il'],[18,'petto'],[19,'di'],[20,'pollo,','i']],540,225,125,{mode:'c',out:s(21)-.1});A.tx([[21,'le'],[22,'uova,','i']],540,225,190,{mode:'c',out:s(23)-.1});A.tx([[23,'i'],[24,'pomodori:','i']],540,225,165,{mode:'c',out:s(25)-.12});
