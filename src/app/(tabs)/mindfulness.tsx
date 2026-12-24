@@ -305,11 +305,22 @@ function CustomVoice() {
   );
 }
 
+/** Suoni accesi e minuti che mancano allo spegnimento, in questo momento. */
+function snapshot() {
+  const end = mixer.endsAt();
+  return { active: mixer.active(), end, left: end ? Math.max(1, Math.ceil((end - Date.now()) / 60000)) : 0 };
+}
+
 function Sounds({ th, groups, title }: { th: ReturnType<typeof useTheme>; groups: SoundGroup[]; title?: string }) {
   const [all, setAll] = useState<Record<string, boolean>>({});
-  const active = mixer.active();
-  const end = mixer.endsAt();
-  const left = end ? Math.max(0, Math.round((end - Date.now()) / 60000)) : 0;
+  // Lo stato del mixer sta fuori da React: lo si copia in uno stato, altrimenti la schermata resta ferma al primo valore.
+  const [{ active, end, left }, setSnap] = useState(snapshot);
+  useEffect(() => {
+    const read = () => setSnap(snapshot());
+    const off = mixer.subscribe(read);
+    const tick = setInterval(read, 15000);
+    return () => { off(); clearInterval(tick); };
+  }, []);
   return (
     <Card>
       <H>{title ?? tl('Suoni')}</H>

@@ -117,7 +117,7 @@ export default function Plan() {
                 <Body small muted>{isKey(v.start) && isKey(v.end) ? `${dShort(v.start)} – ${dShort(v.end)}` : v.month} · {v.days} giorni{v.hotel ? ` · ${v.hotel}` : ''}</Body>
               </View>
             </Row>
-            <Row style={{ marginTop: 6, justifyContent: 'flex-start' }} gap={14}>
+            <Row style={{ marginTop: 6, justifyContent: 'flex-start', flexWrap: 'wrap' }} gap={8}>
               <ChipBtn icon="edit" title="Modifica" onPress={() => setVacId(v.id)} />
               {isKey(v.start) && isKey(v.end) ? <ChipBtn icon="lifetravel" title="Pianifica il viaggio" onPress={() => go('lifetravel', { start: v.start!, end: v.end! })} /> : null}
               <ChipBtn icon="trash" tone="danger" title="Elimina" onPress={() => removeVacation(v)} />

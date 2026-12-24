@@ -16,3 +16,7 @@
 - Lo scopo è far capire che è un'app e cosa sa fare, con le schermate vere. Si promettono solo funzioni che nell'app esistono e sono state provate.
 - L'ordine della storia deve avere senso (lo scontrino si fotografa dopo la spesa, per mettere nel frigo ciò che si è comprato).
 - Mai foto o documenti personali di Alex nei video senza il suo sì.
+
+## Reel: poche emoji, molte schermate (regola di Alex, 24 dicembre 2026)
+- Da ora in poi pochissime emoji: al massimo una o due per video, solo se servono al gancio. Al loro posto schermate vere dell'app, grandi e leggibili, in quasi ogni scena dopo il gancio.
+- «Link in bio» resta vietato, con una sola eccezione chiesta da Alex: il video pilastro «Quanto costa un assistente personale?», che chiude con la beta gratuita e l'iscrizione dal link in bio.

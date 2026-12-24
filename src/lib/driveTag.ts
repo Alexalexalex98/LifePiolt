@@ -26,7 +26,7 @@ const BY_NAME: [RegExp, DriveTag][] = [
   [/scontrino|ricevuta|receipt/i, 'Scontrini'],
   [/referto|analisi|esame|medic|cassa malati|ricetta|visita|vaccin/i, 'Salute'],
   [/busta paga|stipendio|contratto di lavoro|colloquio|cv\b|curriculum|lavoro/i, 'Lavoro'],
-  [/contratto|locazione|affitto|passaporto|carta d.identit|patente|documento/i, 'Documenti'],
+  [/contratto|locazione|affitto|passaporto|carta d.identit|patente|documento|assicurazion|polizza|garanzia/i, 'Documenti'],
   [/volo|biglietto|prenotazione|hotel|albergo|viaggio|boarding/i, 'Viaggi'],
   [/pasto|cena|pranzo|colazione|piatto|ricetta/i, 'Cibo'],
   [/frigo|dispensa/i, 'Frigo'],

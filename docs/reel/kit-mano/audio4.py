@@ -208,6 +208,37 @@ elif D_ in('a19','a20','a21','a22','a23','a24','a25','a26'):
         sw(C+.15,.5,.16);[wood(C+.35+i*.12,900+40*i,.08) for i in range(7)];OK(s(17)+.15);sw(s(22),.35,.16);P_(24,620,.3);[po(s(28)+i*.12,520+90*i,.28) for i in range(3)];be(s(29),1568,.08)
         sw(s(32),.45,.2);P_(31,520,.3);P_(38,560,.2);[be(s(41)-.05+i*.08,1568,.05) for i in range(6)];P_(43,640,.3)
     comm(Z,s(CM)-.05,DA,NC,[do,so,am,fa],BP,ST,VC)
+elif D_ in ('a27','a28','a29','a30','a31','a32','a33','a34','a35','a36'):
+    # SFX: i suoni li dichiarano le scene (sfx.json)
+    N_=int(D_[1:])-27;J=json.load(open(D_+'/sfx.json'));C_=J['sc']+[T_]
+    BP,ST,HK,BD,FN=[(84,0,(am,fa),(fa,do,am,so),(do,fa)),(92,2,(am,em),(do,so,am,fa),(fa,do)),(80,0,(em,am),(fa,do,so,am),(do,so)),(104,1,(em,am),(am,fa,do,so),(do,so)),(100,1,(am,dm),(do,so,am,fa),(fa,do)),(102,2,(am,em),(fa,so,am,do),(do,fa)),(98,1,(do,so),(am,fa,do,so),(fa,do)),(106,1,(do,fa),(do,so,am,fa),(do,so)),(96,2,(fa,do),(fa,do,so,am),(do,so)),(100,1,(am,fa),(do,so,am,fa),(do,fa))][N_]
+    sf=N_ in(0,2)
+    groove(0,C_[1],list(HK),BP,1,0,1,ST);rise(C_[1]-.4,C_[1],.09);po(C_[1]+.04,560,.3);curva(C_[1]+.1)
+    q=C_[-2] if N_<9 else C_[-4]
+    groove(C_[1]+.02,q,list(BD),BP,1,0 if sf else 1,1,ST)
+    if N_==9:pad(C_[-4],C_[-3]-C_[-4]+.1,am,.045);rise(C_[-3]-.5,C_[-3],.12);pad(C_[-3],s(105)-C_[-3],fa,.04);groove(s(105)-.02,T_-.25,[do,so,am,fa],BP,1,1,1,ST)
+    for x in C_[2:-1]:X(x)
+    n=0;last={}
+    for k,t,v in sorted(J['ev'],key=lambda e:e[1]):
+        if t<0 or t>T_-.2 or t-last.get(k,-9)<.045:continue
+        last[k]=t;n+=1;p=(-.3,.3)[n%2]
+        if k=='sw':sw(t,.3,.09,p)
+        elif k=='wsh':wsh(t,.15,.36)
+        elif k=='pop':po(t,460+90*(n%4),.28)
+        elif k=='tap':ck(t,.6)
+        elif k=='ok':be(t,1319,.07);be(t+.08,1760,.07);po(t,620,.2)
+        elif k=='no':po(t,240,.34);wood(t,170,.4)
+        elif k=='tic':wood(t,900+60*(n%3),.12)
+        elif k=='nt':be(t,1568,.05);po(t,520,.22)
+        elif k=='car':sw(t,.24,.16,p);wood(t+.05,380,.12)
+        elif k=='bum':add(S,boom(),t,.75);wood(t,140,.4)
+        elif k=='be':be(t,1175,.08);be(t+.12,1568,.07)
+        elif k=='in':rise(t,t+1.5,.07)
+        elif k=='out':x=tt(1.5);add(S,nz(1.5,400,4000)*np.sin(np.pi*np.minimum(1,(1-x/1.5)))**1*(1-x/1.5),t,.06)
+        elif k=='su':[be(t+i*.05,(784,988,1175,1568)[i]*(1+.12*int(v)),.05) for i in range(3)]
+    if N_<9:
+        IA,DA,NC,VC=[(45,48,9,14),(45,48,7,14),(46,52,7,9),(50,53,14,15),(44,47,13,15),(35,38,10,13),(49,56,13,16),(49,53,5,9),(53,57,6,12)][N_]
+        comm(C_[-2],s(IA)-.05,s(DA),NC,[do,so,am,fa],BP,ST,VC)
 elif D_=='a7':
     B,C,D,D2,E,F=s(5)-.15,s(6)-.15,s(13)-.15,s(15)-.12,s(18)-.15,s(23)-.12
     groove(0,B,[am,fa],96,1,0,1,2);be(.02,1319,.09)

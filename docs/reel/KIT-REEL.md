@@ -158,3 +158,23 @@ Tutto quello che serve per girare i reel di Instagram, TikTok e YouTube Shorts. 
 - Ogni funzione è stata provata dal vivo prima del video. Documenti, nomi e marche mostrati sono inventati.
 - Schermate, voci e video non stanno nel repository: `p1.png`… vanno rifatte dall'app.
 - Pezzi pronti in `kit-mano/utili.js`: `cb` (riquadro centrato), `su` (entrata a molla), `vu` (spunta), `anello` (cerchio su una schermata), `commenti` (finale). Montaggio voci: `kit-mano/voci12.py`.
+
+## Reel: poche emoji, molte schermate (regola di Alex)
+- Al massimo una o due emoji per video, solo se servono al gancio. Al loro posto schermate vere dell'app, grandi, in quasi ogni scena.
+- Pezzi pronti in `kit-mano/schermo.js`: `tel` (telefono grande con schermata, tocchi e cerchi), `fuori` (un riquadro esce dal telefono e si ingrandisce), `ti` (titolo che si adatta alla larghezza), `siede` (Theia sul bordo del telefono), `snd` (la scena dichiara i suoi suoni: `kit-mano/suoni.cjs` li scrive in `sfx.json` e `audio4.py` li legge).
+
+## Reel 26-35
+| Reel | Gancio | Domanda finale |
+|---|---|---|
+| 26 sonno | Sei stanco, ma non riesci a dormire? | Grilli, fuoco o silenzio? |
+| 27 umore | Come stai? Ma davvero. | Come ti senti oggi? |
+| 28 respiro | Hai la testa che scoppia di pensieri? | Da 1 a 10, quanto sei stressato? |
+| 29 focus | Quante volte hai preso in mano il telefono oggi? | Cosa ti distrae di più? |
+| 30 curriculum | Mandi lo stesso curriculum a tutti? | Che lavoro sognavi da piccolo? |
+| 31 documenti | Dov'è finito quel documento? | Cosa perdi sempre? |
+| 32 tasse | Le tasse: hai già iniziato? | Chi fa le tue tasse? |
+| 33 vacanze | Quando vai in vacanza? | Mare o montagna? |
+| 34 theia | Ti prendi più cura degli altri che di te? | Tu come mi chiameresti? |
+| 35 pilastro | Quanto costa un assistente personale? | Nessuna: beta gratis, link in bio (unica eccezione, chiesta da Alex) |
+
+- Pilastro: 6000 franchi al mese è lo stipendio medio lordo secondo jobs.ch (circa 72'000 l'anno); la fonte è scritta nel video.
