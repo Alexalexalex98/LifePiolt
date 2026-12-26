@@ -1,5 +1,5 @@
 /**
- * I 39 esercizi con voce registrata (Giulia e Livio), modulo PURO. Testi originali di LifePilot, scritti per essere ascoltati.
+ * I 48 esercizi con voce registrata (Giulia e Livio), modulo PURO. Testi originali di LifePilot, scritti per essere ascoltati.
  * Ogni riga è una registrazione in assets/guide/<id>-<n>.mp3: se cambi una riga va rifatta anche la sua registrazione.
  * Il numero dopo la riga dice quanto respiro lasciare dopo (5 poco, 30 tanto): i secondi veri li calcola `gap` in mindSessions.ts, mai più di 18.
  * Con `fisso` il silenzio resta quello, in secondi (per esempio mentre si tiene un muscolo contratto).
@@ -468,4 +468,79 @@ export const SCRIPTS: Record<string, Script> = {
     ['Resta così, in silenzio. Non serve fare altro.', 18],
     ['Ora raccogli l\'attenzione. Di nuovo il respiro... di nuovo il corpo, seduto.', 12],
     'Apri gli occhi. E guarda la stanza, come se fosse la prima volta.'] },
+
+  /* ---------- i nove misti: qui solo le frasi nuove, quelle riprese da altri esercizi sono in guideVariants.ts (normale) ---------- */
+  's9-auguri': { voice: 'giulia', title: 'Auguri della buonanotte', lines: [
+    ['Sei già a letto? Bene. Prima di dormire, mandiamo qualche augurio. Basta pensarlo, piano.', 8],
+    ['Pensa alla prima persona che ti viene in mente stasera. Qualcuno che ti fa stare bene.', 14],
+    ['Ti auguro una notte tranquilla, e un risveglio leggero.', 14],
+    ['Ora manda lo stesso augurio a chi oggi ha fatto fatica. Anche se non sai il suo nome.', 16],
+    ['E adesso tocca a te. Mi auguro di riposare davvero.', 14],
+    ['Gli auguri sono partiti. Non c\'è altro da fare, per stanotte.', 12],
+    'Lascia che il cuscino faccia il resto. Buonanotte.'] },
+  's10-fiume': { voice: 'giulia', title: 'Il fiume della sera', lines: [
+    ['Chiudi gli occhi. Stasera scendiamo lungo un fiume, su una piccola barca di legno.', 8],
+    ['La barca è larga, e non dondola. Dentro ci sono una coperta, e un cuscino. Ti sdrai.', 12],
+    ['Qualcuno scioglie la corda, senza fare rumore. La corrente ti porta, piano.', 12],
+    ['Sopra di te il cielo diventa blu scuro. Si accende una stella... e poi un\'altra.', 14],
+    ['L\'acqua tocca il legno, con un suono piccolo, sempre uguale.', 16],
+    ['Non devi remare. Il fiume conosce ogni curva.', 16],
+    'La barca rallenta, e si ferma in un\'insenatura tranquilla. Qui puoi dormire. Buonanotte.'] },
+  'm10-risveglio': { voice: 'giulia', title: 'Risveglio gentile', lines: [
+    ['Buongiorno. Prima del telefono, prima di tutto il resto... regalati qualche minuto.', 8],
+    ['Resta dove sei. Senti il calore che hai ancora addosso.', 12],
+    ['Com\'è andata la notte? Qualunque sia la risposta, adesso comincia una cosa nuova.', 10],
+    ['Apri gli occhi, con calma. Cerca la luce. Da dove arriva, stamattina?', 14],
+    ['Che cosa ti serve, oggi? Un po\' di pazienza... un po\' di coraggio... un po\' di leggerezza.', 14],
+    ['Scegli una parola, e portala con te.', 12],
+    'Quando vuoi, appoggia i piedi a terra. La giornata è lì, e non ha fretta.'] },
+  'a11-critico': { voice: 'giulia', title: 'Quando ti giudichi troppo', lines: [
+    ['C\'è una voce, dentro, che a volte non ti lascia passare niente. Oggi la ascoltiamo... senza crederle subito.', 8],
+    ['Che cosa ti sta dicendo? Prova a riassumerlo in poche parole.', 14],
+    ['Forse quella voce vuole proteggerti. Solo che usa parole troppo dure.', 12],
+    ['Adesso pensa a una cosa che questa settimana hai fatto bene. Anche se nessuno l\'ha vista.', 16],
+    ['Mettila accanto a quella frase dura. Cambia qualcosa?', 14],
+    ['Puoi migliorare, e volerti bene, nello stesso momento. Una cosa non toglie l\'altra.', 12],
+    'Quando quella voce torna, salutala. E ricordati che non è l\'unica.'] },
+  'l6-discussione': { voice: 'giulia', title: 'Dopo una discussione', lines: [
+    ['Le parole sono finite, ma dentro continuano a girare. Facciamo un po\' di silenzio, insieme.', 10],
+    ['Dove si è fermata, quella discussione? Nella gola... nella pancia... nelle mani?', 14],
+    ['Prova a guardare la scena da lontano, come da una finestra. Due persone, e un problema in mezzo.', 16],
+    ['Che cosa volevi far capire, davvero? Dillo in una frase sola.', 14],
+    ['E l\'altra persona... di che cosa aveva bisogno, forse? Non devi darle ragione. Solo chiedertelo.', 16],
+    ['Non serve risolvere tutto adesso. Le cose importanti si possono dire anche domani, con più calma.', 10],
+    ['Se però qualcuno ti fa paura, non restare senza aiuto. Parlane con una persona di cui ti fidi.', 8],
+    'Hai fatto spazio. Ora puoi scegliere tu il prossimo passo.'] },
+  'a12-posto': { voice: 'livio', title: 'Un posto dove stare bene', lines: [
+    ['Ti accompagno in un posto dove stai bene. Può esistere davvero... oppure puoi inventarlo adesso.', 12],
+    ['Comincia dalla luce. È mattina? È sera? Di che colore è l\'aria?', 14],
+    ['Che cosa senti sotto i piedi? Sabbia... erba... il legno di un pavimento?', 14],
+    ['Ascolta. Ogni posto ha il suo rumore di fondo. Com\'è il tuo?', 16],
+    ['Qui nessuno ti chiede niente. Puoi stare così, per tutto il tempo che vuoi.', 18],
+    ['Scegli un dettaglio, uno solo. Una forma, un profumo. Sarà la tua chiave per tornare.', 14],
+    'Quel posto resta tuo. Quando ne hai bisogno, parti da quel dettaglio.'] },
+  'm11-riposo': { voice: 'livio', title: 'Riposo a metà giornata', lines: [
+    ['La giornata è a metà. Prima di ripartire, stacchiamo la spina per qualche minuto.', 8],
+    ['Sdraiati, o appoggia la testa allo schienale. Se hai paura di addormentarti, metti una sveglia.', 14],
+    ['Lascia fuori quello che hai fatto stamattina. È già fatto.', 12],
+    ['E lascia fuori anche quello che viene dopo. Può aspettare.', 14],
+    ['Adesso non sei in ritardo. Sei in pausa.', 18],
+    ['Piano piano, torna. Prima i suoni... poi le mani... poi gli occhi.', 12],
+    'Bevi un bicchiere d\'acqua, se puoi. Il pomeriggio comincia da qui.'] },
+  'l7-viso': { voice: 'livio', title: 'Il viso si distende', lines: [
+    ['Il viso lavora tutto il giorno, anche quando non ce ne accorgiamo. Adesso lo lasciamo riposare.', 8],
+    ['Strofina le mani una contro l\'altra, finché diventano tiepide. Poi appoggiale sugli occhi chiusi.', 14],
+    ['Senti il buio, e il calore. Gli occhi non devono guardare niente.', 16],
+    ['Con la punta delle dita, disegna piccoli cerchi sulle tempie. Leggeri.', 16],
+    ['Scendi alla mandibola, vicino alle orecchie. Lì si nasconde tanta fatica. Massaggia piano.', 16],
+    ['Prova un mezzo sorriso. Non per qualcuno... solo per sentire che cosa cambia.', 14],
+    'Togli le mani, e riapri gli occhi. Porta con te questo viso più leggero.'] },
+  'f4-quadrato': { voice: 'livio', title: 'Quadrato per concentrarsi', lines: [
+    ['Prima di metterti al lavoro, mettiamo in ordine la testa. Bastano quattro lati, e un po\' di ritmo.', 8],
+    ['Inspira per quattro. Trattieni per quattro. Espira per quattro. E riposa, per quattro.', 12],
+    ['Immagina una matita che disegna il quadrato. Un lato quando l\'aria entra... uno quando aspetti.', 18],
+    ['Se la linea trema, o si interrompe, ricomincia dall\'angolo più vicino.', 18],
+    ['Adesso lascia il quadrato sul foglio. Respira come ti viene.', 14],
+    ['Che cosa vuoi fare, per prima cosa? Vedila già cominciata.', 14],
+    'Bene. Apri gli occhi, e comincia da lì.'] },
 };

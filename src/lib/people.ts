@@ -70,7 +70,10 @@ export const initials = (name: string): string => name.trim().split(/\s+/).slice
 export function peopleError(e: unknown): string {
   const m = e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e ?? '');
   if (/solo_maggiorenni/.test(m)) return 'Per la sicurezza di tutti questa funzione è solo per chi ha almeno 18 anni.';
-  if (/serve_il_nome/.test(m)) return 'Scrivi almeno il nome della persona: senza nome non si cerca.';
+  if (/servono_due_indizi/.test(m)) return 'Senza il nome servono almeno 2 indizi, per esempio «occhi verdi, canguri».';
+  if (/non_incrociati/.test(m)) return 'Potete mostrarvi la posizione solo nelle 2 ore dopo esservi incrociati.';
+  if (/posizione_non_valida/.test(m)) return 'Non riesco a leggere bene la tua posizione: riprova all\'aperto.';
+  if (/serve_il_nome/.test(m)) return 'Scrivi almeno 2 lettere del nome, oppure lascialo vuoto.';
   if (/saluti_chiusi/.test(m)) return 'Questa persona non riceve saluti.';
   if (/saluti_finiti/.test(m)) return 'Hai già mandato 2 messaggi: ora decide lei se rispondere.';
   if (/troppi_saluti/.test(m)) return 'Puoi salutare al massimo 5 persone nuove al giorno: riprova domani.';

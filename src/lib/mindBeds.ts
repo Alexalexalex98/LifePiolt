@@ -38,6 +38,8 @@ export const BEDS: Record<string, [music: TrackId, nature?: TrackId]> = {
   'l1-micro': ['meditazione__yoga-tune'], 'l2-reset': ['musica__relaxation-2'], 'l3-chiudere': ['musica__relaxation-05'], 'l4-camminata': ['meditazione__pilates-and-yoga', 'natura__birds-in-forest-loop'], 'l5-spalle': ['musica__ambient'],
   'g1-pausa-compassione': ['meditazione__relaxation-meditation'], 'g2-amorevole': ['musica__harp-relax'], 'g3-tre-cose': ['musica__nap-time'], 'g4-lettera': ['musica__relaxation-2'],
   'f1-attenzione': ['musica__relaxation-07'], 'f2-una-cosa': ['musica__pondering'], 'f3-aperta': ['musica__ambient'],
+  's9-auguri': ['musica__rest-now'], 's10-fiume': ['meditazione__relaxation-meditation', 'natura__summer-night-in-the-forest'], 'm10-risveglio': ['meditazione__relaxation-meditation', 'natura__morning-birds'], 'a11-critico': ['musica__relaxation-05'], 'a12-posto': ['musica__relaxation-2'],
+  'l6-discussione': ['meditazione__smooth-meditation'], 'l7-viso': ['musica__relaxation-07'], 'm11-riposo': ['musica__nap-time', 'natura__birds-in-forest-loop'], 'f4-quadrato': ['meditazione__pilates-and-yoga'],
 };
 /** Volume misurato delle voci registrate. */
 export const VOICE_LUFS = -19;

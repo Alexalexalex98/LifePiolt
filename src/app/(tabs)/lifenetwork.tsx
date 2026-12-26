@@ -38,6 +38,7 @@ import { useT } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
 import { go, slideTo } from '@/lib/nav';
 import { useVisible } from '@/lib/moderation';
+import { FindPanel } from '@/components/people/FindPerson';
 import { SearchResults } from '@/components/feed/SearchResults';
 import { t as tl } from '@/i18n/core';
 import { useApp } from '@/store/app';
@@ -81,6 +82,7 @@ export default function LifeNetwork() {
   const net = useNet(useShallow((s) => ({ reposts: s.reposts, prefs: s.prefs, setPref: s.setPref, communities: s.communities, posts: s.posts, ideas: s.ideas, seminars: s.seminars, providers: s.providers, products: s.products, hideIdeas: s.hideIdeas, mutedIdeaAuthors: s.mutedIdeaAuthors, following: s.following, reach: s.reach, swipes: s.swipes, themeWeights: s.themeWeights, quoteLikes: s.quoteLikes, savedPosts: s.savedPosts, likedPosts: s.likedPosts, comments: s.comments, identity: s.identity, lifePoints: s.lifePoints, patch: s.patch })));
   const { prefs, setPref } = net;
   const [people, setPeople] = useState('');
+  const [finding, setFinding] = useState(false);
   const [postFilter, setPostFilter] = useState<'Per te' | 'Seguiti'>('Per te');
   const [commQ, setCommQ] = useState(''); const [commTopic, setCommTopic] = useState('Tutti');
   const [ideaQ, setIdeaQ] = useState('');
@@ -259,9 +261,9 @@ export default function LifeNetwork() {
   const header = (
     <View>
       <View style={{ paddingHorizontal: FEED_GUTTER }}>
-        <NetHeader balance={net.lifePoints} query={people} onQuery={setPeople} placeholder="Cerca persone, post, idee, lavori…" />
+        <NetHeader balance={net.lifePoints} query={people} onQuery={setPeople} placeholder="Cerca persone, post, idee, lavori…" onOpen={setFinding} panel={<View style={{ marginTop: 8 }}><FindPanel name={people} /></View>} />
         {searching && <SearchResults query={people} />}
-        {!searching && <NetTabs tabs={tabs.map((k) => ({ key: k, label: tabLabel(k) }))} value={curTab} onChange={(k) => setPref('lnTab', k)} />}
+        {!searching && !finding && <NetTabs tabs={tabs.map((k) => ({ key: k, label: tabLabel(k) }))} value={curTab} onChange={(k) => setPref('lnTab', k)} />}
       </View>
       {!searching && curTab === 'Post' && (
         <View style={{ marginTop: 6 }}>

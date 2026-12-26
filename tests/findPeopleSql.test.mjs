@@ -1,4 +1,4 @@
-// Prova le migrazioni 0046 e 0047 (ricerca per nome e indizi, saluto con limite di 2 messaggi, blocco, «Ci siamo incrociati») su un Postgres in memoria.
+// Prova le migrazioni 0046, 0047 e 0048 (ricerca per nome e indizi, saluto con limite di 2 messaggi, blocco, «Ci siamo incrociati») su un Postgres in memoria.
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -18,7 +18,7 @@ create function public._push_send(p_user uuid, p_title text, p_body text, p_data
 create function public.gen_random_bytes(n int) returns bytea language sql as $$ select decode(md5(random()::text), 'hex') $$;
 grant usage on schema public, auth, storage to anon, authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant all on functions to anon, authenticated;`);
-for (const f of ['0004_social', '0006_identity', '0007_friends_messages', '0035_people_privacy', '0036_people_details', '0037_people_following', '0039_content_reports', '0040_age_and_moderation', '0041_lifeclub_server', '0044_dm_files', '0045_dm_timed', '0046_find_people', '0046_find_people', '0047_crossings', '0047_crossings'])
+for (const f of ['0004_social', '0006_identity', '0007_friends_messages', '0035_people_privacy', '0036_people_details', '0037_people_following', '0039_content_reports', '0040_age_and_moderation', '0041_lifeclub_server', '0044_dm_files', '0045_dm_timed', '0046_find_people', '0046_find_people', '0047_crossings', '0047_crossings', '0048_find_look_live', '0048_find_look_live'])
   await db.exec(readFileSync(new URL(`../supabase/migrations/${f}.sql`, import.meta.url), 'utf8'));
 const P = { me: ['Alex Rossi', 28], g1: ['Giulia Bianchi', 25], g2: ['Giulia Neri', 31], g3: ['Mària Giulìa Verdi', 40], teen: ['Giulia Piccola', 17], priv: ['Giulia Nascosta', 30], pal: ['Paolo Blu', 33] };
 const U = {}; let i = 0;
@@ -38,9 +38,9 @@ const calm = () => db.exec('delete from public.people_search_log');
 test('trovo Giulia dai canguri: conta solo ciò che ha scelto di mostrare', async () => {
   await call('priv', 'people_set_privacy', false, false);
   await call('g1', 'people_hints_set', false, 'Lugano', ['Canguri'], true); // scritto ma non acceso
-  let r = await find('me', 'giulia', [clue('canguri', 'cangur', ['animal'])]);
-  eq(names(r).sort(), ['Giulia Bianchi', 'Giulia Neri', 'Mària Giulìa Verdi']); assert.ok(r.every((x) => x.score === 0 && !x.matched.length)); // niente minorenni né profili privati
-  await call('g1', 'people_hints_set', true, 'Lugano', ['Canguri', ' ', 'Yoga'], true); await call('g2', 'people_hints_set', true, '', ['Animali'], true);
+  let r = await find('me', 'giulia', [clue('canguri', 'cangur', ['animal'])]); eq(r, []); // con un indizio conta solo chi ha acceso «Trovami»
+  r = await find('me', 'giulia'); eq(names(r).sort(), ['Giulia Bianchi', 'Giulia Neri', 'Mària Giulìa Verdi']); assert.ok(r.every((x) => x.score === 0)); // solo nome: niente minorenni né profili privati
+  await call('g1', 'people_hints_set', true, 'Lugano', ['Canguri', ' ', 'Yoga'], true); await call('g2', 'people_hints_set', true, '', ['Animali'], true); await call('g3', 'people_hints_set', true, '', [], true);
   await as('g3', `insert into public.social_posts (author_id, author_name, body) values ('${U.g3}', 'x', 'Ho visto un canguro allo zoo!')`);
   r = await find('me', 'Giulia', [clue('canguri', 'cangur', ['animal']), clue('Lugano', 'lugan')]);
   eq(r.map((x) => [x.display_name, x.score, x.matched, x.near]), [['Giulia Bianchi', 9, ['canguri', 'Lugano'], []], ['Mària Giulìa Verdi', 3, ['canguri'], []], ['Giulia Neri', 1, [], ['canguri']]]);
@@ -48,10 +48,20 @@ test('trovo Giulia dai canguri: conta solo ciò che ha scelto di mostrare', asyn
   assert.ok(!JSON.stringify(r).includes('Lugano"}')); eq(Object.keys(r[0]).some((k) => /city|interest|lat|mail|nascita/.test(k)), false);
 });
 test('niente elenchi e niente abusi: serve il nome, freno alle ricerche, solo maggiorenni, simboli innocui', async () => {
-  await calm(); await fails(find('me', '', [clue('Lugano', 'lugan')]), /serve_il_nome/); await fails(find('me', '%', [clue('Lugano', 'lugan')]), /serve_il_nome/); await fails(find('me', 'g'), /serve_il_nome/);
+  await calm(); await fails(find('me', '', [clue('Lugano', 'lugan')]), /servono_due_indizi/); await fails(find('me', '%', [clue('Lugano', 'lugan'), clue('lugano', 'lugan')]), /servono_due_indizi/); await fails(find('me', 'g'), /serve_il_nome/);
   await fails(find('teen', 'alex'), /solo_maggiorenni/); await fails(call('teen', 'people_hints_set', true, '', [], true), /solo_maggiorenni/);
   eq((await find('me', 'giulia', [clue('x', '.*(')])).every((x) => x.score === 0), true); eq((await find('me', 'giulia', { a: 1 })).length, 3);
   for (let k = 0; k < 8; k += 1) await find('me', 'giulia'); await fails(find('me', 'giulia'), /troppe_ricerche/); await calm();
+});
+const L = (l, f) => ({ l, w: '', f, near: [] });
+test('senza nome: aspetto e interessi, solo tra chi ha acceso «Trovami»', async () => {
+  await calm(); await call('g1', 'people_look_set', ['occhi:azzurri', 'capelli:biondi', 'segno:occhiali', 'pelle:x', 'occhi:<b>']); await call('g2', 'people_look_set', ['occhi:verdi', 'capelli:biondi']); await call('pal', 'people_look_set', ['occhi:azzurri', 'capelli:biondi']);
+  eq((await call('g1', 'people_hints_me')).look.sort(), ['capelli:biondi', 'occhi:azzurri', 'segno:occhiali']); await fails(call('teen', 'people_look_set', ['occhi:verdi']), /solo_maggiorenni/);
+  let r = await find('me', '', [L('occhi azzurri', 'occhi:azzurri'), L('capelli biondi', 'capelli:biondi')]); eq(r.map((x) => [x.display_name, x.matched]), [['Giulia Bianchi', ['occhi azzurri', 'capelli biondi']]]); // «pal» non l'ha acceso; Neri ha gli occhi verdi
+  assert.ok(!('look' in r[0])); r = await find('me', '', [clue('canguri', 'cangur'), L('biondi', 'capelli:biondi')]); eq(names(r), ['Giulia Bianchi']);
+  await fails(find('me', '', [L('biondi', 'capelli:biondi')]), /servono_due_indizi/); eq(await find('me', '', [L('rossi', 'capelli:rossi'), clue('canguri', 'cangur')]), []);
+  r = await find('me', 'giulia', [L('occhi verdi', 'occhi:verdi')]); eq([r[0].display_name, r[0].matched, r.at(-1).display_name], ['Giulia Neri', ['occhi verdi'], 'Giulia Bianchi']); // chi ha un altro colore scende
+  await call('g1', 'people_hints_set', false, 'Lugano', ['Canguri', 'Yoga'], true); eq(await find('me', '', [clue('canguri', 'cangur'), L('biondi', 'capelli:biondi')]), []); await call('g1', 'people_hints_set', true, 'Lugano', ['Canguri', 'Yoga'], true); eq((await call('g1', 'people_hints_me')).look.length, 3); await calm();
 });
 test('due contatti in comune alzano il risultato', async () => {
   await call('me', 'people_follow', U.pal); await call('g2', 'people_follow', U.pal); const r = await find('me', 'giulia'); eq([r[0].display_name, r[0].common], ['Giulia Neri', 1]);
@@ -83,12 +93,22 @@ test('incrociati: spento di partenza, serve che lo accendano tutti e due e si co
   await call('pal', 'people_follow', U.me); await later(1); await ping('pal'); eq((await met()).length, 1); await db.exec('delete from public.people_crossings');
   await call('g1', 'people_cross_set', true); await ping('g1'); eq((await met()).length, 1); // amici
 });
-test('l\'avviso arriva a tutti e due, dopo almeno un\'ora, senza dire dove né quando, e uno al giorno', async () => {
-  await call('pal', 'people_cross_set', false); const [c] = await met(); const wait = (c.notify_at - c.at) / 60000; assert.ok(wait >= 60 && wait <= 180, String(wait));
-  await db.exec('delete from public.pushes'); const tick = async () => (await db.query('select public.people_cross_tick() n')).rows[0].n;
-  eq(await tick(), 0); eq((await call('me', 'people_cross_me')).met, []); await db.exec(`update public.people_crossings set at = at - interval '3 hours', notify_at = now() - interval '1 minute'`); eq(await tick(), 1); eq(await tick(), 0);
-  const p = (await db.query('select u, title, body from public.pushes')).rows; eq(p.map((x) => x.u).sort(), [U.me, U.g1].sort()); assert.ok(p.every((x) => !/\d|metri|zoo|Lugano/.test(x.title + x.body)));
-  eq(names((await call('me', 'people_cross_me')).met), ['Giulia Bianchi']); await later(1); await ping('me'); await ping('g1'); eq((await met()).filter((x) => !x.notified).length, 0);
+test('l\'avviso arriva subito a tutti e due, senza luogo né ora, e si ripete solo dopo 3 ore lontani', async () => {
+  await call('pal', 'people_cross_set', false); await db.exec('delete from public.pushes; delete from public.people_crossings'); await later(1); await ping('me'); await later(0.5); await ping('g1');
+  const p = (await db.query('select u, title, body from public.pushes')).rows; eq(p.map((x) => x.u).sort(), [U.me, U.g1].sort()); assert.ok(p.every((x) => !/Lugano|\d\d[:.]\d\d|46/.test(x.title + x.body)));
+  eq((await call('me', 'people_cross_me')).met.map((x) => [x.display_name, x.can_live]), [['Giulia Bianchi', true]]); await later(1); await ping('me'); await later(0.5); await ping('g1'); eq((await db.query('select 1 from public.pushes')).rows.length, 2);
+  await db.exec(`update public.people_crossings set at = at - interval '4 hours'`); eq((await call('me', 'people_cross_me')).met[0].can_live, false); await later(1); await ping('me'); await later(0.5); await ping('g1'); eq((await db.query('select 1 from public.pushes')).rows.length, 4);
+});
+const live = (u, to) => call(u, 'people_live_start', U[to], place[0], place[1], 9);
+test('posizione in tempo reale: solo dopo un incrocio, solo a quella persona, 15 minuti, si ferma subito', async () => {
+  await fails(live('me', 'pal'), /non_incrociati/); await fails(live('me', 'teen'), /non_incrociati/); await fails(live('g2', 'g1'), /non_incrociati/); await assert.rejects(as('g1', 'select * from public.people_live'));
+  await db.exec('delete from public.pushes'); const t = new Date(await live('me', 'g1')); assert.ok(t - Date.now() < 15.1 * 60000 && t - Date.now() > 14 * 60000); await live('me', 'g1'); eq((await db.query('select title from public.pushes')).rows, [{ title: 'Alex Rossi ti mostra dove si trova' }]);
+  const l = await call('g1', 'people_live_list'); eq([l.mine, l.to_me.length, l.to_me[0].lat], [[], 1, place[0]]); eq((await call('me', 'people_live_list')).to_me, []); eq((await call('g3', 'people_live_list')).to_me, []); // lei vede me, io non vedo lei
+  eq(await call('me', 'people_live_ping', 46.1, 8.9, 5), 1); eq((await call('g1', 'people_live_list')).to_me[0].lat, 46.1); eq(await call('g1', 'people_live_ping', 46.1, 8.9, 5), 0);
+  await call('me', 'people_live_stop'); eq((await call('g1', 'people_live_list')).to_me, []);
+  await live('me', 'g1'); await db.exec(`update public.people_live set until = now()`); eq((await call('g1', 'people_live_list')).to_me, []); eq(await call('me', 'people_live_ping', 46.1, 8.9, 5), 0);
+  const rows = async () => (await db.query('select 1 from public.people_live')).rows.length; await live('me', 'g1'); await call('g1', 'people_cross_mute', U.me, true); eq(await rows(), 0); await call('g1', 'people_cross_mute', U.me, false);
+  await later(1); await ping('me'); await later(0.5); await ping('g1'); await live('me', 'g1'); await call('g1', 'people_cross_set', false); eq(await rows(), 0); await call('g1', 'people_cross_set', true);
 });
 test('20 metri, posizioni imprecise o impossibili, e poi si cancella tutto', async () => {
   const fresh = async (d, acc) => { await db.exec(`delete from public.people_crossings; update public.people_cross set lat = null, lng = null, at = null`); await ping('me'); await ping('g1', d, acc); return (await met()).length; };
@@ -100,7 +120,7 @@ test('escludere, bloccare o spegnere ferma tutto, anche un avviso già in attesa
   const pair = async () => { await db.exec(`delete from public.people_crossings; update public.people_cross set at = null`); await ping('me'); await ping('g1'); return (await met()).length; };
   eq(await pair(), 1); await call('g1', 'people_cross_mute', U.me, true); eq(await met(), []); eq(await pair(), 0); await call('g1', 'people_cross_mute', U.me, false); eq(await pair(), 1);
   await call('g1', 'people_cross_set', false); eq(await met(), []); await call('g1', 'people_cross_set', true); eq(await pair(), 1);
-  await db.exec(`delete from public.pushes; update public.people_crossings set notify_at = now()`); await call('g1', 'friend_block', U.me); await db.query('select public.people_cross_tick()'); eq((await db.query('select 1 from public.pushes')).rows, []); eq(await met(), []); eq(await pair(), 0);
+  await live('me', 'g1'); await db.exec('delete from public.pushes'); await call('g1', 'friend_block', U.me); eq((await call('g1', 'people_live_list')).to_me, []); eq((await call('me', 'people_cross_me')).met, []); await fails(live('me', 'g1'), /non_incrociati/); eq(await pair(), 0); eq((await db.query('select 1 from public.pushes')).rows, []);
 });
 test('chi è bloccato non trova più la persona da nessuna parte, e non può togliersi il blocco', async () => {
   await calm(); const code = (await call('g1', 'people_me', null)).code; await as('g1', `insert into public.social_posts (author_id, author_name, body) values ('${U.g1}', 'x', 'ciao')`);

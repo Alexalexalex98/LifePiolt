@@ -1,10 +1,11 @@
 /**
  * Breve, normale e lunga si distinguono per QUANTO si racconta, non per le pause (regola di Alex): modulo PURO.
  * normale = tutte le frasi del copione. breve = le sue frasi essenziali. lunga = tutto il copione, più altre frasi della STESSA voce.
+ * Nei nove esercizi misti anche breve e normale prendono frasi da altri: lì `normale` è scritta per intero.
  * I numeri sono le frasi dell'esercizio (da 1); 'altro:n' è la frase n di un altro esercizio, già registrata.
  */
 export type Ref = number | string;
-export const VARIANTS: Record<string, { breve: number[]; lunga: Ref[] }> = {
+export const VARIANTS: Record<string, { breve: Ref[]; normale?: Ref[]; lunga: Ref[] }> = {
   /* ---------- Giulia ---------- */
   'm1-respiro': { breve: [1, 3, 4, 5, 6, 8, 10], lunga: [1, 2, 's1-winddown:7', 3, 4, 'm5-spazio3:6', 5, 6, 7, 'a2-sospiro:6', 'm5-spazio3:5', 8, 'g1-pausa-compassione:9', 9, 10] },
   'm5-spazio3': { breve: [1, 2, 3, 5, 6, 9], lunga: [1, 'l1-micro:3', 2, 3, 4, 's1-winddown:7', 5, 6, 'm1-respiro:5', 'm1-respiro:6', 'l1-micro:5', 7, 8, 9] },
@@ -46,4 +47,14 @@ export const VARIANTS: Record<string, { breve: number[]; lunga: Ref[] }> = {
   'g3-tre-cose': { breve: [1, 2, 3, 4, 6, 7, 9], lunga: [1, 'f3-aperta:2', 2, 3, 4, 5, 'm8-quadrato:6', 6, 7, 8, 'l3-chiudere:3', 9] },
   'f2-una-cosa': { breve: [1, 2, 3, 4, 8, 9], lunga: [1, 'f3-aperta:2', 2, 3, 4, 'l3-chiudere:5', 5, 6, 7, 's5-letto:6', 8, 9] },
   'f3-aperta': { breve: [1, 2, 3, 4, 6, 7, 10, 12], lunga: [1, 'm8-quadrato:6', 2, 'm8-quadrato:4', 3, 4, 5, 6, 7, 'f1-attenzione:5', 8, 9, 10, 11, 12] },
+  /* ---------- i nove misti (frasi nuove + frasi già registrate) ---------- */
+  's9-auguri': { breve: [1, 2, 'g2-amorevole:4', 5, 6, 7], normale: [1, 'g1-pausa-compassione:2', 2, 'g2-amorevole:4', 3, 4, 5, 'g2-amorevole:7', 's1-winddown:8', 6, 7], lunga: [1, 'g1-pausa-compassione:2', 2, 'g2-amorevole:4', 'g2-amorevole:5', 3, 4, 'g2-amorevole:10', 5, 'g2-amorevole:7', 's1-winddown:8', 6, 's2-pmr:16', 7] },
+  's10-fiume': { breve: [1, 2, 3, 5, 6, 7], normale: [1, 2, 3, 's8-bosco:5', 4, 5, 'a9-foglie:4', 'a9-foglie:5', 6, 7], lunga: [1, 2, 'm7-corpo15:17', 3, 's8-bosco:5', 4, 5, 'a9-foglie:4', 'a9-foglie:5', 'a9-foglie:9', 6, 's2-pmr:16', 7] },
+  'm10-risveglio': { breve: [1, 2, 4, 5, 6, 7], normale: [1, 2, 'm9-mattino:7', 3, 'm5-spazio3:4', 'm9-mattino:6', 4, 5, 6, 7], lunga: [1, 2, 'm9-mattino:7', 'm1-respiro:8', 3, 'm5-spazio3:4', 'm9-mattino:3', 'm9-mattino:6', 4, 5, 6, 'g2-amorevole:7', 7] },
+  'a11-critico': { breve: [1, 2, 3, 4, 6, 7], normale: [1, 2, 'g1-pausa-compassione:5', 'g1-pausa-compassione:6', 3, 'a7-pensiero:7', 'g1-pausa-compassione:8', 4, 5, 6, 7], lunga: [1, 'l1-micro:3', 2, 'a7-pensiero:5', 'a7-pensiero:6', 'g1-pausa-compassione:5', 'g1-pausa-compassione:6', 3, 'a7-pensiero:7', 'g1-pausa-compassione:8', 4, 5, 'm1-respiro:8', 6, 7] },
+  'l6-discussione': { breve: [1, 2, 3, 4, 6, 7, 8], normale: [1, 'l2-reset:5', 2, 'l2-reset:3', 'l2-reset:4', 3, 4, 5, 6, 7, 8], lunga: [1, 'l2-reset:5', 2, 'l2-reset:3', 'l2-reset:4', 'l1-micro:4', 3, 4, 5, 'm5-spazio3:6', 'g1-pausa-compassione:9', 6, 7, 8] },
+  'a12-posto': { breve: [1, 2, 4, 5, 6, 7], normale: [1, 2, 3, 4, 's6-sos:8', 'a1-sei:6', 5, 6, 'a4-onda:9', 7], lunga: [1, 'f3-aperta:2', 2, 3, 4, 's6-sos:8', 'a1-sei:6', 5, 's5-letto:4', 'm2-corpo:13', 6, 'a4-onda:9', 7] },
+  'm11-riposo': { breve: [1, 2, 3, 4, 5, 6, 7], normale: [1, 2, 's5-letto:6', 3, 4, 's3-corpo:7', 'm2-corpo:7', 5, 6, 7], lunga: [1, 2, 'f3-aperta:2', 's5-letto:6', 'm2-corpo:10', 3, 4, 's3-corpo:7', 'm2-corpo:7', 5, 'a5-pmr:17', 6, 7] },
+  'l7-viso': { breve: [1, 2, 3, 5, 6, 7], normale: [1, 2, 3, 'a5-pmr:9', 'a5-pmr:10', 4, 5, 'm2-corpo:10', 6, 7], lunga: [1, 2, 3, 's5-letto:9', 'a5-pmr:9', 'a5-pmr:10', 4, 5, 'm2-corpo:10', 'm2-corpo:11', 6, 'a1-sei:10', 7] },
+  'f4-quadrato': { breve: [1, 2, 'm8-quadrato:5', 3, 5, 6, 7], normale: [1, 'f1-attenzione:6', 2, 'm8-quadrato:5', 3, 4, 'm8-quadrato:7', 5, 6, 7], lunga: [1, 'f1-attenzione:6', 2, 'm8-quadrato:5', 'a1-sei:5', 3, 4, 'm2-corpo:13', 'f1-attenzione:5', 'm8-quadrato:7', 5, 6, 7] },
 };

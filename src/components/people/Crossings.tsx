@@ -24,8 +24,8 @@ export function Crossings() {
   return (
     <Card>
       <H>Ci siamo incrociati</H>
-      <Toggle label={tl('Avvisami se incrocio qualcuno che conosco')} value={c.enabled} onChange={(v) => { void flip(v); }} hint={tl('Se tu e un amico, o una persona che seguite a vicenda, passate a circa 20 metri, l\'avviso arriva a tutti e due.')} />
-      <Body small muted>{tl('Funziona solo se l\'avete acceso entrambi e, per ora, se tutti e due avete l\'app aperta. L\'avviso arriva 1-3 ore dopo e non dice mai dove o a che ora. La posizione si cancella dopo circa 20 minuti al massimo.')}</Body>
+      <Toggle label={tl('Avvisami se incrocio qualcuno che conosco')} value={c.enabled} onChange={(v) => { void flip(v); }} hint={tl('Se tu e un amico, o una persona che seguite a vicenda, passate a circa 20 metri, l\'avviso arriva subito a tutti e due.')} />
+      <Body small muted>{tl('Funziona solo se l\'avete acceso entrambi e, per ora, se tutti e due avete l\'app aperta. L\'avviso arriva in circa mezzo minuto. Poi, solo se vuoi, puoi mostrare a quella persona dove sei per 15 minuti. Teniamo un solo punto, mai il percorso, e si cancella entro circa 20 minuti.')}</Body>
       {c.met.map((p) => <Item key={p.user_id}><Row gap={8}><Body bold>{p.display_name}</Body><Btn small ghost title="Mai con questa persona" onPress={() => { void mute(p.user_id, true); }} /></Row></Item>)}
       {c.muted.map((p) => <Item key={p.user_id}><Row gap={8}><Body muted>{`${p.display_name} · ${tl('escluso')}`}</Body><Btn small ghost title="Riammetti" onPress={() => { void mute(p.user_id, false); }} /></Row></Item>)}
     </Card>

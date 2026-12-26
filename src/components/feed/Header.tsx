@@ -1,4 +1,4 @@
-import type { ComponentRef } from 'react';
+import type { ComponentRef, ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
@@ -16,7 +16,7 @@ import { useApp } from '@/store/app';
 import { NATIVE, PressScale } from './parts';
 
 /** Testata minimale: titolo, ricerca (icona -> campo che si espande) e saldo LifePoints come pillola cliccabile. */
-export function NetHeader({ balance, query, onQuery, placeholder }: { balance: number; query: string; onQuery: (v: string) => void; placeholder: string }) {
+export function NetHeader({ balance, query, onQuery, placeholder, panel, onOpen }: { balance: number; query: string; onQuery: (v: string) => void; placeholder: string; /** finestra attaccata sotto il campo quando la ricerca è aperta */ panel?: ReactNode; onOpen?: (v: boolean) => void }) {
   const t = useTheme();
   const me = useApp((s) => s.account.name);
   const reduce = useReduceMotion();
@@ -27,9 +27,10 @@ export function NetHeader({ balance, query, onQuery, placeholder }: { balance: n
     if (reduce) a.setValue(open ? 1 : 0);
     else Animated.timing(a, { toValue: open ? 1 : 0, duration: 200, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE }).start();
   }, [open, reduce, a]);
-  const close = () => { setOpen(false); onQuery(''); };
+  const close = () => { setOpen(false); onQuery(''); onOpen?.(false); };
   if (open) {
     return (
+      <View>
       <Animated.View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }] }}>
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.input, borderRadius: 999, paddingHorizontal: 16, minHeight: 46, borderWidth: 1, borderColor: t.inputBorder }}>
           <Icon name="search" size={18} color={t.muted} />
@@ -37,6 +38,8 @@ export function NetHeader({ balance, query, onQuery, placeholder }: { balance: n
         </View>
         <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={translateText('Chiudi la ricerca')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={22} color={t.text} stroke={2.1} /></Pressable>
       </Animated.View>
+      {panel}
+      </View>
     );
   }
   return (
@@ -48,7 +51,7 @@ export function NetHeader({ balance, query, onQuery, placeholder }: { balance: n
         </View>
       </Pressable>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={translateText('Cerca persone, post, idee, lavori…')} style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}><Icon name="search" size={23} color={t.text} stroke={2} /></Pressable>
+        <Pressable onPress={() => { setOpen(true); onOpen?.(true); }} accessibilityRole="button" accessibilityLabel={translateText('Cerca persone, post, idee, lavori…')} style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}><Icon name="search" size={23} color={t.text} stroke={2} /></Pressable>
         <PressScale onPress={() => go('lifepointsPage')} label={`${translateText('Il tuo saldo')}: ${formatCHF(balance)} LifePoints`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: narrow ? 10 : 13, borderRadius: 999, backgroundColor: t.chip }}>
           <RollingNumber text={formatCHF(balance)} color={t.text} size={15} />
           <LpTag size={17} dark={false} />

@@ -24,12 +24,13 @@ export const followingList = () => run(() => rpc<Card[]>('people_following'));
 export const followRequests = () => run(() => rpc<Card[]>('people_follow_requests'));
 
 /** Ricerca per nome e indizi, saluti (massimo 2 finché non accetta) e «Ci siamo incrociati». */
-export type Hints = { enabled: boolean; city: string; interests: string[]; allow_hello: boolean; adult: boolean };
+export type Hints = { enabled: boolean; city: string; interests: string[]; look: string[]; allow_hello: boolean; adult: boolean };
 export type HelloCard = Card & { hello: string[]; hello_at: string };
-export type Cross = { enabled: boolean; met: Card[]; muted: { user_id: string; display_name: string }[] };
+export type Cross = { enabled: boolean; met: (Card & { can_live?: boolean })[]; muted: { user_id: string; display_name: string }[] };
 export const findPeople = (name: string, clues: Clue[]) => run(() => rpc<Card[]>('people_find', { p_name: name, p_clues: clues }));
 export const myHints = () => run(() => rpc<Hints>('people_hints_me'));
 export const saveHints = (h: Hints) => run(() => rpc<Hints>('people_hints_set', { p_enabled: h.enabled, p_city: h.city, p_interests: h.interests, p_allow_hello: h.allow_hello }));
+export const saveLook = (look: string[]) => run(() => rpc<void>('people_look_set', { p_look: look }));
 export const sayHello = (id: string, text: string) => run(() => rpc<number>('people_hello', { p_to: id, p_body: text }));
 export const helloList = () => run(() => rpc<HelloCard[]>('people_hello_list'));
 export const answerHello = (id: string, action: 'accept' | 'decline' | 'block') => run(() => rpc<void>('people_hello_answer', { p_from: id, p_action: action }));
@@ -38,6 +39,12 @@ export const crossMe = () => run(() => rpc<Cross>('people_cross_me'));
 export const crossSet = (on: boolean) => run(() => rpc<boolean>('people_cross_set', { p_on: on }));
 export const crossMute = (id: string, on: boolean) => run(() => rpc<void>('people_cross_mute', { p_user: id, p_on: on }));
 export const crossPing = (lat: number, lng: number, acc: number | null) => run(() => rpc<void>('people_cross_ping', { p_lat: lat, p_lng: lng, p_acc: acc }));
+/** Posizione in tempo reale: 15 minuti, solo verso chi hai appena incrociato, solo se premi tu. */
+export type Live = { mine: { user_id: string; display_name: string; until: string }[]; to_me: { user_id: string; display_name: string; until: string; lat: number; lng: number; age: number }[] };
+export const liveStart = (to: string, lat: number, lng: number, acc: number | null) => run(() => rpc<string>('people_live_start', { p_to: to, p_lat: lat, p_lng: lng, p_acc: acc }));
+export const livePing = (lat: number, lng: number, acc: number | null) => run(() => rpc<number>('people_live_ping', { p_lat: lat, p_lng: lng, p_acc: acc }));
+export const liveStop = () => run(() => rpc<void>('people_live_stop'));
+export const liveList = () => run(() => rpc<Live>('people_live_list'));
 
 /** Annunci, servizi, seminari e idee condivisi online, ognuno con il suo pubblico. */
 export type ListingKind = 'service' | 'seminar' | 'idea' | 'offer';
