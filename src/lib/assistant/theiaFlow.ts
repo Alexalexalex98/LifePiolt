@@ -2,7 +2,11 @@ import { askLocal } from '@/lib/theia/ask';
 import { LIFESCORE_Q, lifeScoreAnswer } from './lifeScoreTalk';
 import { askFree, askFreeOffline, looksLikeDataQuestion, type FreeResult } from '@/lib/theia/free';
 import { collectSnap } from '@/lib/theia/collect';
-import { isOpenQuestion, parseShopAdd, readyAnswer, type Ready } from '@/lib/theia/readyAnswers';
+import { parseFoodKcal, parseSlept, parseSpent } from '@/lib/theia/quickLog';
+import { searchFoods } from '@/lib/fitness/nutrition';
+import { useHealth } from '@/store/health';
+import { currentCurrency } from '@/i18n/format';
+import { FEELINGS, isOpenQuestion, parseShopAdd, readyAnswer, type Ready } from '@/lib/theia/readyAnswers';
 import { isOnline } from '@/lib/offline';
 import { useTheiaQueue } from '@/store/theiaQueue';
 import { Linking } from 'react-native';
@@ -235,6 +239,50 @@ async function aiChatReply(text: string): Promise<void> {
     if (!isOnline()) { waitForNet(text); return; }
     pushAi(`${t(friendlyAiError(e instanceof Error ? e.message : 'Errore del server AI.'))}\n\n${t('I comandi sul tuo piano, i task e i report funzionano comunque.')}`, { ext: { actions: [{ kind: 'say', label: t('Riprova'), text }, { kind: 'dismiss', label: t('Lascia stare') }] } });
   }
+}
+
+/** L'ultima spesa segnata a parole, per poterla togliere. */
+let lastSpent: { label: string; amount: number; date: string; month: string } | null = null;
+
+/** Racconti una cosa già fatta e Theia la segna. true = gestita. */
+function quickLog(text: string): boolean {
+  const fin = useFin.getState();
+  if (/^annulla l'ultima spesa$/i.test(text.trim()) && lastSpent) {
+    const l = lastSpent; lastSpent = null;
+    const mi = fin.months.findIndex((m) => m.label === l.month);
+    const vi = mi < 0 ? -1 : fin.months[mi]!.movements.map((x) => x.label === l.label && x.amount === -l.amount && x.date === l.date).lastIndexOf(true);
+    if (vi < 0) { pushAi(t('Non trovo più quella spesa: controlla in Finance.'), { ext: { actions: [{ kind: 'open', label: t('Apri LifeFinance'), page: 'lifefinance' }] } }); return true; }
+    fin.delMovement(mi, vi);
+    pushAi(t('Fatto: ho tolto «{0}».', l.label));
+    return true;
+  }
+  const sp = parseSpent(text);
+  if (sp) {
+    const cur = currentCurrency();
+    if (sp.currency && sp.currency !== cur) { pushAi(t('Tieni i conti in {0} e non so il cambio di oggi: dimmi quanto fa in {0} e la segno.', cur)); return true; }
+    fin.rollMonth();
+    const m = useFin.getState().months[0];
+    if (!m) return false;
+    lastSpent = { label: sp.label, amount: sp.amount, date: weekdayShortDate(), month: m.label };
+    useFin.getState().addMovement(0, { date: lastSpent.date, label: sp.label, amount: -sp.amount, src: 'manual' });
+    pushAi(t('Segnato: {0} per «{1}», oggi.', formatMoney(sp.amount, { decimals: Number.isInteger(sp.amount) ? 0 : 2 }), sp.label), { ext: { actions: [{ kind: 'say', label: t('Annulla'), text: "annulla l'ultima spesa" }, { kind: 'open', label: t('Apri LifeFinance'), page: 'lifefinance' }] } });
+    return true;
+  }
+  const h = parseSlept(text);
+  if (h != null) {
+    useHealth.getState().logMetric('sleep', h);
+    const n = String(h).replace('.', ',');
+    pushAi(h < 6 ? t('Segnato: {0} ore. È stata una notte corta: oggi vacci piano e stasera prova ad andare a letto un po\' prima.', n) : t('Segnato: {0} ore di sonno.', n), { ext: { actions: [{ kind: 'open', label: t('Apri LifeHealth'), page: 'lifehealth' }] } });
+    return true;
+  }
+  const food = parseFoodKcal(text);
+  const key = (x: string) => norm(x).slice(0, 4);
+  const f = food ? searchFoods(food, 8).find((x) => key(x.name) === key(food)) : undefined;
+  if (f) {
+    pushAi(t('{0}: circa {1} kcal ogni 100 g. Una porzione da {2} g ne ha circa {3}.', f.name, Math.round(f.kcal), f.portion, Math.round((f.kcal * f.portion) / 100)), { ext: { actions: [{ kind: 'open', label: t('Aggiungi un pasto'), page: 'fitnessMeal' }] } });
+    return true;
+  }
+  return false;
 }
 
 /** Una risposta già scritta nell'app: funziona senza internet e senza AI. */
@@ -476,6 +524,7 @@ export async function sendTheia(i: SendInput): Promise<void> {
     return;
   }
 
+  if (eng.pending && FEELINGS.has(readyAnswer(text)?.id ?? '')) eng.pending = null; // «mi sento giù» non è l'orario di un impegno
   const pending = !!eng.pending;
   const u = understand(text, i.lang, { forced: i.forced, appLang: i.appLang });
   const command = u.status === 'passthrough' || u.status === 'translated' ? u.text : undefined;
@@ -493,6 +542,8 @@ export async function sendTheia(i: SendInput): Promise<void> {
     pushAi(fresh.length ? t('Fatto: ho messo nella lista della spesa {0}.', fresh.map((x) => x.name).join(', ')) : t('C\'è già nella lista della spesa: {0}.', shop.map((x) => x.name).join(', ')), { ext: { actions: [{ kind: 'open', label: t('Apri la lista della spesa'), page: 'fitnessFridge' }] } });
     return;
   }
+  // «ho speso 25 franchi al supermercato», «ho dormito 6 ore»: si segna subito
+  if (!pending && !useLearned.getState().teaching && quickLog(text)) return;
   // come ti senti e domande comuni: con l'AI accesa risponde lei, altrimenti c'è una risposta già pronta (mai statistiche a chi dice di stare male)
   const ready = !pending && !useLearned.getState().teaching ? readyAnswer(text) : null;
   if (ready) { if (aiOn()) await aiChatReply([text, payload].filter(Boolean).join('\n\n')); else pushReady(ready); return; }

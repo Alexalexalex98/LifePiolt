@@ -7,7 +7,7 @@ import { CATALOG } from './catalog.ts';
 import { DIETS, regionsOf, type Diet, type FullRecipe, type RCat } from './book.ts';
 
 export type RIntent =
-  | { k: 'search'; q: string; cat?: RCat; diets: Diet[]; maxMin?: number; diff?: 1 | 2 | 3; region?: string; fridge?: boolean; fav?: boolean; n: number }
+  | { k: 'search'; /** solo piatti da pranzo o cena */ meal?: boolean; q: string; cat?: RCat; diets: Diet[]; maxMin?: number; diff?: 1 | 2 | 3; region?: string; fridge?: boolean; fav?: boolean; n: number }
   | { k: 'more' }
   | { k: 'show'; id: string; servings?: number }
   | { k: 'pick'; ids: string[] }

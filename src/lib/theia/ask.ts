@@ -91,6 +91,33 @@ function kcal(s: Snap): Answer {
   return mk(`Oggi hai segnato ${fmtNum(Math.round(s.kcal.today))} kcal${t ? ` su un obiettivo stimato di ${fmtNum(Math.round(t))}` : ''}. Sono stime, non un consiglio nutrizionale.`, [{ label: 'kcal oggi', value: Math.round(s.kcal.today), source: 'pasti segnati' }, ...(t ? [{ label: 'obiettivo', value: Math.round(t), source: 'stima da età, peso e obiettivo' }] : [])], ['pasti segnati']);
 }
 
+function topSpend(s: Snap): Answer {
+  const f = s.finance;
+  if (!f || !f.topCats.length) return noData('ancora dati sulle tue spese', 'Carica un estratto conto o scrivimi «ho speso 25 franchi al supermercato».');
+  const [a, ...rest] = [...f.topCats].sort((x, y) => y.v - x.v);
+  const src = 'movimenti del mese';
+  const next = rest.slice(0, 2).map((c) => `«${c.n}» (${fmtMoney(c.v, s.currency)})`).join(' e ');
+  return mk(`La voce più alta${f.topLabel ? ` di ${f.topLabel}` : ''} è «${a!.n}», con ${fmtMoney(a!.v, s.currency)}.${next ? ` Poi vengono ${next}.` : ''}`,
+    [...(f.topLabel ? [{ label: 'mese', value: f.topLabel, source: src }] : []), ...[a!, ...rest].slice(0, 3).flatMap((c) => [{ label: c.n, value: Math.round(c.v), unit: s.currency, source: src }, { label: 'categoria', value: c.n, source: src }])], [src]);
+}
+
+function subsAns(s: Snap): Answer {
+  const l = [...(s.subs ?? [])].sort((a, b) => b.monthly - a.monthly);
+  if (!l.length) return noData('nessun abbonamento salvato', 'Aggiungili tra i costi fissi in Finance, oppure carica un estratto conto e li trovo io.');
+  const tot = l.reduce((a, x) => a + x.monthly, 0), shown = l.slice(0, 8);
+  return mk(`${l.length === 1 ? 'Risulta un abbonamento' : `Risultano ${fmtNum(l.length)} abbonamenti`}: ${shown.map((x) => `${x.name} (${fmtMoney(x.monthly, s.currency)} al mese)`).join(', ')}${l.length > shown.length ? ' e altri' : ''}. In tutto circa ${fmtMoney(tot, s.currency)} al mese.`,
+    [{ label: 'abbonamenti', value: l.length, source: 'costi fissi' }, { label: 'totale', value: Math.round(tot), unit: s.currency, source: 'costi fissi' }, ...shown.flatMap((x) => [{ label: x.name, value: Math.round(x.monthly), unit: s.currency, source: 'costi fissi' }, { label: 'nome', value: x.name, source: 'costi fissi' }])], ['costi fissi']);
+}
+
+function duesAns(s: Snap): Answer {
+  const l = [...(s.dues ?? [])].sort((a, b) => (a.due ?? '9').localeCompare(b.due ?? '9'));
+  if (!l.length) return mk('Non risultano bollette da pagare tra quelle che hai salvato. Se ne hai una, allegami la foto o il PDF e la aggiungo.', [], []);
+  const today = dayKeyOf(s.now), shown = l.slice(0, 6);
+  const when = (d?: string) => (!d ? 'senza scadenza' : d < today ? `scaduta, era per ${humanDay(d, today)}` : d === today ? 'scade oggi' : `entro il ${humanDay(d, today)}`);
+  return mk(`${l.length === 1 ? 'Hai una bolletta da pagare' : `Hai ${fmtNum(l.length)} bollette da pagare`}: ${shown.map((x) => `${x.issuer}, ${fmtMoney(x.amount, x.currency)} (${when(x.due)})`).join('; ')}${l.length > shown.length ? '; e altre' : ''}.`,
+    [{ label: 'bollette', value: l.length, source: 'bollette' }, ...shown.flatMap((x) => [{ label: 'importo', value: Math.round(x.amount), unit: x.currency, source: 'bollette' }, { label: 'emittente', value: x.issuer, source: 'bollette' }, { label: 'scadenza', value: when(x.due), source: 'bollette' }])], ['bollette']);
+}
+
 function conflictsAns(s: Snap): Answer {
   const c = radar(s).filter((p) => p.kind === 'conflitto');
   if (!c.length) return mk('Nei prossimi 7 giorni non vedo impegni che cadono dentro un turno.', [{ label: 'giorni controllati', value: 7, source: 'agenda e turni' }], ['agenda', 'turni']);
@@ -102,6 +129,9 @@ export function askLocal(question: string, s: Snap): Answer | null {
   const q = norm(question);
   let a: Answer | null = null;
   if (has(q, /fine mese/) && /(restera|rimane|resta|avro|saldo|finisco|chiudo)/.test(q)) a = endOfMonth(s);
+  else if (/(spes\w*|costo|uscita) (piu (alta|grande|grossa)|maggiore)|(dove|in cosa|su cosa) (spendo|ho speso) (di )?piu/.test(q)) a = topSpend(s);
+  else if (/abbonament/.test(q) && /(quali|quanti|quanto|che|elenco|lista|miei)/.test(q) && !/disdi|cancell|annull|come/.test(q)) a = subsAns(s);
+  else if (/(bollett|fattur|scadenz)/.test(q) && /(quali|quante|quando|che|devo|da) .*pag|(quali|quante) bollette/.test(q) && !/^come|aggiung/.test(q)) a = duesAns(s);
   else if (/quanto (ho )?(speso|spendo)|le mie spese|spese del mese/.test(q)) a = spent(s, q);
   else if (has(q, /turno/) && /(prossimo|quando|che turno)/.test(q)) a = nextShift(s);
   else if (/conflitt|si accavall|sovrappon/.test(q)) a = conflictsAns(s);
@@ -109,8 +139,8 @@ export function askLocal(question: string, s: Snap): Answer | null {
   else if (/(quanti|quali|che) task|task (aperti|scaduti)|cose da fare/.test(q)) a = tasks(s);
   else if (/dorm|sonno/.test(q) && /(quanto|come|ho)/.test(q) && !/meglio|migliorar|consigl|aiut|riesco|posso|dovrei|fatica/.test(q)) a = sleep(s);
   else if (/\bpassi\b/.test(q) && /(quanti|quanto|ho)/.test(q)) a = steps(s);
-  else if (/\bacqua\b/.test(q) && /(quanta|quanto|ho)/.test(q)) a = water(s);
-  else if (/calorie|kcal/.test(q) && /(quante|quanto|ho)/.test(q)) a = kcal(s);
+  else if (/\bacqua\b/.test(q) && /(quanta|quanto|ho)/.test(q) && !/dovrei|devo|bisogna|serve|consigliat|^(oggi )?ho bevuto/.test(q)) a = water(s);
+  else if (/calorie|kcal/.test(q) && /(quante|quanto|ho)/.test(q) && !/dovrei|contien|contengono|ci sono in|calorie (ha|hanno) /.test(q)) a = kcal(s);
   if (!a) return null;
   return verified(a) ? a : null;
 }

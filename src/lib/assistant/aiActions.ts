@@ -1,4 +1,6 @@
 import { t } from '@/i18n/core';
+import { currentLocale } from '@/i18n/format';
+import { dayKey } from '@/lib/format';
 import { formatCHF } from '@/lib/format';
 import { go } from '@/lib/nav';
 import { monthName, vacationPlan } from '@/lib/vacationPlan';
@@ -111,11 +113,12 @@ export function applyAiAction(a: AiAct): ActResult {
       return { ok: true, message: t('Ho preso nota ({0}): lo trovo solo io, sul tuo telefono. Puoi leggerlo e cancellarlo dal Centro Privacy.', t(NOTE_LABEL[a.kind])), undo: () => useWellbeing.getState().removeNote(n.id) };
     }
     case 'reminder_add': {
+      const dayWords = (ms: number) => { const k = dayKey(new Date(ms)); return k === dayKey() ? t('oggi') : k === dayKey(new Date(Date.now() + 86400000)) ? t('domani') : t('il {0}', new Date(ms).toLocaleDateString(currentLocale(), { day: 'numeric', month: 'long' })); };
       const at = whenOf(a.date, a.time);
       if (!Number.isFinite(at) || (!a.repeat && at <= Date.now())) return { ok: false, message: t('Quell\'ora è già passata: dimmi quando devo ricordartelo.') };
       const m = useMemos.getState().add({ text: a.text, at, repeat: a.repeat });
       ensureMemoPermission();
-      return { ok: true, message: t('Fatto: ti ricordo «{0}» il {1} alle {2}.', a.text, a.date, a.time), undo: () => { useMemos.getState().remove(m.id); } };
+      return { ok: true, message: t('Fatto: ti ricordo «{0}» {1} alle {2}.', a.text, dayWords(at), a.time), undo: () => { useMemos.getState().remove(m.id); } };
     }
     case 'reminder_edit': case 'reminder_delete': case 'reminder_done': {
       const hit = findByText(useMemos.getState().memos.filter((x) => !x.done), (x) => x.text, a.match);

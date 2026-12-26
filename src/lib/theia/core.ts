@@ -14,11 +14,15 @@ export type Snap = {
   /** null = non ci sono dati finanziari */
   finance: null | { partial: boolean; day: number; daysInMonth: number; income: number; expense: number; saved: number; end: number; projectionEnd: number | null; over: { category: string; pct: number; level: string }[]; topCats: { n: string; v: number }[];
     /** mese precedente (se c'è) e come sono cambiate le categorie rispetto a quel mese */
-    prev?: { label: string; income: number; expense: number } | null; deltas?: { n: string; v: number; prev: number }[]; label?: string };
+    prev?: { label: string; income: number; expense: number } | null; /** il mese a cui si riferisce la classifica delle spese */ topLabel?: string; deltas?: { n: string; v: number; prev: number }[]; label?: string };
   /** dall'estratto conto: entrate che tornano (uno o più stipendi), spese fisse e variabili medie al mese, e l'obiettivo vacanza salvato */
   savings?: null | { incomes: { name: string; monthly: number }[]; fixed: number; variable: number; items?: CutItem[]; vacation?: { name: string; goal: number; target: string; saved: number } | null };
   /** notti più recenti, in ore */
   sleep: { day: string; hours: number }[];
+  /** abbonamenti e costi fissi salvati, al mese */
+  subs?: { name: string; monthly: number }[];
+  /** bollette e fatture ancora da pagare */
+  dues?: { issuer: string; amount: number; currency: string; due?: string }[];
   steps: { day: string; v: number }[];
   water: { todayMl: number; goalMl: number } | null;
   kcal: { today: number; target: number | null } | null;

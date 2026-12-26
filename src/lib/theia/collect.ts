@@ -1,5 +1,6 @@
 import { alertsFor } from '@/lib/budgetState';
 import { analyze } from '@/lib/financeRecap';
+import { dueItemsOf } from '@/lib/bills/plan';
 import { currentCurrency } from '@/i18n/format';
 import { dayOf, waterGoal } from '@/lib/fitness/mealInsights';
 import { dailyTarget, sumMacros } from '@/lib/fitness/nutrition';
@@ -30,7 +31,7 @@ function finance(now: number): Snap['finance'] {
       income: a.cur.income, expense: a.cur.expense, saved: a.cur.saved, end: a.cur.end,
       projectionEnd: a.projection ? a.projection.end : null,
       over: alerts, topCats: a.donut.map((c) => ({ n: c.n, v: c.v })),
-      label: a.cur.label, prev: a.prev ? { label: a.prev.label, income: a.prev.income, expense: a.prev.expense } : null,
+      topLabel: a.basis?.label, label: a.cur.label, prev: a.prev ? { label: a.prev.label, income: a.prev.income, expense: a.prev.expense } : null,
       deltas: a.top.map((x) => ({ n: x.n, v: x.v, prev: x.prev })),
     };
   } catch { return null; }
@@ -44,6 +45,18 @@ function savings(): Snap['savings'] {
     const sum = (l: { monthly: number }[]) => l.reduce((a, x) => a + x.monthly, 0);
     return { incomes: st.salary.sources.map((x) => ({ name: x.name, monthly: x.monthly })), fixed: sum(st.fixed), variable: sum(st.variable), items: [...st.fixed.map((x) => ({ name: x.name, cls: x.cls as string, monthly: x.monthly, kind: 'fissa' as const })), ...st.variable.map((x) => ({ name: x.name, cls: 'Altro' as string, monthly: x.monthly, kind: 'variabile' as const }))], vacation: f.vacation ?? null };
   } catch { return null; }
+}
+
+/** Abbonamenti e bollette da pagare, così come sono salvati nell'app. */
+function owed(): Pick<Snap, 'subs' | 'dues'> {
+  try {
+    const f = useFin.getState();
+    const subs = f.bills.filter((b) => categoryOf(b.name, f.categories) === 'Abbonamenti').map((b) => ({ name: b.name, monthly: b.freq === 'monthly' ? b.amount : b.amount / 12 }));
+    const seen = new Set(subs.map((s) => s.name.toLowerCase()));
+    for (const x of f.statementInfo?.fixed ?? []) if (x.cls === 'Abbonamenti' && !seen.has(x.name.toLowerCase())) subs.push({ name: x.name, monthly: x.monthly });
+    const dues = f.invoices.filter((i) => i.state === 'open' && !i.estimated).flatMap((i) => dueItemsOf(i).slice(0, 1).map((d) => ({ issuer: i.issuer, amount: d.amount, currency: i.currency, due: d.dueDate || undefined })));
+    return { subs, dues };
+  } catch { return {}; }
 }
 
 /** Una fotografia di ciò che l'app sa di te adesso, nel formato che Theia usa per rispondere e per il radar. */
@@ -64,6 +77,7 @@ export function collectSnap(now = Date.now()): Snap {
     tasks: life.tasks.map((t) => ({ id: t.id, t: t.t, done: t.done, due: t.due, urgent: t.urgent })),
     finance: finance(now),
     savings: savings(),
+    ...owed(),
     sleep: series('sleep').map((p) => ({ day: p.day, hours: p.v })),
     steps: series('steps').map((p) => ({ day: p.day, v: p.v })),
     water: Object.keys(fit.water ?? {}).length || fit.body ? { todayMl: (fit.water ?? {})[today] ?? 0, goalMl: waterGoal(fit.body?.weightKg) } : null,

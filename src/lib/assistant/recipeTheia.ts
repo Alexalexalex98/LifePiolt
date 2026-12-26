@@ -43,6 +43,8 @@ function showRecipe(r: FullRecipe, push: RPush, servings = r.servings) {
   push(text, { cards: [card(r)], actions: [{ kind: 'recipe', label: t('Cuciniamo insieme'), op: 'cook', id: r.id, servings }, { kind: 'recipe', label: t('Metti i mancanti nella spesa'), op: 'shop', id: r.id, servings }, { kind: 'recipe', label: useRecipes.getState().favs.includes(r.id) ? t('Togli dai preferiti') : t('Tra i preferiti'), op: 'fav', id: r.id }], chips: [t('Cuciniamo insieme'), t('Altre ricette')] });
 }
 
+/** Per pranzo e cena non si propongono colazioni, dolci, salse, antipasti e contorni. */
+const NOT_A_MEAL = new Set<string>(['Colazione', 'Dolci', 'Salse', 'Antipasti', 'Contorni']);
 function runSearch(it: Extract<RIntent, { k: 'search' }>, push: RPush, offset = 0) {
   lastSearch = { intent: it, shown: offset };
   const mine = dietFilters();
@@ -54,7 +56,7 @@ function runSearch(it: Extract<RIntent, { k: 'search' }>, push: RPush, offset = 
     else ids = new Set(CATALOG.filter((r) => recipeStatus({ id: r.id, name: r.name, method: '', items: r.items.filter((i) => i.foodId).map((i) => ({ foodId: i.foodId, grams: i.grams })) }, items, 1).ok).map((r) => r.id));
   }
   const favs = it.fav ? useRecipes.getState().favs : null;
-  const all = filterRecipes(CATALOG, { q: it.q, cat: it.cat, maxMin: it.maxMin, diff: it.diff ?? null, diets, region: it.region ?? null, favs, ids }).sort((a, b) => Number(!!a.basic) - Number(!!b.basic));
+  const all = filterRecipes(CATALOG, { q: it.q, cat: it.cat, maxMin: it.maxMin, diff: it.diff ?? null, diets, region: it.region ?? null, favs, ids }).filter((r) => !it.meal || !NOT_A_MEAL.has(r.cat)).sort((a, b) => Number(!!a.basic) - Number(!!b.basic));
   const page = all.slice(offset, offset + it.n);
   const bits = [it.cat ? t(it.cat) : '', it.q, it.maxMin ? t('in {0} minuti', it.maxMin) : '', ...diets, it.region ?? '', it.fridge ? t('con quello che hai in frigo') : ''].filter(Boolean).join(', ');
   if (!all.length) { push(t('Con questi criteri non ho trovato ricette{0}. Prova a togliere un filtro: ho oltre {1} ricette.', bits ? ` (${bits})` : '', CATALOG.length), { actions: [{ kind: 'open', label: t('Apri tutte le ricette'), page: 'recipes' }] }); return; }
@@ -119,6 +121,7 @@ export function handleRecipes(text: string, push: RPush, open: (page: string, pa
   const c = cooking();
   const it = parseRecipeIntent(text, { cooking: !!c, last: lastId });
   if (!it) return false;
+  if (it.k === 'search' && !it.cat && /\b(cena|pranzo|cenare|pranzare)\b/i.test(text)) it.meal = true;
   const rid = (id?: string) => (id ? CATALOG_BY_ID.get(id) : undefined);
   switch (it.k) {
     case 'search': runSearch(it, push); return true;
