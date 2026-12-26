@@ -1,4 +1,5 @@
 import { File, Paths } from 'expo-file-system';
+import { Platform } from 'react-native';
 
 import { prepareBase } from '@/lib/photoExport';
 import { FLATTEN_SKSL, findPaper, pageSize, pageToPhoto, paperWhite, type Quad } from '@/lib/paperFind';
@@ -34,7 +35,9 @@ export async function flattenPaper(b: ScanBase, quad: Quad): Promise<string | nu
     const sh = fx.makeShaderWithChildren([...m, ...white], [img.makeShaderOptions(TileMode.Clamp, TileMode.Clamp, FilterMode.Linear, MipmapMode.None)]);
     const sf = Skia.Surface.MakeOffscreen(out.w, out.h); if (!sf) return null;
     const paint = Skia.Paint(); paint.setShader(sh); sf.getCanvas().drawRect(Skia.XYWHRect(0, 0, out.w, out.h), paint); sf.flush();
-    const f = new File(Paths.cache, `scan-${Date.now().toString(36)}.jpg`); f.create({ overwrite: true }); f.write(sf.makeImageSnapshot().encodeToBytes(ImageFormat.JPEG, 88));
+    const jpg = sf.makeImageSnapshot().encodeToBytes(ImageFormat.JPEG, 88);
+    if (Platform.OS === 'web') return URL.createObjectURL(new Blob([jpg as unknown as BlobPart], { type: 'image/jpeg' }));
+    const f = new File(Paths.cache, `scan-${Date.now().toString(36)}.jpg`); f.create({ overwrite: true }); f.write(jpg);
     return f.uri;
   } catch (e) { if (__DEV__) console.warn('scansione', e); return null; }
 }
