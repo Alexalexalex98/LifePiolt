@@ -1,0 +1,257 @@
+-|a che ora parte il treno per milano
+-|apri le impostazioni
+-|che differenza c'è tra virus e batteri
+-|che film mi consigli
+-|che lingua si parla in brasile
+-|chi era giulio cesare
+-|chi ha inventato il telefono
+-|chi ha scoperto l'america
+-|chi ha scritto la divina commedia
+-|chi ha vinto i mondiali del 2006
+-|chi è il presidente degli stati uniti
+-|come funziona un aereo
+-|come funziona un motore a scoppio
+-|come si cambia una gomma della macchina
+-|come si chiama il papa
+-|come si dice grazie in giapponese
+-|come si gioca a scacchi
+-|consigliami una serie tv
+-|cosa pensi della politica
+-|cosa significa ok
+-|cosa è successo ieri nel mondo
+-|dove si trova il lago di como
+-|perché i gatti fanno le fusa
+-|perché il cielo è blu
+-|qual è il fiume più lungo del mondo
+-|qual è il senso della vita
+-|qual è la capitale del portogallo
+-|quando è nato napoleone
+-|quanti abitanti ha la svizzera
+-|quanti giocatori ha una squadra di basket
+-|quanti pianeti ci sono nel sistema solare
+-|quanto costa un iphone
+-|quanto dura il volo per new york
+-|quanto dura una partita di calcio
+-|quanto fa 25 per 48
+-|quanto pesa un elefante
+-|quanto è alto il monte bianco
+-|raccontami la storia di roma
+-|scrivi a marco che arrivo tardi
+-|scrivimi una poesia sul mare
+-|spiegami la fotosintesi
+-|traduci buongiorno in tedesco
+abitudini|come mantengo una nuova abitudine
+abitudini|quanto ci vuole a prendere un'abitudine
+abitudini|vorrei fare ogni giorno la stessa routine ma poi mollo
+acqua|due litri di acqua sono obbligatori?
+acqua|mi scordo sempre di bere acqua
+acqua|quanta acqua serve al corpo
+alcol|bevo ogni sera, è un problema?
+alcol|come smaltisco la sbornia
+alcol|ieri ho esagerato con la birra
+allenarsi|dopo i quarant'anni posso iniziare la palestra
+allenarsi|quante volte devo andare in palestra
+allenarsi|vorrei cominciare a fare sport
+amici|in questa città non conosco nessuno
+amici|vorrei conoscere persone nuove
+amici|vorrei farmi dei nuovi amici
+ansia|come faccio a calmarmi quando mi agito
+ansia|domani ho il dentista e sono terrorizzato
+ansia|ho il petto stretto dall'agitazione, come mi tranquillizzo
+ansia|ho sempre paura che succeda qualcosa di brutto
+ansia|mi agito prima di parlare in pubblico
+ansia|sono in ansia per l'esame di domani
+aumento|come convinco il capo a pagarmi di più
+aumento|voglio chiedere un aumento al capo
+aumento|vorrei uno stipendio più alto
+autostima|mi sento sempre inferiore agli altri
+autostima|non ho fiducia nelle mie capacità
+autostima|non mi piaccio
+bolletta|come faccio a pagare meno di elettricità
+bolletta|consumo troppo gas in inverno
+budget|che percentuale dello stipendio va nell'affitto
+budget|come distribuisco le entrate del mese
+budget|come gestisco il budget mensile
+busta|non capisco le trattenute sulla busta paga
+busta|perché il netto è così basso
+caffe|bere caffè dopo cena fa male?
+caffe|il terzo caffè della giornata è troppo?
+caffe|quanti espressi posso prendere al giorno
+calorie|quante calorie dovrei assumere
+cambiolavoro|il mio lavoro non mi piace più
+cambiolavoro|penso di licenziarmi
+cambiolavoro|sto pensando alle dimissioni
+capo|il mio collega si prende i miei meriti
+capo|il mio superiore mi urla contro
+casa15|allenamento a casa senza pesi
+casa15|esercizi da fare in casa
+casa15|mi fai fare un po' di ginnastica in camera
+colazione|cosa posso mangiare la mattina a colazione
+colazione|la mattina non ho fame, devo fare colazione lo stesso?
+colazione|una colazione veloce e sana
+colloquio|come rispondo se al colloquio mi chiedono i miei difetti
+colloquio|prima volta che faccio un colloquio, aiuto
+colloquio|tra poco ho un colloquio, sono pronto?
+concentrazione|come evito le distrazioni quando lavoro
+concentrazione|dopo dieci minuti che lavoro sono già distratto
+concentrazione|mi distraggo facilmente mentre studio
+cosafai|cosa puoi fare
+cosafai|quali funzioni hai?
+cucinare|cosa cucino con poco tempo
+cucinare|cosa preparo per cena
+cucinare|mi dai un'idea per il pranzo di domani
+cv|devo rifare il curriculum
+cv|mi aiuti con il curriculum
+cv|quante pagine deve avere un curriculum
+d-abbonamenti|che abbonamenti ho attivi
+d-abbonamenti|fammi vedere gli abbonamenti che pago
+d-abbonamenti|quanti abbonamenti pago
+d-bollette|devo ancora saldare qualche fattura?
+d-bollette|ho bollette da saldare?
+d-bollette|quali fatture sono ancora aperte
+d-finemese|quanto mi rimane fino alla fine del mese
+d-speso|a quanto sono arrivato di spese
+d-speso|quanti soldi ho speso finora
+d-speso|totale uscite di questo mese
+debiti|devo restituire dei soldi in prestito
+debiti|ho troppi debiti
+debiti|sono pieno di rate, che faccio
+digiuno|cos'è il digiuno intermittente
+digiuno|il digiuno fa dimagrire davvero?
+digiuno|posso bere acqua durante il digiuno?
+dimagrire|a gennaio voglio mettermi a dieta e perdere peso
+dimagrire|devo perdere 5 chili
+dimagrire|vorrei perdere la pancetta
+dolci|come faccio a mangiare meno zucchero
+dolci|non riesco a stare lontano dai biscotti e dai dolci
+dolci|sono drogato di cioccolata
+doloremuscoli|dopo gli squat non riesco a fare le scale, muscoli distrutti
+doloremuscoli|ho dolori ovunque dopo l'allenamento di ieri
+doloremuscoli|ho le gambe indolenzite
+dormire|come prendo sonno più velocemente
+dormire|la notte non chiudo occhio
+dormire|mi sveglio nel cuore della notte
+dormire|qualche trucco per addormentarsi prima?
+emergenza|quanti risparmi tenere per le emergenze
+farmaci|posso bere vino con gli antibiotici
+farmaci|posso prendere due aspirine
+farmaci|quante tachipirine al giorno
+figli|il mio bambino non vuole andare a dormire
+figli|mia figlia piange ogni volta che va all'asilo
+franchigia|meglio 300 o 2500 di franchigia
+fumo|come elimino le sigarette dalla mia vita
+fumo|un pacchetto di sigarette al giorno, come ne esco
+fumo|voglio smettere di fumare
+gioia|mi hanno dato la promozione, che felicità
+inflazione|perché al supermercato i prezzi salgono sempre
+investire|dove investo mille franchi
+investire|ho 5000 euro fermi, li investo?
+investire|meglio i bitcoin o le azioni
+litigio|ho discusso con mio fratello
+litigio|ho trattato male mia mamma, come rimedio
+litigio|mia sorella non mi parla dopo la discussione
+lutto|due mesi fa è morto mio padre
+lutto|il mio gatto è morto ieri
+lutto|è morta mia nonna
+macchia|come levo una macchia di vino
+macchia|come si toglie l'olio dalla camicia
+macchia|ho rovesciato il caffè sulla tovaglia bianca, resta la macchia?
+mangiarsano|che cosa dovrei mettere nel piatto per nutrirmi bene
+mangiarsano|come posso avere un'alimentazione più corretta
+mangiarsano|vorrei nutrirmi in modo più equilibrato
+meditare|cosa devo fare per meditare
+meditare|la meditazione serve davvero a qualcosa?
+meteo|mi serve la giacca domani, piove?
+meteo|nel weekend ci sarà il sole?
+muscoli|come faccio crescere i muscoli
+muscoli|quanto tempo serve per avere più massa
+muscoli|voglio delle spalle più muscolose
+noia|che noia oggi, cosa faccio
+noia|cosa si può fare in una domenica di pioggia
+noia|pomeriggio libero, idee?
+no|accetto sempre tutto e poi me ne pento, non so rifiutare
+no|non so dire di no
+obiettivi|come faccio a non abbandonare i miei obiettivi
+obiettivi|come porto a termine i miei progetti
+obiettivi|quest'anno voglio realizzare il mio sogno
+orededormire|cinque ore di sonno bastano?
+orededormire|di quante ore di sonno ho bisogno
+orededormire|sei ore a notte sono poche?
+passi|camminare mezz'ora al giorno basta?
+passi|quanti passi al giorno sono giusti
+passi|una passeggiata al giorno serve a qualcosa
+pensieri|ho mille pensieri che mi girano in testa
+pensieri|la sera la mia testa va a mille
+pensieri|non riesco a spegnere il cervello
+piante|la mia orchidea sta morendo
+piante|la mia pianta ha le foglie secche
+piante|ogni quanto devo dare acqua al basilico
+pisolino|dopo pranzo crollo, è meglio un sonnellino?
+pisolino|quanto può durare un pisolino
+pisolino|va bene fare la siesta
+privacy|dove vengono salvati i miei dati
+privacy|i miei dati sono protetti?
+privacy|qualcuno può leggere quello che ti scrivo?
+proteine|che cibi hanno tante proteine
+proteine|come arrivo alle proteine giuste ogni giorno
+proteine|le lenticchie hanno proteine?
+pulizie|come pulisco casa velocemente
+pulizie|la cucina è sporca e non so da dove iniziare a pulire
+pulizie|ogni quanto bisogna pulire il bagno
+rabbia|perdo le staffe per ogni cosa
+rabbia|quando guido mi innervosisco un sacco
+rabbia|urlo per delle sciocchezze e poi mi pento
+regalo|che regalo faccio a mio papà
+regalo|non so cosa regalare a mio fratello
+regalo|tra una settimana è il compleanno di mia moglie, idee?
+riscaldamento|è importante lo stretching
+risparmio|a fine mese il conto è sempre vuoto
+risparmio|come faccio a mettere via qualche soldo
+risparmio|non riesco mai a mettere soldi da parte
+rottura|dopo cinque anni mi ha lasciato
+rottura|il mio ragazzo ha voluto chiudere la relazione
+rottura|la mia fidanzata mi ha mollato, mi ha lasciato
+schiena|dolore alla cervicale, rimedi?
+schiena|mi fa male il collo
+schiena|sto tutto il giorno al computer e ho la schiena rigida
+sintomi|ho 38 di febbre che faccio
+sintomi|ho la testa che scoppia e un po' di nausea
+sintomi|mi è venuta la febbre
+solitudine|la sera non ho nessuno con cui parlare
+solitudine|mi sento abbandonato da tutti
+solitudine|soffro di solitudine
+spreco|come evito di buttare il cibo
+spreco|cosa ci faccio con il riso avanzato
+spreco|il pane vecchio si può riutilizzare o lo butto
+spuntino|cosa sgranocchio davanti alla tv
+spuntino|qualcosa da sgranocchiare che non faccia ingrassare
+spuntino|un'idea per la merenda
+stanchezza|arrivo a sera completamente esausto
+stanchezza|mi sento senza forze
+stanchezza|non ho la forza di alzarmi dal divano
+stress|al lavoro mi chiedono troppo e sto scoppiando
+stress|non reggo più tutta questa pressione
+stress|sono stressatissimo dal lavoro
+studio|leggo le pagine ma non ricordo nulla per l'esame
+studio|tra due settimane ho l'esame e sono indietro
+sveglia|come faccio a svegliarmi alle sei
+sveglia|la mattina non mi alzo mai
+sveglia|spengo la sveglia e mi riaddormento
+tasse|come funziona la dichiarazione d'imposta
+tasse|entro quando devo consegnare la dichiarazione
+tasse|posso dedurre l'abbonamento del treno dalle tasse
+telefono|come riduco il tempo sullo schermo
+telefono|guardo tiktok fino alle due di notte
+telefono|sto troppo tempo sul cellulare
+tempo|la giornata dovrebbe avere trenta ore
+tempo|le giornate mi volano, come mi organizzo
+tempo|sono sempre in ritardo su tutto
+tristezza|oggi mi viene solo da piangere
+tristezza|ultimamente ho il morale basso
+tristezza|è un periodo in cui piango spesso
+vegetariano|cosa mangio al posto della carne
+vegetariano|si può essere vegani senza rischi?
+vegetariano|vorrei smettere di mangiare carne
+voglia|ho zero voglia di fare le cose
+voglia|non ho motivazione
+voglia|non riesco a trovare la spinta per cominciare

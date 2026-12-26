@@ -1,4 +1,6 @@
 import { askLocal } from '@/lib/theia/ask';
+import { classify, early, tells, unsure } from '@/lib/theia/classify';
+import { CAT_LABEL, type Topic } from '@/lib/theia/topics';
 import { LIFESCORE_Q, lifeScoreAnswer } from './lifeScoreTalk';
 import { askFree, askFreeOffline, looksLikeDataQuestion, type FreeResult } from '@/lib/theia/free';
 import { collectSnap } from '@/lib/theia/collect';
@@ -6,7 +8,7 @@ import { parseFoodKcal, parseSlept, parseSpent } from '@/lib/theia/quickLog';
 import { searchFoods } from '@/lib/fitness/nutrition';
 import { useHealth } from '@/store/health';
 import { currentCurrency } from '@/i18n/format';
-import { FEELINGS, isOpenQuestion, parseShopAdd, readyAnswer, type Ready } from '@/lib/theia/readyAnswers';
+import { FEELINGS, READY, isOpenQuestion, parseShopAdd, readyAnswer, type Ready } from '@/lib/theia/readyAnswers';
 import { isOnline } from '@/lib/offline';
 import { useTheiaQueue } from '@/store/theiaQueue';
 import { Linking } from 'react-native';
@@ -192,7 +194,7 @@ function addDeepAction(question: string): void {
 
 async function aiChatReply(text: string): Promise<void> {
   /* senza rete non si aspetta un errore: risposta pronta se c'è, altrimenti la domanda si mette in attesa */
-  if (!isOnline()) { const ra = readyAnswer(text) ?? readyAnswer(text, true); if (ra) pushReady(ra); else waitForNet(text); return; }
+  if (!isOnline()) { const ra = readyAnswer(text) ?? readyAnswer(text, true); if (ra) pushReady(ra); else if (!handleTopic(text, true)) waitForNet(text); return; }
   const plain = !text.includes('\n\n'); // solo una domanda scritta (senza allegati): l'unico caso in cui si impara o si ricorda
   const kb = useTheiaMemory.getState();
   const hit = plain ? recall(kb.entries, text) : null;
@@ -288,6 +290,33 @@ function quickLog(text: string): boolean {
 /** Una risposta già scritta nell'app: funziona senza internet e senza AI. */
 function pushReady(r: Ready) {
   pushAi(t(r.text), r.page ? { ext: { actions: [{ kind: 'open', label: t(r.button ?? 'Apri'), page: r.page }] } } : {});
+}
+
+/** La risposta di un argomento riconosciuto: un testo pronto oppure i tuoi numeri, calcolati sul telefono. */
+function pushTopic(tp: Topic): boolean {
+  if (tp.ask) {
+    const g = askLocal(tp.ask, collectSnap());
+    if (!g) return false;
+    pushAi(`${g.text}${g.sources.length ? `\n\n${t('Fonte')}: ${g.sources.join(', ')}.` : ''}`);
+    return true;
+  }
+  const r = tp.ready ? READY.find((x) => x.id === tp.ready) : null;
+  const text = r?.text ?? tp.text;
+  if (!text) return false;
+  const page = r ? r.page : tp.page;
+  pushAi(t(text), page ? { ext: { actions: [{ kind: 'open', label: t((r ? r.button : tp.button) ?? 'Apri'), page }] } } : {});
+  return true;
+}
+/** Domanda mai vista: la porto all'argomento più simile (classify.ts). Se ho un dubbio chiedo quale intendevi, invece di tirare a indovinare. */
+function handleTopic(text: string, onlySure = false): boolean {
+  const g = classify(text);
+  if (!g) return false;
+  if (g.kind === 'sure') return pushTopic(g.topic);
+  if (onlySure) return false;
+  const chips = g.options.map((o) => t(o.label));
+  if (g.kind === 'ask') pushAi(t('Non sono sicura di aver capito. Intendevi una di queste?'), { chips });
+  else pushAi(t('Non sono sicura di aver capito, ma credo che c\'entri: {0}. Intendevi una di queste?', t(CAT_LABEL[g.cat])), { chips });
+  return true;
 }
 
 /** Domanda a cui serve l'AI ma non c'è rete: si dice com'è e si risponde quando torna. */
@@ -420,6 +449,13 @@ export async function sendTheia(i: SendInput): Promise<void> {
     pushAi(t(CRISIS_TEXT), { ext: { actions: [...CRISIS_RESOURCES.map((r): TheiaAction => ({ kind: 'open', label: t(r.label), url: `tel:${r.tel}` })), { kind: 'dismiss', label: t('Per ora sto bene, grazie') }] } });
     return;
   }
+  /* un'urgenza del corpo (dolore al petto, fiato che manca): prima di tutto il numero da chiamare, anche con l'AI accesa */
+  const urgent = text && !atts.length && !images.length ? classify(text) : null;
+  if (urgent?.kind === 'sure' && urgent.topic.id === 'urgenza' && urgent.score >= 0.6) {
+    store().push({ who: 'me', text, source: 'chat', topic: i.topic, ext: { lang: i.lang, voice: i.source === 'voice' } });
+    pushAi(t(urgent.topic.text!), { ext: { actions: [{ kind: 'open', label: t('Chiama il 112'), url: 'tel:112' }, { kind: 'open', label: t('Chiama il 144 (Svizzera)'), url: 'tel:144' }] } });
+    return;
+  }
   /* «ricordami di…»: si legge qui, subito, senza AI; se manca l'ora si chiede */
   if (text && !atts.length && !images.length && looksLikeMemo(text)) {
     store().push({ who: 'me', text, source: 'chat', topic: i.topic, ext: { lang: i.lang, voice: i.source === 'voice' } });
@@ -524,7 +560,9 @@ export async function sendTheia(i: SendInput): Promise<void> {
     return;
   }
 
-  if (eng.pending && FEELINGS.has(readyAnswer(text)?.id ?? '')) eng.pending = null; // «mi sento giù» non è l'orario di un impegno
+  // un parere o uno sfogo riconosciuto con sicurezza (mai con ordini, cose da segnare o domande sull'app)
+  const topicHit = atts.length || images.length || (matchFaq(text)?.score ?? 0) >= 0.85 ? null : early(text);
+  if (eng.pending && (topicHit || FEELINGS.has(readyAnswer(text)?.id ?? ''))) eng.pending = null; // «mi sento giù» non è l'orario di un impegno
   const pending = !!eng.pending;
   const u = understand(text, i.lang, { forced: i.forced, appLang: i.appLang });
   const command = u.status === 'passthrough' || u.status === 'translated' ? u.text : undefined;
@@ -547,6 +585,8 @@ export async function sendTheia(i: SendInput): Promise<void> {
   // come ti senti e domande comuni: con l'AI accesa risponde lei, altrimenti c'è una risposta già pronta (mai statistiche a chi dice di stare male)
   const ready = !pending && !useLearned.getState().teaching ? readyAnswer(text) : null;
   if (ready) { if (aiOn()) await aiChatReply([text, payload].filter(Boolean).join('\n\n')); else pushReady(ready); return; }
+  if (topicHit && !pending && !aiOn() && !useLearned.getState().teaching && pushTopic(topicHit)) return;
+  if (!topicHit && !pending && !aiOn() && !useLearned.getState().teaching && unsure(text) && handleTopic(text)) return;
 
   // «pianifica la mia settimana»: proposta con anteprima e conferma (allenamenti, task e sonno nei momenti liberi, con turni e impegni sempre occupati)
   if (!pending && !useLearned.getState().teaching && (u.status === 'passthrough' || u.status === 'translated') && (/(pianific|organizz|prepar)\w*\s+(la\s+|il\s+)?(mia\s+|mio\s+)?settiman/i.test(u.text) || /\b(plan|organi[sz]e|prepare)\s+(my|the|this|next)\s+week\b/i.test(text))) {
@@ -674,7 +714,7 @@ export async function sendTheia(i: SendInput): Promise<void> {
   if (place && !pending) { answerPlace(place); return; }
 
   // una risposta a una domanda in sospeso ("come lo chiamo?") che il lessico non riconosce passa com'è all'assistente
-  const toEngine = command ?? (pending ? text : undefined);
+  const toEngine = !pending && tells(text) ? undefined : command ?? (pending ? text : undefined);
   if (toEngine != null) {
     const handled = await runLocal(toEngine);
     if (handled) return;
@@ -689,6 +729,8 @@ export async function sendTheia(i: SendInput): Promise<void> {
   }
   const lateReady = !pending && !aiOn() ? readyAnswer(text, true) : null;
   if (lateReady) { pushReady(lateReady); return; }
+  // domande scritte in un modo mai visto: si cerca l'argomento più simile (senza AI, senza rete)
+  if (!pending && !aiOn() && handleTopic(text, looksLikeCommand(text))) return;
   // un ordine che non conosco: non lo mando a un'AI, mi faccio insegnare
   if (!pending && looksLikeCommand(text) && text.trim().split(/\s+/).length <= 9) { offerTeach(text, u.lang, i.source); return; }
   if (aiOn() && !pending) { await aiChatReply([text, payload].filter(Boolean).join('\n\n')); return; }
