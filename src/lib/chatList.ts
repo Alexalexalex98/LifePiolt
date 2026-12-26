@@ -9,6 +9,7 @@ export type LMsg = {
   text?: string;
   storyReply?: { kind: string };
   viewOnce?: boolean;
+  maxViews?: number;
   ts: number;
   hiddenFor?: string[];
   deletedForAll?: boolean;
@@ -37,7 +38,7 @@ export function fmtDur(ms: number): string {
 export function previewParts(m: LMsg): { icon?: string; text: string } {
   if (m.deletedForAll) return { icon: 'block', text: 'Questo messaggio è stato eliminato' };
   if (m.storyReply) return { icon: m.storyReply.kind === 'video' ? 'video' : 'image', text: 'Recap · ' + (m.text ?? '') };
-  if (m.viewOnce) return { icon: 'eye', text: m.kind === 'video' ? 'Video · una sola visualizzazione' : 'Foto · una sola visualizzazione' };
+  if (m.viewOnce) return { icon: 'eye', text: `${m.kind === 'video' ? 'Video' : 'Foto'} · ${(m.maxViews ?? 1) > 1 ? `${m.maxViews} visualizzazioni` : 'una sola visualizzazione'}` };
   switch (m.kind) {
     case 'image': return { icon: 'image', text: m.text || 'Foto' };
     case 'video': return { icon: 'video', text: m.text || 'Video' };

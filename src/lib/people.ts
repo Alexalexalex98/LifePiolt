@@ -60,6 +60,8 @@ export type Counts = { service: number; seminar: number; idea: number; offer: nu
 export type Card = {
   user_id: string; display_name: string; username: string | null; avatar_url: string | null; bio: string | null; followers: number; following: number; follow: 'accepted' | 'pending' | null; follow_approval: boolean; me: boolean;
   /** dettagli dell'anteprima (solo numeri e informazioni principali) */
+  /** solo dalla ricerca con indizi: cosa corrisponde, cosa ci va vicino, contatti in comune, se si può salutare e quanti saluti ho già mandato */
+  matched?: string[]; near?: string[]; common?: number; can_hello?: boolean; hellos?: number | null;
   since?: string; verified?: boolean; posts?: number; listings?: Counts; reputation?: Reputation; my_vote?: number | null;
 };
 export type Me = { user_id: string; display_name: string; username: string | null; code: string; discoverable: boolean; follow_approval: boolean; can_change_username_at: string | null };
@@ -67,6 +69,16 @@ export const initials = (name: string): string => name.trim().split(/\s+/).slice
 
 export function peopleError(e: unknown): string {
   const m = e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e ?? '');
+  if (/solo_maggiorenni/.test(m)) return 'Per la sicurezza di tutti questa funzione è solo per chi ha almeno 18 anni.';
+  if (/serve_il_nome/.test(m)) return 'Scrivi almeno il nome della persona: senza nome non si cerca.';
+  if (/saluti_chiusi/.test(m)) return 'Questa persona non riceve saluti.';
+  if (/saluti_finiti/.test(m)) return 'Hai già mandato 2 messaggi: ora decide lei se rispondere.';
+  if (/troppi_saluti/.test(m)) return 'Puoi salutare al massimo 5 persone nuove al giorno: riprova domani.';
+  if (/niente_link/.test(m)) return 'Nel primo saluto non si possono mettere link.';
+  if (/saluto_non_valido/.test(m)) return 'Scrivi un saluto di massimo 300 caratteri.';
+  if (/ti_ha_gia_scritto/.test(m)) return 'Ti ha già scritto lei: trovi il saluto in «Trova persone».';
+  if (/gia_amici/.test(m)) return 'Siete già amici: scrivile in chat.';
+  if (/saluto_non_trovato/.test(m)) return 'Questo saluto non c\'è più.';
   if (/nome_utente_occupato/.test(m)) return 'Questo nome utente è già preso: provane un altro.';
   if (/nome_utente_troppo_presto/.test(m)) return 'Puoi cambiare il nome utente una volta ogni 30 giorni.';
   if (/nome_utente_non_valido/.test(m)) return 'Nome utente non valido: 3-20 caratteri tra lettere, numeri, punto e trattino basso.';

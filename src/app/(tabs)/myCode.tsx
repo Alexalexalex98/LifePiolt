@@ -4,6 +4,8 @@ import { View } from 'react-native';
 
 import { QrCode } from '@/components/bills/QrCode';
 import { AudienceSelect } from '@/components/people/AudienceSelect';
+import { Crossings } from '@/components/people/Crossings';
+import { FindSettings } from '@/components/people/FindSettings';
 import { SocialGate } from '@/components/people/SocialGate';
 import { Text } from '@/components/T';
 import { Body, Btn, Card, H, Input, Page, Toggle } from '@/components/ui';
@@ -63,6 +65,8 @@ function MyCodeInner() {
             <Toggle label={tl('Approvo io chi mi segue')} value={me.follow_approval} onChange={(v) => { void privacy(me.discoverable, v); }} hint={tl('Chi vuole seguirti manda una richiesta e tu la accetti.')} />
             <Body small muted style={{ marginTop: 4 }}>{tl('Nome e cognome si vedono sempre. Indirizzo, età, email e telefono non si vedono mai.')}</Body>
           </Card>
+          <FindSettings />
+          <Crossings />
           <Card>
             <H>I miei nuovi post</H>
             <AudienceSelect post value={audience} onChange={(a) => { if (a !== 'not_followers') setAudience(a); }} />

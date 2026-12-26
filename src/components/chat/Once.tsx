@@ -13,15 +13,15 @@ import { TIMED } from '@/lib/chatTimed';
 import { Icon } from '@/lib/icons';
 import { useChat, type ChatMessage } from '@/store/chat';
 
-/** Il fumetto di una foto o di un video «una sola volta»: non mostra mai l'anteprima. */
+/** Il fumetto di una foto o di un video a visualizzazioni contate (1, 2 o 3): non mostra mai l'anteprima. */
 export function OnceCard({ m, mine, color, meta, onOpen, onLongPress }: { m: ChatMessage; mine: boolean; color: string; meta: string; onOpen: () => void; onLongPress: () => void }) {
   const can = !mine && !m.played;
   return (
     <Pressable onPress={can ? onOpen : undefined} onLongPress={onLongPress} delayLongPress={280} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 200, paddingVertical: 4 }}>
-      <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderStyle: m.played ? 'dashed' : 'solid', borderColor: can ? '#22c55e' : meta, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: can ? '#22c55e' : meta, fontWeight: '800', fontSize: 15 }}>1</Text></View>
+      <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderStyle: m.played ? 'dashed' : 'solid', borderColor: can ? '#22c55e' : meta, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: can ? '#22c55e' : meta, fontWeight: '800', fontSize: 15 }}>{mine ? m.maxViews ?? 1 : m.left ?? m.maxViews ?? 1}</Text></View>
       <View style={{ flex: 1 }}>
         <Text style={{ color, fontSize: 15, fontWeight: '700' }}>{tl(m.kind === 'video' ? 'Video' : 'Foto')}</Text>
-        <Text style={{ color: meta, fontSize: 12 }}>{tl(m.played ? 'Aperta' : mine ? 'Si può vedere una volta sola' : 'Tocca per vederla una volta')}</Text>
+        <Text style={{ color: meta, fontSize: 12 }}>{tl(m.played ? 'Aperta' : mine ? ['Si può vedere una volta sola', 'Si può vedere 2 volte', 'Si può vedere 3 volte'][(m.maxViews ?? 1) - 1]! : ['Tocca per vederla una volta', 'Puoi vederla 2 volte', 'Puoi vederla 3 volte'][Math.max(1, m.left ?? m.maxViews ?? 1) - 1]!)}</Text>
       </View>
     </Pressable>
   );
@@ -31,7 +31,7 @@ function OnceVideo({ uri }: { uri: string }) {
   const p = useVideoPlayer(uri, (x) => { x.loop = false; x.play(); });
   return <VideoView player={p} style={{ width: '100%', height: '100%' }} nativeControls contentFit="contain" allowsPictureInPicture={false} />;
 }
-export type OnceShown = { uri: string; kind: string; text?: string };
+export type OnceShown = { uri: string; kind: string; text?: string; left?: number; temp?: boolean };
 /** A schermo intero, senza salvare né condividere. Gli screenshot sono bloccati dove il telefono lo permette. */
 export function OnceViewer({ shown, onClose }: { shown: OnceShown; onClose: () => void }) {
   const insets = useSafeAreaInsets();
@@ -45,7 +45,7 @@ export function OnceViewer({ shown, onClose }: { shown: OnceShown; onClose: () =
       <View style={{ flex: 1, backgroundColor: '#000' }}>
         {shown.kind === 'video' ? <OnceVideo uri={shown.uri} /> : <Image source={{ uri: shown.uri }} cachePolicy="none" style={{ width: '100%', height: '100%' }} contentFit="contain" />}
         <Pressable onPress={onClose} hitSlop={14} accessibilityRole="button" accessibilityLabel={tl('Chiudi')} style={{ position: 'absolute', top: insets.top + 10, start: 16 }}><Icon name="x" size={28} color="#fff" /></Pressable>
-        <Text style={{ position: 'absolute', top: insets.top + 14, alignSelf: 'center', color: '#fff', fontSize: 13 }}>{tl('Quando chiudi sparisce')}</Text>
+        <Text style={{ position: 'absolute', top: insets.top + 14, alignSelf: 'center', color: '#fff', fontSize: 13 }}>{tl(shown.left === 2 ? 'Puoi vederla ancora 2 volte' : shown.left === 1 ? 'Puoi vederla ancora una volta' : 'Quando chiudi sparisce')}</Text>
         {shown.text ? <Text style={{ position: 'absolute', bottom: insets.bottom + 20, start: 20, end: 20, color: '#fff', textAlign: 'center', fontSize: 16 }}>{shown.text}</Text> : null}
       </View>
     </Modal>

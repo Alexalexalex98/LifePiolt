@@ -36,7 +36,7 @@ Le scelte non duplicano ciò che l'app già memorizzava; lo leggono e lo scrivon
 | Memoria per l'assistente AI | `app.privacy['AI Memory']` | attivo (contesto aggiunto alle domande AI, `lib/theia.ts`) |
 | Passi, sonno, allenamenti, peso | `app.privacy['Dati salute']` | attivo (idem) |
 | Riepilogo delle finanze | `app.privacy['Dati finanziari']` | attivo (idem) |
-| Posizione | `app.privacy['Posizione']` | predisposto (la posizione parte in chat solo quando la invii) |
+| Posizione | `app.privacy['Posizione']` | predisposto (la posizione parte in chat solo quando la invii; «Ci siamo incrociati», spento di partenza, manda al server una posizione al minuto con l'app aperta: se ne tiene una sola e si cancella entro circa 20 minuti) |
 | Profilo LifeNetwork pubblico/privato | `app.privacy['Profilo privato']` (invertito) | predisposto (flag letto dall'assistente) |
 | Professione/residenza, telefono, email, anno di nascita sul biglietto | `net.myCard.show*` | attivo (biglietto da visita e contatto inviato in chat) |
 | Impegni e agenda (Plan) | `store/sharing` (`plan_agenda`) | attivo: limita le modalità del foglio "Condividi la tua agenda" e il comando dell'assistente |

@@ -9,7 +9,7 @@ import type { DmFile, LocalMsg } from '@/lib/friendsCore';
 import { linkChatFile, livePhoto } from '@/lib/driveSave';
 import { readUriBytes } from '@/lib/readUri';
 
-import { openOnceRow, openedOnce } from './friendsApi';
+import { openLeftRow, openedOnce } from './friendsApi';
 import { socialSession, type Social } from './socialApi';
 
 /** I file mandati in chat a un amico: archivio privato «dm-files», li possono aprire solo le due persone. */
@@ -52,18 +52,19 @@ export async function forgetFiles(ms: Pick<ChatMessage, 'media'>[]): Promise<voi
 export function sealOnce(chat: string, m: LocalMsg, path: string): void {
   const uri = m.media?.uri; useChat.getState().patchMsg(chat, m.id, { media: { ...m.media, uri: '', remote: path } }); dropLocal(uri);
 }
-/** Apre una foto o un video «una sola volta»: si segna come vista PRIMA di mostrarla, così non si può rivedere. */
-export async function openOnce(m: ChatMessage): Promise<{ uri?: string; error?: string }> {
+/** Apre una foto o un video a visualizzazioni contate (1, 2 o 3): si conta PRIMA di mostrarla, così non si può barare. */
+export async function openOnce(m: ChatMessage): Promise<{ uri?: string; error?: string; left?: number; /** copia da togliere dal telefono quando si chiude */ temp?: boolean }> {
   const src = m.media?.uri; if (m.played || !src) return { error: 'Questo contenuto è già stato aperto.' };
-  let uri = src;
-  if (src.startsWith('dm:')) {
+  let uri = src; let left = Math.max(0, (m.left ?? m.maxViews ?? 1) - 1); const remote = src.startsWith('dm:');
+  if (remote) {
     const s = await socialSession(); if (!s || !m.rid) return { error: 'Serve internet per aprirla: riprova.' };
     const path = src.slice(3); const r = await store(s).download(path); if (r.error || !r.data) return { error: 'Non riesco ad aprirla: controlla internet e riprova.' };
-    uri = await toDisk(r.data, path, false); const first = await openOnceRow(s, m.rid);
-    if (!first) { dropLocal(uri); return { error: first === null ? 'Non riesco ad aprirla: controlla internet e riprova.' : 'Questo contenuto è già stato aperto.' }; }
+    uri = await toDisk(r.data, path, false); const n = await openLeftRow(s, m.rid);
+    if (n === null || n < 0) { dropLocal(uri); if (n !== null) useChat.getState().patchMsg(m.chatId, m.id, { played: true, left: 0, media: { ...m.media!, uri: '' } }); return { error: n === null ? 'Non riesco ad aprirla: controlla internet e riprova.' : 'Questo contenuto è già stato aperto.' }; }
+    left = n;
   }
-  useChat.getState().patchMsg(m.chatId, m.id, { played: true, media: { ...m.media!, uri: '' } });
-  return { uri };
+  useChat.getState().patchMsg(m.chatId, m.id, left > 0 ? { left } : { played: true, left: 0, media: { ...m.media!, uri: '' } });
+  return { uri, left, temp: remote || left === 0 };
 }
 /** Controlla quali mie foto «una sola volta» sono state aperte: lo segna in chat e toglie il file dal server. */
 export async function syncOpened(s: Social, me: string): Promise<void> {

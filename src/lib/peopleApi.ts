@@ -1,4 +1,5 @@
 import { supa } from '@/lib/accountApi';
+import type { Clue } from '@/lib/findPeople';
 import { peopleError, type Audience, type Card, type Me } from '@/lib/people';
 import type { Res } from '@/lib/teams';
 import { db, q } from '@/lib/teamWork';
@@ -21,6 +22,22 @@ export const answerFollow = (id: string, accept: boolean) => run(() => rpc<void>
 export const ratePerson = (id: string, stars: number) => run(() => rpc<Card>('people_rate', { p_to: id, p_stars: stars, p_kind: 'profile', p_ref: 'profile' }));
 export const followingList = () => run(() => rpc<Card[]>('people_following'));
 export const followRequests = () => run(() => rpc<Card[]>('people_follow_requests'));
+
+/** Ricerca per nome e indizi, saluti (massimo 2 finché non accetta) e «Ci siamo incrociati». */
+export type Hints = { enabled: boolean; city: string; interests: string[]; allow_hello: boolean; adult: boolean };
+export type HelloCard = Card & { hello: string[]; hello_at: string };
+export type Cross = { enabled: boolean; met: Card[]; muted: { user_id: string; display_name: string }[] };
+export const findPeople = (name: string, clues: Clue[]) => run(() => rpc<Card[]>('people_find', { p_name: name, p_clues: clues }));
+export const myHints = () => run(() => rpc<Hints>('people_hints_me'));
+export const saveHints = (h: Hints) => run(() => rpc<Hints>('people_hints_set', { p_enabled: h.enabled, p_city: h.city, p_interests: h.interests, p_allow_hello: h.allow_hello }));
+export const sayHello = (id: string, text: string) => run(() => rpc<number>('people_hello', { p_to: id, p_body: text }));
+export const helloList = () => run(() => rpc<HelloCard[]>('people_hello_list'));
+export const answerHello = (id: string, action: 'accept' | 'decline' | 'block') => run(() => rpc<void>('people_hello_answer', { p_from: id, p_action: action }));
+export const blockPerson = (id: string) => run(() => rpc<unknown>('friend_block', { p_other: id }));
+export const crossMe = () => run(() => rpc<Cross>('people_cross_me'));
+export const crossSet = (on: boolean) => run(() => rpc<boolean>('people_cross_set', { p_on: on }));
+export const crossMute = (id: string, on: boolean) => run(() => rpc<void>('people_cross_mute', { p_user: id, p_on: on }));
+export const crossPing = (lat: number, lng: number, acc: number | null) => run(() => rpc<void>('people_cross_ping', { p_lat: lat, p_lng: lng, p_acc: acc }));
 
 /** Annunci, servizi, seminari e idee condivisi online, ognuno con il suo pubblico. */
 export type ListingKind = 'service' | 'seminar' | 'idea' | 'offer';

@@ -93,6 +93,9 @@ export type ChatMessage = {
   ttl?: number;
   /** foto o video da vedere una volta sola; `played` = già aperta; `rid` = id sul server */
   viewOnce?: boolean;
+  /** quante volte si può aprire (1-3) e quante ne restano a chi la riceve */
+  maxViews?: number;
+  left?: number;
   played?: boolean;
   rid?: string;
 };

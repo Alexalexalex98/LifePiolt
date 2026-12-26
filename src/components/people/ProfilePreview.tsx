@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Text } from '@/components/T';
-import { Body, Btn, Press, Row, Sheet } from '@/components/ui';
+import { Body, Btn, Input, Press, Row, Sheet } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import { t as tl } from '@/i18n/core';
 import { Icon } from '@/lib/icons';
 import { CONFIDENCE_TEXT, initials, listingsText, scoreText, sinceText, type Card } from '@/lib/people';
-import { followPerson, ratePerson, unfollowPerson } from '@/lib/peopleApi';
+import { alertT } from '@/lib/alert';
+import { helloProblem, whyText } from '@/lib/findPeople';
+import { blockPerson, followPerson, ratePerson, sayHello, unfollowPerson } from '@/lib/peopleApi';
 import { applyServerFollow } from '@/social/followSync';
 import { toast } from '@/store/toast';
 
@@ -19,7 +21,7 @@ const Stat = ({ n, l }: { n: number | string; l: string }) => {
 /** Anteprima di un profilo: nome, nome utente, bio, voto con affidabilità, da quando è iscritto, identità verificata e numeri (seguaci, post, annunci).
  *  Post, idee e annunci veri non si vedono da qui: solo quanti sono e solo quelli che puoi già vedere. */
 export function ProfilePreview({ card, onClose, onChange }: { card: Card | null; onClose: () => void; onChange?: (c: Card) => void }) {
-  const th = useTheme(); const [busy, setBusy] = useState(false); const [rating, setRating] = useState(false);
+  const th = useTheme(); const [busy, setBusy] = useState(false); const [rating, setRating] = useState(false); const [hi, setHi] = useState<string | null>(null);
   if (!card) return null;
   const rep = card.reputation; const ads = listingsText(card.listings); const since = sinceText(card.since);
   const act = async () => {
@@ -33,6 +35,14 @@ export function ProfilePreview({ card, onClose, onChange }: { card: Card | null;
     if (!r.ok) { toast(r.message); return; }
     onChange?.(r.data); setRating(false); toast('Grazie per il voto');
   };
+  const sent = card.hellos ?? 0;
+  const greet = async () => {
+    const t = (hi ?? '').trim(); const p = helloProblem(t); if (p) { toast(p); return; }
+    setBusy(true); const r = await sayHello(card.user_id, t); setBusy(false);
+    if (!r.ok) { toast(r.message); return; }
+    setHi(null); onChange?.({ ...card, hellos: r.data }); toast('Saluto mandato: decide lei se rispondere');
+  };
+  const block = () => alertT('Bloccare questa persona?', 'Non potrà più trovarti, seguirti o scriverti, e non vedrà i tuoi post. Non lo viene a sapere.', [{ text: 'Annulla', style: 'cancel' }, { text: 'Blocca', style: 'destructive', onPress: () => { void blockPerson(card.user_id).then((r) => { if (r.ok) { applyServerFollow(card, false); toast('Persona bloccata'); onClose(); } else toast(r.message); }); } }]);
   return (
     <Sheet visible title="Profilo" onClose={onClose}>
       <View style={{ gap: 12, alignItems: 'center' }}>
@@ -65,8 +75,20 @@ export function ProfilePreview({ card, onClose, onChange }: { card: Card | null;
         {ads ? <Body small muted style={{ textAlign: 'center' }}>{tl('Annunci: {0}', ads)}</Body> : null}
         {since ? <Body small muted>{tl('Iscritto da {0}', since)}</Body> : null}
 
+        {whyText(card) ? <Body small color={card.matched?.length ? th.positive : th.muted} style={{ textAlign: 'center' }}>{whyText(card)}</Body> : null}
+
         {card.me ? <Body small muted>{tl('Questo è il tuo profilo.')}</Body> : (
           <View style={{ alignSelf: 'stretch', gap: 8 }}>
+            {card.can_hello ? (
+              hi !== null ? (
+                <View style={{ gap: 8 }}>
+                  <Input placeholder="Es. Ci siamo visti allo zoo sabato, parlavamo di canguri" value={hi} onChangeText={setHi} maxLines={5} multiline maxLength={300} autoFocus />
+                  <Body small muted>{tl('Di\' dove vi siete conosciuti, così ti riconosce. Puoi mandare al massimo 2 messaggi: poi decide lei se rispondere.')}</Body>
+                  <Row gap={8} style={{ justifyContent: 'flex-start' }}><Btn small icon="check" disabled={busy} title="Manda il saluto" onPress={() => { void greet(); }} /><Btn small ghost title="Annulla" onPress={() => setHi(null)} /></Row>
+                </View>
+              ) : sent >= 2 ? <Body small muted style={{ textAlign: 'center' }}>{tl('Hai mandato 2 messaggi: ora decide lei se rispondere.')}</Body>
+                : <Btn icon="chat" title={sent ? 'Manda un secondo e ultimo messaggio' : 'Manda un saluto'} onPress={() => setHi('')} />
+            ) : null}
             <Btn icon={card.follow ? 'check' : 'plus'} ghost={!!card.follow} disabled={busy} title={card.follow === 'pending' ? 'Richiesta inviata (annulla)' : card.follow ? 'Segui già (smetti)' : card.follow_approval ? 'Chiedi di seguirlo' : 'Segui'} onPress={() => { void act(); }} />
             {card.follow === 'accepted' ? (
               rating ? (
@@ -76,6 +98,7 @@ export function ProfilePreview({ card, onClose, onChange }: { card: Card | null;
                 </View>
               ) : <Btn ghost small icon="star" title={card.my_vote ? 'Cambia il tuo voto' : 'Dai un voto'} onPress={() => setRating(true)} />
             ) : <Body small muted style={{ textAlign: 'center' }}>{tl('Per votare una persona devi seguirla.')}</Body>}
+            <Btn ghost small danger title="Blocca" onPress={block} />
           </View>
         )}
         <Body small muted style={{ textAlign: 'center' }}>{tl('Qui vedi solo le informazioni principali. Post, idee e annunci li trovi se sono pubblici, oppure se lo segui e li ha aperti a chi lo segue.')}</Body>

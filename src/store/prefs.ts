@@ -17,6 +17,9 @@ type PrefsState = {
   setAnswerStyle: (s: AnswerStyle) => void;
   /** a chi si mostrano i nuovi post: tutti, oppure solo chi ti segue */
   postAudience: 'public' | 'followers';
+  /** «Ci siamo incrociati»: spento di partenza; la scelta vera sta sul server, qui serve a sapere se leggere la posizione */
+  crossOn: boolean;
+  setCrossOn: (v: boolean) => void;
   setPostAudience: (a: 'public' | 'followers') => void;
   /** a chi si mostrano i nuovi annunci, servizi, seminari e idee */
   listingAudience: 'public' | 'followers' | 'not_followers';
@@ -29,9 +32,11 @@ export const usePrefs = create<PrefsState>()(
     answerStyle: DEFAULT_STYLE,
     setAnswerStyle: (answerStyle) => set({ answerStyle }),
     postAudience: 'public',
+    crossOn: false,
+    setCrossOn: (crossOn) => set({ crossOn }),
     setPostAudience: (postAudience) => set({ postAudience }),
     listingAudience: 'public',
     setListingAudience: (listingAudience) => set({ listingAudience }),
-    reset: () => set({ answerStyle: DEFAULT_STYLE, postAudience: 'public', listingAudience: 'public' }),
+    reset: () => set({ answerStyle: DEFAULT_STYLE, postAudience: 'public', crossOn: false, listingAudience: 'public' }),
   })),
 );

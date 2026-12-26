@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, View, type TextInput as RNTextInput } from 'react-native';
 import { Text, TextInput } from '@/components/T';
 
-import { Body, Btn, Input, Sheet } from '@/components/ui';
+import { Body, Btn, Input, Pill, Row, Sheet } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import { PermissionError, currentLocation, explainDenied, persistFile, pickContact, pickDocument, pickFromGallery, takePhoto, toWaveform, type Picked } from '@/lib/chatMedia';
 import { uid } from '@/lib/format';
@@ -43,7 +43,7 @@ type Props = {
   disabledReason?: string;
   onDraft: (v: string) => void;
   onSendText: (text: string) => void;
-  onSendPicked: (p: Picked, caption?: string, once?: boolean) => void;
+  onSendPicked: (p: Picked, caption?: string, views?: number) => void;
   onSendVoice: (uri: string, durationMs: number, waveform: number[]) => void;
   onSendPoll: (p: Poll) => void;
   onSendShare: (m: SharePayload) => void;
@@ -61,7 +61,7 @@ export function Composer(p: Props) {
   const [poll, setPoll] = useState(false);
   const [preview, setPreview] = useState<Picked[] | null>(null);
   const [caption, setCaption] = useState('');
-  const [once, setOnce] = useState(false);
+  const [views, setViews] = useState(0); // 0 = sempre visibile, altrimenti quante volte si può aprire
   const inputRef = useRef<RNTextInput>(null);
 
   /* ---- vocale ---- */
@@ -126,7 +126,7 @@ export function Composer(p: Props) {
       const r = await fn();
       const list = r ? (Array.isArray(r) ? r : [r]) : [];
       if (!list.length) return;
-      if (list.every((x) => x.kind === 'image' || x.kind === 'video')) { setCaption(''); setOnce(false); setPreview(list); }
+      if (list.every((x) => x.kind === 'image' || x.kind === 'video')) { setCaption(''); setViews(0); setPreview(list); }
       else list.forEach((x) => p.onSendPicked(x));
     } catch (e) {
       if (e instanceof PermissionError) explainDenied(e.message, e.canAskAgain);
@@ -250,12 +250,13 @@ export function Composer(p: Props) {
           ))}
         </ScrollView>
         <Input placeholder="Aggiungi una didascalia…" value={caption} onChangeText={setCaption} />
-        <Pressable onPress={() => setOnce(!once)} accessibilityRole="switch" accessibilityState={{ checked: once }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, marginBottom: 8 }}>
-          <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: once ? '#22c55e' : t.muted, backgroundColor: once ? '#22c55e' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: once ? '#fff' : t.muted, fontWeight: '800', fontSize: 15 }}>1</Text></View>
-          <View style={{ flex: 1 }}><Body bold>Una sola visualizzazione</Body><Body small muted>{once ? 'Si apre una volta, poi sparisce. Non va in LifeDrive.' : 'Tocca per farla vedere una volta sola.'}</Body></View>
-        </Pressable>
+        <View style={{ paddingVertical: 10, marginBottom: 8, gap: 8 }}>
+          <Body bold>Quante volte si può aprire?</Body>
+          <Row gap={8} style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>{(['Sempre', '1 volta', '2 volte', '3 volte'] as const).map((l, n) => <Pill key={l} label={l} on={views === n} onPress={() => setViews(n)} />)}</Row>
+          <Body small muted>{views ? 'Poi sparisce. Non va in LifeDrive. L\'altra persona può sempre fotografare lo schermo.' : 'Resta nella chat, come una foto normale.'}</Body>
+        </View>
         <Btn ghost style={{ marginBottom: 8 }} title="Annulla" onPress={() => setPreview(null)} />
-        <Btn title="Invia" onPress={() => { preview?.forEach((x, i) => p.onSendPicked(x, i === 0 ? caption.trim() || undefined : undefined, once)); setPreview(null); }} />
+        <Btn title="Invia" onPress={() => { preview?.forEach((x, i) => p.onSendPicked(x, i === 0 ? caption.trim() || undefined : undefined, views)); setPreview(null); }} />
       </Sheet>
 
       <AgendaSheet visible={share === 'agenda'} onClose={() => setShare(null)} onSend={p.onSendShare} />

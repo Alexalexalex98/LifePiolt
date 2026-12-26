@@ -39,7 +39,7 @@ function apply(s: Social, rows: DmRow[]) {
   const sent = [...useFriends.getState().sent];
   for (const m of todo) {
     const id = chat.ensureDm(m.friend.chat, s.name);
-    const body = m.file ? { kind: m.file.kind, text: m.text !== m.file.name ? m.text : undefined, media: { uri: `dm:${m.file.path}`, name: m.file.name, mime: m.file.mime, size: m.file.size }, ts: m.ts, expiresAt: m.expiresAt, ...(m.once ? { viewOnce: true, rid: m.remoteId, played: m.opened || m.mine } : {}) } : { kind: 'text' as const, text: m.text, ts: m.ts, expiresAt: m.expiresAt };
+    const body = m.file ? { kind: m.file.kind, text: m.text !== m.file.name ? m.text : undefined, media: { uri: `dm:${m.file.path}`, name: m.file.name, mime: m.file.mime, size: m.file.size }, ts: m.ts, expiresAt: m.expiresAt, ...(m.once ? { viewOnce: true, rid: m.remoteId, played: m.opened || m.mine, maxViews: m.maxViews, left: m.left } : {}) } : { kind: 'text' as const, text: m.text, ts: m.ts, expiresAt: m.expiresAt };
     if (m.mine) { const mid = chat.receive(id, s.name, body); sent.push(mid); }
     else { chat.followTimer(id, m.ttl ?? 0, m.friend.chat); chat.receive(id, m.friend.chat, body); }
   }
@@ -74,7 +74,7 @@ export async function pushDms() {
           if (!up.file) { if (fileTries.get(m.id) === 1) toast(up.error); continue; } // i messaggi dopo partono lo stesso
           file = up.file;
         }
-        const r = await sendDm(s, f.id, m.kind === 'text' ? m.text ?? '' : m.text?.trim() || file!.name, m.id, { file, ttl: m.ttl, once: m.viewOnce });
+        const r = await sendDm(s, f.id, m.kind === 'text' ? m.text ?? '' : m.text?.trim() || file!.name, m.id, { file, ttl: m.ttl, once: m.viewOnce, maxViews: m.maxViews });
         if (r.error) { if (!failedOnce) { failedOnce = true; toast(`Messaggio non partito: ${r.error}. Riprovo più tardi.`); } break; }
         failedOnce = false;
         if (file && m.viewOnce) sealOnce(dmId(f.chat), m, file.path);
@@ -109,3 +109,5 @@ export function startDmSync() {
 }
 /** Dopo l'uscita dall'account: ferma il tempo reale e svuota gli amici. */
 export function stopDmSync() { try { stop?.(); } catch { /* ignore */ } stop = null; useFriends.getState().reset(); }
+/** Dopo aver accettato un saluto: nuovo amico e i suoi messaggi compaiono subito in chat. */
+export async function pullAfterHello() { const s = await socialSession(); if (!s) return; if (!stop) await connect(); else { await refreshFriends(s); await pullDms(s); } }

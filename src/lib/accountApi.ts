@@ -94,6 +94,7 @@ export function restoreAccount(email: string, p: { firstName: string; lastName: 
 export async function signOutAccount(): Promise<void> {
   try { await (await import('@/lib/push')).unregisterPush(); } catch { /* ignore */ }
   try { if ((await backend()) === 'server') await getTransport().auth.signOut?.(); } catch { /* ignore */ }
+  try { (await import('@/store/prefs')).usePrefs.getState().setCrossOn(false); } catch { /* ignore */ } // niente posizione dopo l'uscita
   stopDmSync();
   useAccount.getState().clear();
 }

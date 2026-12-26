@@ -115,7 +115,7 @@ export default function Conversation() {
   useEffect(() => { if (!search?.trim()) return; const tm = setTimeout(() => { if (hits[0]) toHit(0); }, 250); return () => clearTimeout(tm); }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (params.find) setSearch(''); }, [params.find, params.t]);
   const [once, setOnce] = useState<OnceShown | null>(null);
-  async function showOnce(m: ChatMessage) { const r = await openOnce(m); if (r.uri) setOnce({ uri: r.uri, kind: m.kind, text: m.text }); else toast(r.error ?? 'Non riesco ad aprirla'); }
+  async function showOnce(m: ChatMessage) { const r = await openOnce(m); if (r.uri) setOnce({ uri: r.uri, kind: m.kind, text: m.text, left: r.left, temp: r.temp }); else toast(r.error ?? 'Non riesco ad aprirla'); }
 
   const clockNow = useNow(15000);
   const pinnedCalls = useMemo(() => pinnedFor(msgs, me, clockNow), [msgs, me, clockNow]);
@@ -168,9 +168,9 @@ export default function Conversation() {
     setReplyTo(undefined); setDraftState(''); setAsQuestion(false);
     afterSend(mid);
   }
-  function sendPicked(p: Picked, caption?: string, once?: boolean) {
+  function sendPicked(p: Picked, caption?: string, views?: number) {
     if (!gate()) return;
-    const mid = st().send(id, me, { kind: p.kind, media: p.media, location: p.location, contact: p.contact, text: caption, replyTo: replyTo?.id, ...(once ? { viewOnce: true } : {}) });
+    const mid = st().send(id, me, { kind: p.kind, media: p.media, location: p.location, contact: p.contact, text: caption, replyTo: replyTo?.id, ...(views ? { viewOnce: true, maxViews: views } : {}) });
     setReplyTo(undefined); afterSend(mid);
   }
   function sendVoice(uri: string, durationMs: number, waveform: number[]) {
@@ -352,7 +352,7 @@ export default function Conversation() {
       <MediaViewer items={mediaItems} index={viewer} onClose={() => setViewer(null)} onDelete={(m) => { setViewer(null); setTimeout(() => setDeleting([m]), 350); }} />
 
       <TimedSheet chatId={id} me={me} visible={timed} onClose={() => setTimed(false)} />
-      {once ? <OnceViewer shown={once} onClose={() => { dropLocal(once.uri); setOnce(null); }} /> : null}
+      {once ? <OnceViewer shown={once} onClose={() => { if (once.temp) dropLocal(once.uri); setOnce(null); }} /> : null}
       <Sheet visible={menu} title={title} onClose={() => setMenu(false)}>
         <Item onPress={() => { setMenu(false); go('chatInfo', { id }); }}><IL icon="info">Info {chat.type === 'club' ? 'LifeClub' : chat.type === 'group' ? 'gruppo' : 'contatto'}</IL></Item>
         {chat.type !== 'club' ? <Item onPress={() => { setMenu(false); setTimeout(() => setTimed(true), 350); }}><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><IL icon="timer">Messaggi a tempo</IL><Body muted small>{timedLabel(chat.disappearingSec)}</Body></View></Item> : null}

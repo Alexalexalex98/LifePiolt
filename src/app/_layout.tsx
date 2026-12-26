@@ -109,6 +109,7 @@ export default function RootLayout() {
     void autoSyncIfConnected();
     startDmSync(); // chat con gli amici veri (solo se sei collegato)
     void import('@/lib/push').then((m) => m.registerPush()); // notifiche mirate dal server (solo con account, permesso già dato e app installata)
+    void import('@/social/crossSync').then((m) => m.startCrossSync()); // «Ci siamo incrociati»: legge la posizione solo se l'hai acceso tu
     startClubSync(); startSocialSync(); // post pubblicati: gli stessi su iPhone e Android (solo se il server è collegato)
     startSync(); // sincronizzazione local-first: parte solo se l'utente l'ha abilitata, dopo un ritardo e senza bloccare
     void refreshWeather();
