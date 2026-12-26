@@ -14,6 +14,8 @@ import { confirmDelete } from '@/lib/confirm';
 import { weekdayShortDate } from '@/lib/format';
 import { detectFileFolder, driveFolderColors, isPhoto, photoSource, useLife, type DriveFile } from '@/store/life';
 import { toast } from '@/store/toast';
+import { ChatFolder, tidyChatFiles } from '@/components/ChatFolder';
+import { useChat } from '@/store/chat';
 import { ShareToChat } from '@/components/ShareToChat';
 import { WarrantyFolder } from '@/components/warranty/WarrantyFolder';
 import { alertT } from '@/lib/alert';
@@ -26,7 +28,7 @@ import { aiTagFile } from '@/lib/driveTagAi';
 import { guessTagFromName } from '@/lib/driveTag';
 import { ProjectFiles } from '@/components/ProjectFiles';
 
-const fileFolders = ['Garanzie', 'Documenti', 'Video', 'Ricevute', 'Bollette e fatture', 'Salute', 'Lavoro', 'Progetti', 'Altro'];
+const fileFolders = ['Garanzie', 'Chat', 'Documenti', 'Video', 'Ricevute', 'Bollette e fatture', 'Salute', 'Lavoro', 'Progetti', 'Altro'];
 const gradients: [string, string][] = [['#3a2a5c', '#171224'], ['#1f3b2c', '#131c17'], ['#3a2a1a', '#221a10'], ['#2a1f45', '#181128'], ['#1a2f3a', '#111c22'], ['#3a1f2c', '#22131a']];
 const sizeLabel = (bytes?: number) => (bytes == null ? '—' : bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
@@ -47,18 +49,20 @@ export default function LifeDrive() {
   const ink = useInk();
   const { drive, addFile, delFile, restoreFile } = useLife();
   const askDel = (f: DriveFile) => confirmDelete(`il file «${f.n}»`, () => delFile(f.id), () => restoreFile(f), { undoMessage: 'File rimosso' });
+  useEffect(() => { tidyChatFiles(); }, []);
   const [q, setQ] = useState('');
   const [tab, setTab] = useState('File');
   const [folder, setFolder] = useState('Tutti');
   const [preview, setPreview] = useState<DriveFile | null>(null);
   const [hl, setHl] = useState<string | null>(null);
   /* da «Apri documento» / «Mostra» / ricerca: si arriva sul file giusto, evidenziato e aperto */
-  const params = useLocalSearchParams<{ file?: string; folder?: string }>();
+  const params = useLocalSearchParams<{ file?: string; folder?: string; chat?: string }>();
+  const [person, setPerson] = useState<string | null>(null);
   useEffect(() => {
     const f = params.file ? drive.find((x) => x.id === params.file) : undefined;
     if (f) { setTab(isPhoto(f) ? 'Foto' : 'File'); setFolder('Tutti'); setQ(''); setHl(f.id); setPreview(f); const h = setTimeout(() => setHl(null), 4000); return () => clearTimeout(h); }
-    if (params.folder && fileFolders.includes(params.folder)) { setTab('File'); setFolder(params.folder); }
-  }, [params.file, params.folder]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (params.folder && fileFolders.includes(params.folder)) { setTab('File'); setFolder(params.folder); if (params.chat) setPerson(params.chat); }
+  }, [params.file, params.folder, params.chat]); // eslint-disable-line react-hooks/exhaustive-deps
   const [upload, setUpload] = useState(false);
   const [name, setName] = useState('');
   const [shareTo, setShareTo] = useState<DriveFile | null>(null);
@@ -79,6 +83,7 @@ export default function LifeDrive() {
   const counts: Record<string, number> = {};
   files.forEach((f) => { counts[f.folder] = (counts[f.folder] || 0) + 1; });
   const lq = q.toLowerCase();
+  const inChat = drive.filter((f) => f.chats?.length).length;
   const warranties = useWarranty((s) => s.items.length);
 
   /** Se il documento è una garanzia lo si propone subito: da lì Theia legge oggetto e date e lo mette nella cartella giusta. */
@@ -138,9 +143,9 @@ export default function LifeDrive() {
         })()
       ) : (
         <>
-          <DriveFilter label="Cartella" value={folder} onChange={setFolder} items={[{ id: 'Tutti', count: files.length }, { id: 'Garanzie', count: Math.max(counts.Garanzie ?? 0, warranties) }, ...Object.keys(counts).filter((c) => c !== 'Garanzie').sort((a, b) => counts[b]! - counts[a]!).map((c) => ({ id: c, count: counts[c]! }))]} />
-          {folder !== 'Garanzie' && Object.keys(fileTags).length > 1 ? <DriveFilter label="Contenuto" value={activeFtag} onChange={setFtag} items={[{ id: 'Tutti', count: files.length }, ...Object.keys(fileTags).sort((a, b) => fileTags[b]! - fileTags[a]!).map((c) => ({ id: c, count: fileTags[c]! }))]} /> : null}
-          {folder === 'Garanzie' ? <WarrantyFolder q={lq} /> : folder === 'Progetti' ? <Card><ProjectFiles files={files.filter((f) => f.folder === 'Progetti' && f.n.toLowerCase().includes(lq))} onOpen={setPreview} onDelete={askDel} /></Card> : <Card>
+          <DriveFilter label="Cartella" value={folder} onChange={setFolder} items={[{ id: 'Tutti', count: files.length }, { id: 'Garanzie', count: Math.max(counts.Garanzie ?? 0, warranties) }, { id: 'Chat', count: inChat }, ...Object.keys(counts).filter((c) => c !== 'Garanzie' && c !== 'Chat').sort((a, b) => counts[b]! - counts[a]!).map((c) => ({ id: c, count: counts[c]! }))]} />
+          {folder !== 'Garanzie' && folder !== 'Chat' && Object.keys(fileTags).length > 1 ? <DriveFilter label="Contenuto" value={activeFtag} onChange={setFtag} items={[{ id: 'Tutti', count: files.length }, ...Object.keys(fileTags).sort((a, b) => fileTags[b]! - fileTags[a]!).map((c) => ({ id: c, count: fileTags[c]! }))]} /> : null}
+          {folder === 'Garanzie' ? <WarrantyFolder q={lq} /> : folder === 'Chat' ? <ChatFolder q={lq} open={person} onOpen={setPerson} onFile={setPreview} /> : folder === 'Progetti' ? <Card><ProjectFiles files={files.filter((f) => f.folder === 'Progetti' && f.n.toLowerCase().includes(lq))} onOpen={setPreview} onDelete={askDel} /></Card> : <Card>
             {(() => {
               const list = files.filter((f) => (folder === 'Tutti' || f.folder === folder) && (activeFtag === 'Tutti' || tagOf(f) === activeFtag) && f.n.toLowerCase().includes(lq));
               if (!list.length) return <Empty text="Nessun file trovato." />;
@@ -181,6 +186,7 @@ export default function LifeDrive() {
             <Body small muted style={{ marginTop: 4 }}>{`Tag: ${tagOf(preview)}${preview.tagChecked ? ' (riconosciuto dal contenuto)' : ''}`}</Body>
             <Btn small ghost style={{ marginTop: 10 }} icon="sparkle" disabled={tagging} title={tagging ? 'Guardo cos\'è…' : 'Analizza e tagga'} onPress={async () => { const p = preview; setTagging(true); const g = await aiTagFile(p.id, true); setTagging(false); if (g) { setPreview({ ...p, tag: g, tagChecked: true }); toast(`Tag: ${g}`); } else toast('Non sono riuscito a capire cos\'è: lo lascio com\'è.'); }} />
             <Btn small style={{ marginTop: 14 }} icon="eye" title="Apri e leggi" onPress={() => { const p = preview; setPreview(null); void openDocument({ uri: p.uri, name: p.n, mime: isPhoto(p) ? 'image/jpeg' : undefined }); }} />
+            {(() => { const r = [...(preview.chats ?? [])].reverse().find((c) => (!person || folder !== 'Chat' || c.id === person) && useChat.getState().messages[c.id]?.some((m) => m.id === c.mid)); return r ? <Btn small style={{ marginTop: 8 }} icon="comment" title={`Vai al messaggio (${r.who})`} onPress={() => { setPreview(null); go('conversationPage', { id: r.id, jump: r.mid, t: String(Date.now()) }); }} /> : null; })()}
             <Btn small style={{ marginTop: 8 }} icon="send" title="Condividi con una persona" onPress={() => { const p = preview; setPreview(null); setShareTo(p); }} />
             <Btn small ghost style={{ marginTop: 8 }} title="Condividi con altre app" onPress={() => { if (preview.uri) void shareOut(preview.uri, preview.n); }} />
             <Btn small ghost style={{ marginTop: 8 }} title="Elimina" onPress={() => { const p = preview; setPreview(null); askDel(p); }} />

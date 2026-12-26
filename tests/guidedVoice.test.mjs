@@ -8,8 +8,8 @@ import { BEDS, TRACKS, VOICE_LUFS, bedFor } from '../src/lib/mindBeds.ts';
 import { LENGTHS, PROGRAMS, SESSIONS, SESSION_BY_ID, atLength, sessionSeconds } from '../src/lib/mindSessions.ts';
 
 const say = (l) => (typeof l === 'string' ? l : l[0]);
-test('28 esercizi, ogni frase ha la sua registrazione', () => {
-  assert.equal(Object.keys(SCRIPTS).length, 28);
+test('39 esercizi, ogni frase ha la sua registrazione', () => {
+  assert.equal(Object.keys(SCRIPTS).length, 39);
   const manifest = fs.readFileSync('src/lib/voice/guideManifest.ts', 'utf8');
   let n = 0;
   for (const [id, s] of Object.entries(SCRIPTS)) {
@@ -58,9 +58,9 @@ test('nessun esercizio senza sottofondo: musica propria, partenza prima della vo
   for (const p of PROGRAMS) p.sessions.slice(1).forEach((id, i) => assert.notEqual(BEDS[id][0], BEDS[p.sessions[i]][0], `${p.id}: ${id} ha la stessa musica di quello prima`));
 });
 test('dopo ogni «stringi» arriva sempre il «lascia andare», in tutte e tre le durate', () => {
-  for (const id of ['a5-pmr', 'a8-rabbia', 'l5-spalle']) for (const len of LENGTHS) { const b = atLength(SESSION_BY_ID[id], len).beats; b.forEach((x, i) => { if (x.hold) { assert.ok(x.pause <= 5); assert.match(b[i + 1].say, /lasci|apri/i, `${id} ${len}: ${b[i + 1].say}`); } }); }
+  for (const id of ['a5-pmr', 'a8-rabbia', 'l5-spalle', 's2-pmr']) for (const len of LENGTHS) { const b = atLength(SESSION_BY_ID[id], len).beats; b.forEach((x, i) => { if (x.hold) { assert.ok(x.pause <= 5); assert.match(b[i + 1].say, /lasci|apri|smetti|distende/i, `${id} ${len}: ${b[i + 1].say}`); } }); }
 });
-test('tutti e 28 si trovano in un programma, senza ripetizioni', () => {
+test('tutti e 39 si trovano in un programma, senza ripetizioni', () => {
   const listed = PROGRAMS.flatMap((p) => p.sessions);
   assert.equal(new Set(listed).size, listed.length);
   for (const id of Object.keys(SCRIPTS)) assert.ok(listed.includes(id), id);

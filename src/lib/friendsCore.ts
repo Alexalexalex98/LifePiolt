@@ -2,7 +2,7 @@
 export type FriendStatus = 'accepted' | 'pending_in' | 'pending_out' | 'blocked';
 export type Friend = { id: string; name: string; /** nome con cui compare la chat (unico tra gli amici) */ chat: string; status: FriendStatus; /** da quando è un amico su questo telefono (ms) */ since: number };
 export type RemoteFriend = { id: string; name: string; status: FriendStatus; since?: string };
-export type DmRow = { id: string; sender: string; recipient: string; body: string; client_id?: string | null; created_at: string; /** file mandato in chat: sta nell'archivio privato, lo vedono solo le due persone */ file?: DmFile | null };
+export type DmRow = { id: string; sender: string; recipient: string; body: string; client_id?: string | null; created_at: string; /** file mandato in chat: sta nell'archivio privato, lo vedono solo le due persone */ file?: DmFile | null; /** sparisce dopo questi secondi; l'ora esatta la decide il server */ ttl?: number | null; expires_at?: string | null; /** foto o video da vedere una volta sola */ once?: boolean | null; opened_at?: string | null };
 export const FILE_KINDS = ['file', 'image', 'video', 'audio'] as const;
 export type DmFile = { path: string; name: string; kind: (typeof FILE_KINDS)[number]; mime?: string; size?: number };
 /** Il file di un messaggio arrivato, solo se è fatto come deve (percorso di chi scrive verso di me). */
@@ -37,7 +37,7 @@ export function mergeFriends(local: Friend[], remote: RemoteFriend[], now: numbe
   return out;
 }
 
-export type Incoming = { remoteId: string; friend: Friend; mine: boolean; text: string; ts: number; file?: DmFile };
+export type Incoming = { remoteId: string; friend: Friend; mine: boolean; text: string; ts: number; file?: DmFile; ttl?: number; expiresAt?: number; once?: boolean; opened?: boolean };
 /** Cosa fare con i messaggi arrivati: salta quelli già visti, quelli che ho mandato io da questo telefono e quelli di chi non è (più) un amico. */
 export function planIncoming(rows: DmRow[], me: string, friends: Friend[], seen: Set<string>, sentClientIds: Set<string>): { todo: Incoming[]; seenNow: string[] } {
   const todo: Incoming[] = []; const seenNow: string[] = [];
@@ -48,17 +48,17 @@ export function planIncoming(rows: DmRow[], me: string, friends: Friend[], seen:
     if (mine && r.client_id && sentClientIds.has(r.client_id)) continue;
     const friend = friends.find((f) => f.id === (mine ? r.recipient : r.sender));
     if (!friend || friend.status !== 'accepted') continue;
-    todo.push({ remoteId: r.id, friend, mine, text: r.body, ts: Date.parse(r.created_at) || Date.now(), ...(fileOf(r) ? { file: fileOf(r) } : {}) });
+    todo.push({ remoteId: r.id, friend, mine, text: r.body, ts: Date.parse(r.created_at) || Date.now(), ...(fileOf(r) ? { file: fileOf(r) } : {}), ...(r.ttl ? { ttl: r.ttl } : {}), ...(r.expires_at ? { expiresAt: Date.parse(r.expires_at) } : {}), ...(r.once ? { once: true, opened: !!r.opened_at } : {}) });
   }
   return { todo, seenNow };
 }
 
-export type LocalMsg = { id: string; from: string; kind: string; text?: string; ts: number; deletedForAll?: boolean; media?: { uri: string; name?: string; mime?: string; size?: number } };
+export type LocalMsg = { id: string; from: string; kind: string; text?: string; ts: number; deletedForAll?: boolean; media?: { uri: string; name?: string; mime?: string; size?: number }; expiresAt?: number; ttl?: number; viewOnce?: boolean };
 /** Messaggi scritti da me a un amico e non ancora mandati al server (testo, foto e file; solo da quando siete amici). I file più vecchi di un giorno non partono da soli. */
 export function planOutgoing(msgs: LocalMsg[], me: string, since: number, sent: Set<string>, now = Date.now()): { send: LocalMsg[]; unsupported: number } {
   const send: LocalMsg[] = []; let unsupported = 0;
   for (const m of msgs) {
-    if (m.from !== me || m.deletedForAll || sent.has(m.id) || m.ts < since) continue;
+    if (m.from !== me || m.deletedForAll || sent.has(m.id) || m.ts < since || (m.expiresAt && m.expiresAt <= now)) continue;
     if (m.kind === 'text' && m.text?.trim()) send.push(m);
     else if ((FILE_KINDS as readonly string[]).includes(m.kind) && m.media?.uri) { if (now - m.ts < 86400000) send.push(m); }
     else if (m.kind !== 'text') unsupported += 1;

@@ -8,6 +8,7 @@ export type LMsg = {
   kind: string;
   text?: string;
   storyReply?: { kind: string };
+  viewOnce?: boolean;
   ts: number;
   hiddenFor?: string[];
   deletedForAll?: boolean;
@@ -36,6 +37,7 @@ export function fmtDur(ms: number): string {
 export function previewParts(m: LMsg): { icon?: string; text: string } {
   if (m.deletedForAll) return { icon: 'block', text: 'Questo messaggio è stato eliminato' };
   if (m.storyReply) return { icon: m.storyReply.kind === 'video' ? 'video' : 'image', text: 'Recap · ' + (m.text ?? '') };
+  if (m.viewOnce) return { icon: 'eye', text: m.kind === 'video' ? 'Video · una sola visualizzazione' : 'Foto · una sola visualizzazione' };
   switch (m.kind) {
     case 'image': return { icon: 'image', text: m.text || 'Foto' };
     case 'video': return { icon: 'video', text: m.text || 'Video' };
@@ -61,8 +63,20 @@ export const previewText = (m: LMsg) => previewParts(m).text;
 /** Testo su cui cercare: anteprima più i dettagli delle schede (opzioni di sondaggio, luogo, descrizione, testo nota...). */
 export function searchText(m: LMsg): string {
   if (m.deletedForAll) return '';
-  return [previewText(m), m.text, m.poll?.options?.map((o) => o.t).join(' '), m.noteShare?.text, m.event?.place, m.event?.description, m.location?.label].filter(Boolean).join(' ').toLowerCase();
+  return [previewText(m), m.viewOnce ? '' : m.text, m.poll?.options?.map((o) => o.t).join(' '), m.noteShare?.text, m.event?.place, m.event?.description, m.location?.label].filter(Boolean).join(' ').toLowerCase();
 }
+
+const plain = (c: string) => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().slice(0, 1) || c;
+/** Senza accenti né maiuscole, lettera per lettera: le posizioni restano quelle del testo vero. */
+export const fold = (s: string): string => Array.from({ length: s.length }, (_, i) => plain(s[i]!)).join('');
+/** Dove sta la parola cercata nel testo, per evidenziarla. */
+export function findMarks(text: string, q: string): [number, number][] {
+  const t = fold(text); const k = fold(q.trim()); const out: [number, number][] = []; if (!k) return out;
+  for (let i = t.indexOf(k); i >= 0; i = t.indexOf(k, i + k.length)) out.push([i, i + k.length]);
+  return out;
+}
+/** I messaggi che contengono la parola o la frase, dal più recente. */
+export const searchHits = <M extends LMsg>(msgs: M[], q: string): M[] => { const k = fold(q.trim()); return k ? msgs.filter((m) => m.kind !== 'system' && fold(searchText(m)).includes(k)).reverse() : []; };
 
 /** Messaggi visibili a `me`. */
 export const visibleTo = <M extends LMsg>(msgs: M[] | undefined, me: string): M[] => (msgs ?? []).filter((m) => !m.hiddenFor?.includes(me));

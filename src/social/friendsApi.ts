@@ -31,8 +31,8 @@ export async function listFriends(s: Social): Promise<RemoteFriend[] | null> {
   return r.error || !Array.isArray(r.data) ? null : (r.data as RemoteFriend[]);
 }
 
-export async function sendDm(s: Social, to: string, body: string, clientId: string, file?: DmFile): Promise<{ row: DmRow | null; error: string }> {
-  const r = await s.sb.from('dm_messages').insert({ sender: s.userId, recipient: to, body: body.slice(0, 4000), client_id: clientId, ...(file ? { file } : {}) }).select('*').single();
+export async function sendDm(s: Social, to: string, body: string, clientId: string, x: { file?: DmFile; ttl?: number; once?: boolean } = {}): Promise<{ row: DmRow | null; error: string }> {
+  const r = await s.sb.from('dm_messages').insert({ sender: s.userId, recipient: to, body: body.slice(0, 4000), client_id: clientId, ...(x.file ? { file: x.file } : {}), ...(x.ttl ? { ttl: x.ttl } : {}), ...(x.once ? { once: true } : {}) }).select('*').single();
   if (r.error) {
     // già mandato (stesso client_id): non è un errore, il messaggio c'è
     if (r.error.code === '23505') return { row: null, error: '' };
@@ -45,6 +45,16 @@ export async function fetchDms(s: Social, since: string): Promise<DmRow[] | null
   if (since) q = q.gt('created_at', since);
   const r = await q.order('created_at', { ascending: true }).limit(500);
   return r.error || !Array.isArray(r.data) ? null : (r.data as DmRow[]);
+}
+/** Segna come vista una foto «una sola volta». true = era la prima volta. */
+export async function openOnceRow(s: Social, id: string): Promise<boolean | null> { const r = await rpc(s, 'dm_open_once', { p_id: id }); return r.error ? null : r.data === true; }
+/** Le mie foto «una sola volta» che l'altra persona ha già aperto. */
+export async function openedOnce(s: Social): Promise<{ client_id: string; file: DmFile | null }[]> {
+  try {
+    const q = s.sb.from('dm_messages').select('client_id, file') as unknown as { eq(c: string, v: unknown): typeof q; not(c: string, o: string, v: unknown): typeof q; order(c: string, o: unknown): typeof q; limit(n: number): PromiseLike<{ data: unknown; error: unknown }> };
+    const r = await q.eq('sender', s.userId).eq('once', true).not('opened_at', 'is', null).order('opened_at', { ascending: false }).limit(100);
+    return r.error || !Array.isArray(r.data) ? [] : (r.data as { client_id: string; file: DmFile | null }[]);
+  } catch { return []; }
 }
 export const markRead = (s: Social, other: string) => rpc(s, 'dm_mark_read', { p_other: other });
 

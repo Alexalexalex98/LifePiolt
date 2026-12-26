@@ -25,3 +25,32 @@ test('file in chat: solo tra amici, solo chi manda scrive, nessun altro legge', 
   await msg(`${A}/${B}/scontrino.pdf`); await assert.rejects(msg(`${C}/${B}/scontrino.pdf`)); await assert.rejects(msg(''));
   await db.query(`insert into public.dm_messages (sender, recipient, body) values ('${A}', '${B}', 'ciao')`);
 });
+test('messaggi a tempo e «una sola volta»: scade per davvero, si apre una volta, il file non si riscarica', async () => {
+  const db = new PGlite(); const now = `'2027-01-01 10:00+00'::timestamptz`;
+  await db.exec(`create role anon; create role authenticated; create schema auth; create schema storage;
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint); create table storage.objects (bucket_id text, name text);
+    alter table storage.objects enable row level security; grant usage on schema public, auth, storage to authenticated; grant all on storage.objects to authenticated;
+    create function public.are_friends(a uuid, b uuid) returns boolean language sql stable as $$ select '${A}'::uuid in (a, b) and '${B}'::uuid in (a, b) $$;
+    create table public.dm_messages (id uuid primary key default gen_random_uuid(), sender uuid, recipient uuid, body text not null, created_at timestamptz default now());
+    alter table public.dm_messages enable row level security; grant select, insert on public.dm_messages to authenticated;
+    create policy dm_read on public.dm_messages for select to authenticated using (auth.uid() in (sender, recipient));
+    create policy dm_send on public.dm_messages for insert to authenticated with check (sender = auth.uid() and public.are_friends(sender, recipient));`);
+  for (const f of ['0044_dm_files', '0045_dm_timed', '0045_dm_timed']) await db.exec(readFileSync(new URL(`../supabase/migrations/${f}.sql`, import.meta.url), 'utf8'));
+  const as = async (u, q) => { await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${u}', false)`); try { return (await db.query(q)).rows; } finally { await db.exec('reset role'); } };
+  const file = (n) => `'${JSON.stringify({ path: `${A}/${B}/${n}`, name: n, kind: 'image' })}'`;
+  const files = async (u) => (await as(u, 'select name from storage.objects')).length;
+  await as(A, `insert into storage.objects values ('dm-files', '${A}/${B}/una.jpg')`);
+  const [m] = await as(A, `insert into public.dm_messages (sender, recipient, body, file, once, opened_at) values ('${A}', '${B}', 'una.jpg', ${file('una.jpg')}, true, now()) returning id, opened_at`);
+  assert.equal(m.opened_at, null); assert.equal(await files(B), 1); assert.equal(await files(C), 0);
+  const open = async (u) => (await as(u, `select public.dm_open_once('${m.id}') ok`))[0].ok;
+  assert.equal(await open(A), false); assert.equal(await open(C), false); assert.equal(await open(B), true); assert.equal(await open(B), false);
+  assert.equal(await files(B), 0); assert.equal(await files(A), 1); // chi l'ha mandata la può ancora cancellare
+  await assert.rejects(as(A, `insert into public.dm_messages (sender, recipient, body, once) values ('${A}', '${B}', 'x', true)`));
+  await assert.rejects(as(A, `insert into public.dm_messages (sender, recipient, body, ttl) values ('${A}', '${B}', 'x', 5)`));
+  await as(A, `insert into storage.objects values ('dm-files', '${A}/${B}/ora.jpg')`);
+  const [t] = await as(A, `insert into public.dm_messages (sender, recipient, body, file, ttl, expires_at) values ('${A}', '${B}', 'ora.jpg', ${file('ora.jpg')}, 3600, ${now} + interval '9 years') returning id, extract(epoch from expires_at - created_at)::int s`);
+  assert.equal(t.s, 3600); assert.equal(await files(B), 1); assert.equal((await as(B, 'select id from public.dm_messages')).length, 2);
+  await db.exec(`update public.dm_messages set expires_at = now() - interval '1 second' where id = '${t.id}'`);
+  assert.equal((await as(B, 'select id from public.dm_messages')).length, 1); assert.equal((await as(A, 'select id from public.dm_messages')).length, 1); assert.equal(await files(B), 0);
+});

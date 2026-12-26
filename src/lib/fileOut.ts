@@ -1,6 +1,7 @@
 import { Platform, Share } from 'react-native';
 
 import { t } from '@/i18n/core';
+import { a4Html } from '@/lib/a4';
 import { cleanName } from '@/lib/warranty';
 import { readUriBytes } from '@/lib/readUri';
 import { toast } from '@/store/toast';
@@ -33,7 +34,7 @@ export async function printFile(uri: string, name: string): Promise<void> {
     const Print = await import('expo-print');
     if (isPdf(name, uri)) { await Print.printAsync({ uri }); return; }
     const { imageForAi } = await import('@/lib/aiServer'); const img = await imageForAi(uri, 1800, 0.85); if (!img) throw new Error('foto');
-    await Print.printAsync({ html: `<html><body style="margin:0"><img src="data:image/jpeg;base64,${img.base64}" style="max-width:100%;max-height:100vh"/></body></html>` });
+    await Print.printAsync({ html: a4Html([img.base64], Platform.OS === 'ios' ? 'px' : 'pt'), width: 595, height: 842 });
   } catch (e) { if (!/cancel|did not complete|not complete/i.test(String(e))) toast(t('Non riesco ad aprire la stampa.')); }
 }
 /** Salva una copia dove scegli tu (File, Download…). */

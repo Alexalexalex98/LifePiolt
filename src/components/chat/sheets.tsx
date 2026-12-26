@@ -24,7 +24,7 @@ export function MessageActions({ m, me, onClose, onAction, extra }: { m: ChatMes
   const mine = m.from === me;
   const starred = !!m.starredBy?.includes(me);
   const canEdit = mine && m.kind === 'text' && !m.deletedForAll && Date.now() - m.ts < EDIT_WINDOW;
-  const copyable = !!m.text && !m.deletedForAll;
+  const copyable = !!m.text && !m.viewOnce && !m.deletedForAll;
   const row = (label: string, a: Action, icon: string, show = true) => show ? <Item key={a} onPress={() => onAction(a)}><IL icon={icon}>{label}</IL></Item> : null;
   return (
     <Sheet visible title="Messaggio" onClose={onClose}>
@@ -37,13 +37,13 @@ export function MessageActions({ m, me, onClose, onAction, extra }: { m: ChatMes
       )}
       <Body small muted numberOfLines={2} style={{ marginBottom: 6 }}>{previewOf(m)}</Body>
       {!m.deletedForAll && row('Rispondi', 'reply', 'reply')}
-      {!m.deletedForAll && row(`Chiedi a ${name}`, 'theia', 'sparkle')}
+      {!m.deletedForAll && !m.viewOnce && row(`Chiedi a ${name}`, 'theia', 'sparkle')}
       {copyable && row('Trasforma in task', 'task', 'checksquare')}
       {copyable && row('Aggiungi al piano di oggi', 'event', 'calendar')}
       {copyable && row('Salva in una nota', 'note', 'note')}
       {row('Copia', 'copy', 'copy', copyable)}
-      {!m.deletedForAll && row('Inoltra', 'forward', 'forward')}
-      {!m.deletedForAll && row(starred ? 'Togli da importanti' : 'Segna come importante', 'star', 'star')}
+      {!m.deletedForAll && !m.viewOnce && row('Inoltra', 'forward', 'forward')}
+      {!m.deletedForAll && !m.viewOnce && row(starred ? 'Togli da importanti' : 'Segna come importante', 'star', 'star')}
       {row('Modifica', 'edit', 'edit', canEdit)}
       {mine && !m.deletedForAll && row('Info messaggio', 'info', 'info')}
       {!m.deletedForAll && extra?.map((x) => <Item key={x.label} onPress={x.onPress}><IL icon={x.icon}>{x.label}</IL></Item>)}

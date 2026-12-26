@@ -11,7 +11,12 @@ import { MediaViewer, wallpapers } from '@/components/chat/parts';
 import { UserAvatar } from '@/components/network';
 import { Body, Btn, Card, Item, Page, Row, Sheet, TabRow, IL } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
+import { TimedSheet } from '@/components/chat/Once';
+import { translateText } from '@/i18n/core';
+import { timedLabel } from '@/lib/chatTimed';
+import { openDocument } from '@/lib/openDoc';
 import { fmtSize } from '@/lib/chatMedia';
+import { fmtDur } from '@/lib/chatList';
 import { go, goBack } from '@/lib/nav';
 import { useApp } from '@/store/app';
 import { dayLabel, fmtClock, isMuted, previewOf, urlRe, useChat, visibleMsgs } from '@/store/chat';
@@ -24,7 +29,9 @@ import { memberCounts, mkey, useClub } from '@/store/club';
 import { leaveClub } from '@/store/clubFlow';
 import { dayLong } from '@/components/club/format';
 
-const DISAPPEAR: [string, number][] = [['Disattivati', 0], ['24 ore', 86400], ['7 giorni', 7 * 86400], ['90 giorni', 90 * 86400]];
+
+/** Porta al messaggio nella chat. */
+function ToMsg({ onPress }: { onPress: () => void }) { const t = useTheme(); return <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button" accessibilityLabel={translateText('Vai al messaggio')} style={{ padding: 6 }}><Icon name="comment" size={18} color={t.muted} /></Pressable>; }
 
 export default function ChatInfo() {
   const t = useTheme();
@@ -42,10 +49,11 @@ export default function ChatInfo() {
 
   const club = useClub((s) => (chat?.clubId ? s.clubs[chat.clubId] : undefined));
   const memberships = useClub((s) => s.memberships);
-  const msgs = useMemo(() => visibleMsgs(messages, me).filter((m) => !m.deletedForAll), [messages, me]);
+  const msgs = useMemo(() => visibleMsgs(messages, me).filter((m) => !m.deletedForAll && !m.viewOnce).reverse(), [messages, me]); // dal più recente
   const media = msgs.filter((m) => m.kind === 'image' || m.kind === 'video');
   const docs = msgs.filter((m) => m.kind === 'file');
-  const links = msgs.flatMap((m) => ((m.text ?? '').match(urlRe) ?? []).map((u) => ({ u, ts: m.ts })));
+  const voices = msgs.filter((m) => m.kind === 'audio');
+  const links = msgs.flatMap((m) => ((m.text ?? '').match(urlRe) ?? []).map((u) => ({ u, ts: m.ts, mid: m.id })));
   const starred = msgs.filter((m) => m.starredBy?.includes(me));
 
   if (!chat) return <Page id="chatInfo" back><Body muted>Chat non trovata.</Body></Page>;
@@ -57,10 +65,11 @@ export default function ChatInfo() {
   const iAmAdmin = chat.admins.includes(me);
   const isBlocked = blocked.includes(chat.name);
   const muted = isMuted(chat);
-  const dis = DISAPPEAR.find(([, s]) => s === (chat.disappearingSec ?? 0))?.[0] ?? 'Disattivati';
+  const dis = timedLabel(chat.disappearingSec);
+  const show = (mid: string) => go('conversationPage', { id, jump: mid, t: String(Date.now()) });
 
   async function exportChat() {
-    const text = msgs.map((m) => `[${dayLabel(m.ts)} ${fmtClock(m.ts)}] ${m.from === 'system' ? '' : m.from + ': '}${previewOf(m)}`).join('\n');
+    const text = [...msgs].reverse().map((m) => `[${dayLabel(m.ts)} ${fmtClock(m.ts)}] ${m.from === 'system' ? '' : m.from + ': '}${previewOf(m)}`).join('\n');
     try { await Share.share({ message: text || 'Chat vuota', title: `Chat con ${chat!.name}` }); } catch { toast('Esportazione annullata'); }
   }
 
@@ -78,7 +87,7 @@ export default function ChatInfo() {
       </View>
 
       <Card>
-        <TabRow options={['Media', 'Documenti', 'Link']} value={tab} onChange={setTab} />
+        <TabRow options={['Media', 'Documenti', 'Vocali', 'Link']} value={tab} onChange={setTab} />
         {tab === 'Media' && (media.length === 0 ? <Body small muted>Nessuna foto o video condiviso.</Body> : (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
             {media.map((m, i) => (
@@ -90,14 +99,19 @@ export default function ChatInfo() {
           </View>
         ))}
         {tab === 'Documenti' && (docs.length === 0 ? <Body small muted>Nessun documento condiviso.</Body> : docs.map((m, i) => (
-          <Item key={m.id} last={i === docs.length - 1} onPress={() => m.media?.uri && void Linking.openURL(m.media.uri).catch(() => undefined)}><Row><IL icon="file">{m.media?.name}</IL><Body small muted>{fmtSize(m.media?.size)}</Body></Row></Item>
+          <Item key={m.id} last={i === docs.length - 1} onPress={() => { if (m.media?.uri && !m.media.uri.startsWith('dm:')) void openDocument({ uri: m.media.uri, name: m.media.name ?? 'Documento', mime: m.media.mime }); else toast('Sto scaricando il file: riprova tra un attimo'); }}><Row><View style={{ flex: 1 }}><IL icon="file">{m.media?.name}</IL><Body small muted>{`${m.from === me ? 'Tu' : m.from} · ${dayLabel(m.ts)} ${fmtSize(m.media?.size) ?? ''}`}</Body></View><ToMsg onPress={() => show(m.id)} /></Row></Item>
+        )))}
+        {tab === 'Vocali' && (voices.length === 0 ? <Body small muted>Nessun vocale.</Body> : voices.map((m, i) => (
+          <Item key={m.id} last={i === voices.length - 1} onPress={() => show(m.id)}><Row><IL icon="mic">{`${translateText(m.from === me ? 'Tu' : m.from)} · ${fmtDur(m.media?.durationMs ?? 0)}`}</IL><Body small muted>{dayLabel(m.ts)}</Body></Row></Item>
         )))}
         {tab === 'Link' && (links.length === 0 ? <Body small muted>Nessun link condiviso.</Body> : links.map((l, i) => (
-          <Item key={i} last={i === links.length - 1} onPress={() => void Linking.openURL(/^https?:/i.test(l.u) ? l.u : `https://${l.u}`)}><Body numberOfLines={1} color="#34a0f1">{l.u}</Body></Item>
+          <Item key={i} last={i === links.length - 1} onPress={() => void Linking.openURL(/^https?:/i.test(l.u) ? l.u : `https://${l.u}`)}><Row><Body numberOfLines={1} color="#34a0f1" style={{ flex: 1 }}>{l.u}</Body><ToMsg onPress={() => show(l.mid)} /></Row></Item>
         )))}
       </Card>
 
       <Card>
+        <Item onPress={() => go('conversationPage', { id, find: '1', t: String(Date.now()) })}><IL icon="search">Cerca nella chat</IL></Item>
+        {!isClub ? <Item onPress={() => go('lifedrive', { folder: 'Chat', chat: id })}><IL icon="lifedrive">I file di questa chat in LifeDrive</IL></Item> : null}
         <Item onPress={() => go('starredPage', { id })}><Row><IL icon="star">Messaggi importanti</IL><Body muted>{starred.length}</Body></Row></Item>
         <Item onPress={() => setSheet('mute')}><Row><IL icon="bell-off">Silenzia notifiche</IL><Body muted>{muted ? 'Sì' : 'No'}</Body></Row></Item>
         <Item onPress={() => setSheet('disappear')}><Row><IL icon="timer">Messaggi a tempo</IL><Body muted>{dis}</Body></Row></Item>
@@ -148,17 +162,14 @@ export default function ChatInfo() {
         {!isClub && <Item last onPress={() => setSheet('delete')}><Body color={t.danger}>Elimina chat</Body></Item>}
       </Card>
 
-      <MediaViewer items={media} index={viewer} onClose={() => setViewer(null)} />
+      <MediaViewer items={media} index={viewer} onClose={() => setViewer(null)} onShow={(m) => { setViewer(null); setTimeout(() => show(m.id), 300); }} />
       {isGroup && <PickPeopleSheet visible={sheet === 'add'} onClose={() => setSheet(null)} addTo={{ chatId: id, existing: chat.members }} />}
 
       <Sheet visible={sheet === 'mute'} title="Silenzia notifiche" onClose={() => setSheet(null)}>
         {([['8 ore', 8 * 3600000], ['1 settimana', 7 * 86400000], ['Sempre', 3650 * 86400000]] as [string, number][]).map(([l, ms]) => <Item key={l} onPress={() => { st().patchChat(id, { mutedUntil: Date.now() + ms }); setSheet(null); }}><Body>{l}</Body></Item>)}
         <Item last onPress={() => { st().patchChat(id, { mutedUntil: undefined }); setSheet(null); }}><Body>Riattiva notifiche</Body></Item>
       </Sheet>
-      <Sheet visible={sheet === 'disappear'} title="Messaggi a tempo" onClose={() => setSheet(null)}>
-        <Body small muted style={{ marginBottom: 8 }}>I nuovi messaggi di questa chat vengono eliminati dopo il tempo scelto. Non riguarda i messaggi già inviati.</Body>
-        {DISAPPEAR.map(([l, s]) => <Item key={l} onPress={() => { st().setDisappearing(id, s, me); setSheet(null); }}><Row><Body>{l}</Body>{(chat.disappearingSec ?? 0) === s ? <Icon name="check" size={17} color={t.accent} stroke={2.5} /> : null}</Row></Item>)}
-      </Sheet>
+      <TimedSheet chatId={id} me={me} visible={sheet === 'disappear'} onClose={() => setSheet(null)} />
       <ChatBgSheet visible={sheet === 'wall'} value={chat.wallpaper ?? settings.wallpaper} onPick={(k) => { st().patchChat(id, { wallpaper: k }); }} onClose={() => setSheet(null)} onReopen={() => setSheet('wall')} />
       <Sheet visible={sheet === 'clear'} title="Svuotare la chat?" onClose={() => setSheet(null)}>
         <Item onPress={() => { setSheet(null); confirmDelete('tutti i messaggi di questa chat', () => { st().clearChat(id, false); toast('Chat svuotata'); }); }}><Body color={t.danger}>Svuota tutto</Body></Item>

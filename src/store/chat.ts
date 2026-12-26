@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 
 import { fmtDur as fmtDurImpl, lastMessage, previewText } from '@/lib/chatList';
-import { saveMediaToDrive } from '@/lib/driveSave';
+import { adoptTimer, timedLabel } from '@/lib/chatTimed';
+import { linkChatFile } from '@/lib/driveSave';
 import { uid } from '@/lib/format';
 import type { CallNotes, TLine } from '@/lib/callNotes';
 import type { CallShare } from '@/lib/groupCall';
@@ -11,7 +12,7 @@ import { fmtDate, fmtTime, weekdayLong } from '@/i18n/format';
 export type MsgKind = 'text' | 'image' | 'video' | 'audio' | 'file' | 'location' | 'contact' | 'poll' | 'agenda' | 'tasks' | 'note' | 'slots' | 'event' | 'offer' | 'docreq' | 'call' | 'system' | 'sticker';
 export type MsgStatus = 'sending' | 'sent' | 'delivered' | 'read';
 
-export type Media = { uri: string; w?: number; h?: number; mime?: string; name?: string; size?: number; durationMs?: number; waveform?: number[] };
+export type Media = { uri: string; w?: number; h?: number; mime?: string; name?: string; size?: number; durationMs?: number; waveform?: number[]; /** dove sta sul server, solo per i messaggi a tempo o da vedere una volta: serve per cancellarlo */ remote?: string };
 export type AgendaMode = 'dettagli' | 'occupato' | 'liberi';
 /** Agenda condivisa. In modalità 'occupato' e 'liberi' NON contiene i titoli degli impegni: solo intervalli di orario. */
 export type AgendaShare = {
@@ -88,8 +89,12 @@ export type ChatMessage = {
   /** LifeClub: collegamento alla lezione e messaggio fissato dal creatore */
   club?: ClubMsgMeta;
   pinned?: boolean;
+  /** secondi dopo cui sparisce */
+  ttl?: number;
+  /** foto o video da vedere una volta sola; `played` = già aperta; `rid` = id sul server */
   viewOnce?: boolean;
   played?: boolean;
+  rid?: string;
 };
 
 export type Chat = {
@@ -106,6 +111,8 @@ export type Chat = {
   mutedUntil?: number;
   markedUnread?: boolean;
   disappearingSec?: number; // 0/undefined = off
+  /** il timer usato dall'altra persona nel suo ultimo messaggio */
+  peerTtl?: number;
   wallpaper?: string;
   draft?: string;
   lastRead: number; // timestamp dell'ultimo messaggio visto
@@ -169,6 +176,8 @@ type ChatState = {
   leaveGroup: (id: string, me: string) => void;
   setAdmin: (id: string, name: string, on: boolean) => void;
   setDisappearing: (id: string, sec: number, me: string) => void;
+  /** il timer scelto dall'altra persona vale anche per me */
+  followTimer: (id: string, ttl: number, who: string) => void;
   block: (name: string, on: boolean) => void;
   purgeExpired: () => void;
   reset: () => void;
@@ -226,19 +235,20 @@ export const useChat = create<ChatState>()(
       const chat = get().chats[id];
       const mid = uid();
       const sec = chat?.disappearingSec;
-      const msg: ChatMessage = { ...m, id: mid, chatId: id, from: me, kind: m.kind, ts: Date.now(), status: 'sent', expiresAt: sec ? Date.now() + sec * 1000 : undefined };
+      const msg: ChatMessage = { ...m, id: mid, chatId: id, from: me, kind: m.kind, ts: Date.now(), status: 'sent', ttl: sec || undefined, expiresAt: sec ? Date.now() + sec * 1000 : undefined };
       set((s) => ({
         messages: { ...s.messages, [id]: [...(s.messages[id] ?? []), msg] },
         chats: s.chats[id] ? { ...s.chats, [id]: { ...s.chats[id], draft: '', lastRead: Date.now(), archived: false } } : s.chats,
       }));
-      if ((m.kind === 'image' || m.kind === 'video') && m.media?.uri) { const u = m.media.uri; if (saveMediaToDrive({ uri: u, media: m.kind === 'video' ? 'video' : 'photo', from: 'Chat', name: m.media.name, size: m.media.size }) && m.kind === 'image') void import('@/lib/driveTagAi').then((x) => x.autoTagUri(u)).catch(() => {}); }
+      if (linkChatFile(get().chats[id], msg) && m.kind === 'image') { const u = m.media!.uri; void import('@/lib/driveTagAi').then((x) => x.autoTagUri(u)).catch(() => {}); }
       return mid;
     },
     receive: (id, from, m) => {
       const mid = uid();
       const sec = get().chats[id]?.disappearingSec;
-      const msg: ChatMessage = { ...m, id: mid, chatId: id, from, kind: m.kind, ts: m.ts ?? Date.now(), status: 'read', expiresAt: sec ? Date.now() + sec * 1000 : undefined };
+      const msg: ChatMessage = { ...m, id: mid, chatId: id, from, kind: m.kind, ts: m.ts ?? Date.now(), status: 'read', expiresAt: 'expiresAt' in m ? m.expiresAt : sec ? Date.now() + sec * 1000 : undefined };
       set((s) => ({ messages: { ...s.messages, [id]: [...(s.messages[id] ?? []), msg] } }));
+      linkChatFile(get().chats[id], msg);
       return mid;
     },
     patchMsg: (id, mid, p) => set((s) => ({ messages: { ...s.messages, [id]: (s.messages[id] ?? []).map((m) => (m.id === mid ? { ...m, ...p } : m)) } })),
@@ -273,7 +283,7 @@ export const useChat = create<ChatState>()(
     },
     forward: (toIds, msgs, me) => {
       toIds.forEach((to) => {
-        msgs.forEach((m) => {
+        msgs.filter((m) => !m.viewOnce).forEach((m) => {
           get().send(to, me, { kind: m.kind, text: m.text, media: m.media, location: m.location, contact: m.contact, poll: m.poll ? { ...m.poll, options: m.poll.options.map((o) => ({ ...o, votes: [] })) } : undefined, agenda: m.agenda, taskList: m.taskList, noteShare: m.noteShare, slots: m.slots ? { ...m.slots, confirmed: undefined, options: m.slots.options.map((o) => ({ ...o, votes: [] })) } : undefined, event: m.event ? { ...m.event, rsvp: {} } : undefined, offer: m.offer ? { ...m.offer, booked: undefined } : undefined, docReq: m.docReq ? { ...m.docReq, items: m.docReq.items.map((i) => ({ id: i.id, name: i.name })) } : undefined, forwarded: true });
         });
       });
@@ -335,28 +345,35 @@ export const useChat = create<ChatState>()(
     }),
     setDisappearing: (id, sec, me) => set((s) => {
       const c = s.chats[id]; if (!c) return s;
-      const label = sec === 0 ? 'ha disattivato i messaggi a tempo' : `ha attivato i messaggi a tempo (${sec >= DAY / 1000 * 30 ? '90 giorni' : sec >= DAY / 1000 * 7 ? '7 giorni' : sec >= DAY / 1000 ? '24 ore' : `${sec} s`})`;
+      const label = sec === 0 ? 'ha disattivato i messaggi a tempo' : `ha attivato i messaggi a tempo (${timedLabel(sec)})`;
       return { chats: { ...s.chats, [id]: { ...c, disappearingSec: sec || undefined } }, messages: { ...s.messages, [id]: [...(s.messages[id] ?? []), sys(id, `${me} ${label}`)] } };
     }),
+    followTimer: (id, ttl, who) => {
+      const c = get().chats[id]; if (!c) return; const a = adoptTimer(c, ttl);
+      if (a.change !== undefined) get().setDisappearing(id, a.change, who);
+      if (a.peerTtl !== (c.peerTtl ?? 0)) get().patchChat(id, { peerTtl: a.peerTtl });
+    },
     block: (name, on) => set((s) => ({ blocked: on ? [...new Set([...s.blocked, name])] : s.blocked.filter((b) => b !== name) })),
     purgeExpired: () => {
       const now = Date.now();
       const s = get();
       let changed = false;
-      const messages: Record<string, ChatMessage[]> = {};
+      const messages: Record<string, ChatMessage[]> = {}; const gone: ChatMessage[] = [];
       Object.keys(s.messages).forEach((k) => {
         const kept = s.messages[k].filter((m) => !m.expiresAt || m.expiresAt > now);
-        if (kept.length !== s.messages[k].length) changed = true;
+        if (kept.length !== s.messages[k].length) { changed = true; gone.push(...s.messages[k].filter((m) => m.expiresAt && m.expiresAt <= now)); }
         messages[k] = kept;
       });
-      if (changed) set({ messages });
+      if (!changed) return;
+      set({ messages });
+      if (gone.some((m) => m.media)) void import('@/social/dmFiles').then((x) => x.forgetFiles(gone)).catch(() => {});
     },
     reset: () => set({ ...initial }),
   })),
 );
 
 /* ---------- selettori ---------- */
-export const visibleMsgs = (msgs: ChatMessage[] | undefined, me: string) => (msgs ?? []).filter((m) => !m.hiddenFor?.includes(me));
+export const visibleMsgs = (msgs: ChatMessage[] | undefined, me: string) => (msgs ?? []).filter((m) => !m.hiddenFor?.includes(me) && (!m.expiresAt || m.expiresAt > Date.now()));
 
 export const isMuted = (c: Chat) => !!c.mutedUntil && c.mutedUntil > Date.now();
 

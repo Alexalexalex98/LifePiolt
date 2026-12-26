@@ -5,7 +5,7 @@ import { dmId, useChat } from '@/store/chat';
 import { useFriends } from '@/store/friends';
 import { toast } from '@/store/toast';
 
-import { fetchDmFiles, uploadDmFile } from './dmFiles';
+import { fetchDmFiles, sealOnce, syncOpened, uploadDmFile } from './dmFiles';
 import { fetchDms, listenDms, listFriends, sendDm } from './friendsApi';
 import { socialSession, type Social } from './socialApi';
 
@@ -39,9 +39,9 @@ function apply(s: Social, rows: DmRow[]) {
   const sent = [...useFriends.getState().sent];
   for (const m of todo) {
     const id = chat.ensureDm(m.friend.chat, s.name);
-    const body = m.file ? { kind: m.file.kind, media: { uri: `dm:${m.file.path}`, name: m.file.name, mime: m.file.mime, size: m.file.size }, ts: m.ts } : { kind: 'text' as const, text: m.text, ts: m.ts };
+    const body = m.file ? { kind: m.file.kind, text: m.text !== m.file.name ? m.text : undefined, media: { uri: `dm:${m.file.path}`, name: m.file.name, mime: m.file.mime, size: m.file.size }, ts: m.ts, expiresAt: m.expiresAt, ...(m.once ? { viewOnce: true, rid: m.remoteId, played: m.opened || m.mine } : {}) } : { kind: 'text' as const, text: m.text, ts: m.ts, expiresAt: m.expiresAt };
     if (m.mine) { const mid = chat.receive(id, s.name, body); sent.push(mid); }
-    else chat.receive(id, m.friend.chat, body);
+    else { chat.followTimer(id, m.ttl ?? 0, m.friend.chat); chat.receive(id, m.friend.chat, body); }
   }
   const last = rows.reduce((a, r) => (r.created_at > a ? r.created_at : a), useFriends.getState().cursor);
   useFriends.getState().set({ seen: cap([...useFriends.getState().seen, ...seenNow]), sent: cap(sent), cursor: last });
@@ -74,9 +74,11 @@ export async function pushDms() {
           if (!up.file) { if (fileTries.get(m.id) === 1) toast(up.error); continue; } // i messaggi dopo partono lo stesso
           file = up.file;
         }
-        const r = await sendDm(s, f.id, m.kind === 'text' ? m.text ?? '' : file!.name, m.id, file);
+        const r = await sendDm(s, f.id, m.kind === 'text' ? m.text ?? '' : m.text?.trim() || file!.name, m.id, { file, ttl: m.ttl, once: m.viewOnce });
         if (r.error) { if (!failedOnce) { failedOnce = true; toast(`Messaggio non partito: ${r.error}. Riprovo più tardi.`); } break; }
         failedOnce = false;
+        if (file && m.viewOnce) sealOnce(dmId(f.chat), m, file.path);
+        else if (file && m.expiresAt) useChat.getState().patchMsg(dmId(f.chat), m.id, { media: { ...m.media!, remote: file.path } });
         const st = useFriends.getState();
         st.set({ sent: cap([...st.sent, m.id]), seen: r.row ? cap([...st.seen, r.row.id]) : st.seen });
       }
@@ -97,11 +99,12 @@ async function connect() {
 export function startDmSync() {
   if (started) return;
   started = true;
+  useChat.getState().purgeExpired();
   let lastMsgs = useChat.getState().messages;
   useChat.subscribe((st) => { if (st.messages === lastMsgs) return; lastMsgs = st.messages; if (useFriends.getState().friends.some((f) => f.status === 'accepted')) void pushDms(); });
   setTimeout(() => { void connect(); }, 3000);
   // finché non sei collegato riprova; poi, per sicurezza (se il tempo reale si interrompe), ogni minuto rinfresca amici e messaggi
-  setInterval(() => { if (AppState.currentState !== 'active') return; if (!stop) void connect(); else { void refreshFriends(); void pullDms(); void pushDms(); void fetchDmFiles(); } }, 30000);
+  setInterval(() => { if (AppState.currentState !== 'active') return; useChat.getState().purgeExpired(); if (stop) void socialSession().then((s) => (s ? syncOpened(s, s.name) : undefined)).catch(() => {}); if (!stop) void connect(); else { void refreshFriends(); void pullDms(); void pushDms(); void fetchDmFiles(); } }, 30000);
   AppState.addEventListener('change', (st) => { if (st === 'active') { if (!stop) void connect(); else { void refreshFriends(); void pullDms(); } } });
 }
 /** Dopo l'uscita dall'account: ferma il tempo reale e svuota gli amici. */

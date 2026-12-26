@@ -11,7 +11,9 @@ export type Goal = { id: string; t: string; p: number; hist?: { d: string; p: nu
 export type AutoNotify = { kind: 'daily' | 'weekly'; hour: number; minute: number; weekday?: number; title: string; body: string };
 export type Automation = { id: string; t: string; on: boolean; rule?: { key: string; notify?: AutoNotify } };
 export type Note = { id: string; text: string; date: string };
-export type DriveFile = { id: string; n: string; s: string; folder: string; date: string; uri?: string; /** solo cartella «Progetti»: i titoli dalla radice alla task a cui appartiene il file */ path?: string[]; /** foto o video caricati nell'app: stanno tutti nella scheda «Foto», qualunque sia la cartella */ photo?: boolean; /** da dove arriva (Pasto, Frigo, Scontrino, Chat, Theia…) */ src?: string; /** il file originale (prima della copia in LifeDrive), per non salvarlo due volte */ orig?: string; /** la sezione o il contenuto: Finanza personale, Bollette, Cibo… (vedi lib/driveTag.ts) */ tag?: string; /** il tag è già stato verificato guardando il contenuto */ tagChecked?: boolean };
+/** Il messaggio con cui un file è passato in chat: il file è uno solo, la chat e LifeDrive mostrano lo stesso. */
+export type ChatRef = { id: string; mid: string; who: string; ts: number };
+export type DriveFile = { id: string; /** le chat in cui è passato */ chats?: ChatRef[]; n: string; s: string; folder: string; date: string; uri?: string; /** solo cartella «Progetti»: i titoli dalla radice alla task a cui appartiene il file */ path?: string[]; /** foto o video caricati nell'app: stanno tutti nella scheda «Foto», qualunque sia la cartella */ photo?: boolean; /** da dove arriva (Pasto, Frigo, Scontrino, Chat, Theia…) */ src?: string; /** il file originale (prima della copia in LifeDrive), per non salvarlo due volte */ orig?: string; /** la sezione o il contenuto: Finanza personale, Bollette, Cibo… (vedi lib/driveTag.ts) */ tag?: string; /** il tag è già stato verificato guardando il contenuto */ tagChecked?: boolean };
 /** Una foto o un video: la scheda «Foto» li raccoglie tutti. */
 export const isPhoto = (f: DriveFile): boolean => f.folder === 'Foto' || f.folder === 'Video' || !!f.photo;
 const PHOTO_SRC: Record<string, string> = { Pasto: 'Cibo', Frigo: 'Frigo', Scontrino: 'Scontrini', Chat: 'Chat', Theia: 'Caricate da Theia', Esercizio: 'Allenamento', Task: 'Task' };
@@ -35,7 +37,7 @@ const freshTrash = (l: TrashItem[]) => l.filter((x) => Date.now() - x.at < TRASH
 export type ChatMsg = { who: 'me' | 'ai'; text: string };
 
 export const driveFolders = ['Documenti', 'Ricevute', 'Salute', 'Foto', 'Lavoro', 'Altro'];
-export const driveFolderColors: Record<string, string> = { Documenti: '#7bb8e0', Ricevute: '#e0c97b', Garanzie: '#22c55e', Salute: '#ff9d9d', Foto: '#b96bff', Video: '#6ec9dd', Progetti: '#6bd0c0', Lavoro: '#7be0b0', 'Bollette e fatture': '#e0b97b', Altro: '#8e98a8' };
+export const driveFolderColors: Record<string, string> = { Documenti: '#7bb8e0', Ricevute: '#e0c97b', Garanzie: '#22c55e', Chat: '#5b8def', Salute: '#ff9d9d', Foto: '#b96bff', Video: '#6ec9dd', Progetti: '#6bd0c0', Lavoro: '#7be0b0', 'Bollette e fatture': '#e0b97b', Altro: '#8e98a8' };
 
 export function detectFileFolder(name: string): string {
   const low = name.toLowerCase();

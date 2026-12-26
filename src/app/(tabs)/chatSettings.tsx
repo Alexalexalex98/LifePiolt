@@ -1,3 +1,4 @@
+import { TIMED } from '@/lib/chatTimed';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/T';
@@ -11,7 +12,7 @@ import { go } from '@/lib/nav';
 import { useChat } from '@/store/chat';
 import { toast } from '@/store/toast';
 
-const DIS: [string, number][] = [['Disattivati', 0], ['24 ore', 86400], ['7 giorni', 7 * 86400], ['90 giorni', 90 * 86400]];
+const DIS = TIMED;
 
 export default function ChatSettings() {
   const t = useTheme();

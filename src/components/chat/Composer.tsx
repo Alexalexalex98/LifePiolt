@@ -43,7 +43,7 @@ type Props = {
   disabledReason?: string;
   onDraft: (v: string) => void;
   onSendText: (text: string) => void;
-  onSendPicked: (p: Picked, caption?: string) => void;
+  onSendPicked: (p: Picked, caption?: string, once?: boolean) => void;
   onSendVoice: (uri: string, durationMs: number, waveform: number[]) => void;
   onSendPoll: (p: Poll) => void;
   onSendShare: (m: SharePayload) => void;
@@ -61,6 +61,7 @@ export function Composer(p: Props) {
   const [poll, setPoll] = useState(false);
   const [preview, setPreview] = useState<Picked[] | null>(null);
   const [caption, setCaption] = useState('');
+  const [once, setOnce] = useState(false);
   const inputRef = useRef<RNTextInput>(null);
 
   /* ---- vocale ---- */
@@ -125,7 +126,7 @@ export function Composer(p: Props) {
       const r = await fn();
       const list = r ? (Array.isArray(r) ? r : [r]) : [];
       if (!list.length) return;
-      if (list.every((x) => x.kind === 'image' || x.kind === 'video')) { setCaption(''); setPreview(list); }
+      if (list.every((x) => x.kind === 'image' || x.kind === 'video')) { setCaption(''); setOnce(false); setPreview(list); }
       else list.forEach((x) => p.onSendPicked(x));
     } catch (e) {
       if (e instanceof PermissionError) explainDenied(e.message, e.canAskAgain);
@@ -249,8 +250,12 @@ export function Composer(p: Props) {
           ))}
         </ScrollView>
         <Input placeholder="Aggiungi una didascalia…" value={caption} onChangeText={setCaption} />
+        <Pressable onPress={() => setOnce(!once)} accessibilityRole="switch" accessibilityState={{ checked: once }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, marginBottom: 8 }}>
+          <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: once ? '#22c55e' : t.muted, backgroundColor: once ? '#22c55e' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: once ? '#fff' : t.muted, fontWeight: '800', fontSize: 15 }}>1</Text></View>
+          <View style={{ flex: 1 }}><Body bold>Una sola visualizzazione</Body><Body small muted>{once ? 'Si apre una volta, poi sparisce. Non va in LifeDrive.' : 'Tocca per farla vedere una volta sola.'}</Body></View>
+        </Pressable>
         <Btn ghost style={{ marginBottom: 8 }} title="Annulla" onPress={() => setPreview(null)} />
-        <Btn title="Invia" onPress={() => { preview?.forEach((x, i) => p.onSendPicked(x, i === 0 ? caption.trim() || undefined : undefined)); setPreview(null); }} />
+        <Btn title="Invia" onPress={() => { preview?.forEach((x, i) => p.onSendPicked(x, i === 0 ? caption.trim() || undefined : undefined, once)); setPreview(null); }} />
       </Sheet>
 
       <AgendaSheet visible={share === 'agenda'} onClose={() => setShare(null)} onSend={p.onSendShare} />

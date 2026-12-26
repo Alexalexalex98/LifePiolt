@@ -446,7 +446,7 @@ const LABEL_ICONS: Record<string, string> = {
   Scelta: 'checksquare', Numero: 'poll', Aperta: 'edit',
   Oggi: 'sun', Allenarsi: 'lifefitness', Cibo: 'meal',
   Scelte: 'settings', Limiti: 'timer', Fornitori: 'users', Prova: 'play', Cronologia: 'clock',
-  Media: 'image', Documenti: 'file', Link: 'link',
+  Media: 'image', Documenti: 'file', Vocali: 'mic', Link: 'link',
 };
 const baseLabel = (o: string) => o.replace(/\s·\s.*$/, '');
 

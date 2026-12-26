@@ -7,6 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bubble } from '@/components/chat/Bubble';
 import { Composer } from '@/components/chat/Composer';
+import { OnceViewer, TimedSheet, type OnceShown } from '@/components/chat/Once';
+import { timedLabel } from '@/lib/chatTimed';
+import { dropLocal, openOnce } from '@/social/dmFiles';
 import type { SharePayload } from '@/components/chat/ShareSheets';
 import { MediaViewer, fontPx, useChatColors, wallColor } from '@/components/chat/parts';
 import { DeleteSheet, InfoSheet, MessageActions, PickChatsSheet, copyText, type Action } from '@/components/chat/sheets';
@@ -21,7 +24,7 @@ import { PinnedCalls } from '@/components/chat/PinnedCalls';
 import { shouldScrollToEnd } from '@/lib/keyboardInset';
 import { useTheme } from '@/hooks/use-theme';
 import type { Picked } from '@/lib/chatMedia';
-import { searchText } from '@/lib/chatList';
+import { searchHits } from '@/lib/chatList';
 import { simulateDelivery, simulateRsvp } from '@/lib/chatSim';
 import { go, goBack } from '@/lib/nav';
 import { useApp } from '@/store/app';
@@ -43,7 +46,7 @@ export default function Conversation() {
   const c = useChatColors();
   const insets = useSafeAreaInsets();
   const kb = useKeyboardInset();
-  const params = useLocalSearchParams<{ id?: string; type?: string; key?: string; jump?: string }>();
+  const params = useLocalSearchParams<{ id?: string; type?: string; key?: string; jump?: string; find?: string; t?: string }>();
   const id = params.id ?? (params.type === 'group' ? `g:${params.key}` : dmId(params.key ?? ''));
   const me = useApp((s) => s.account.name);
   const demo = useApp((s) => s.demo);
@@ -70,6 +73,7 @@ export default function Conversation() {
   const [viewer, setViewer] = useState<number | null>(null);
   const [search, setSearch] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
+  const [timed, setTimed] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
 
   // crea la chat se arrivo da un profilo
@@ -92,28 +96,35 @@ export default function Conversation() {
   }, [id]);
 
   const rows = useMemo<Row[]>(() => {
-    const q = search?.trim().toLowerCase();
-    const src = q ? msgs.filter((m) => searchText(m).includes(q)) : msgs;
+    const src = msgs;
     const out: Row[] = [];
     let lastDay = ''; let lastFrom = ''; let unreadShown = false;
     src.forEach((m) => {
       const d = dayLabel(m.ts);
       if (d !== lastDay) { out.push({ type: 'day', key: 'd' + m.id, label: d }); lastDay = d; lastFrom = ''; }
-      if (!q && !unreadShown && m.id === firstUnread.id) { out.push({ type: 'unread', key: 'u', n: firstUnread.n }); unreadShown = true; }
+      if (!unreadShown && m.id === firstUnread.id) { out.push({ type: 'unread', key: 'u', n: firstUnread.n }); unreadShown = true; }
       out.push({ type: 'msg', key: m.id, m, showSender: m.from !== lastFrom });
       lastFrom = m.from;
     });
     return out;
-  }, [msgs, search, firstUnread, me]);
+  }, [msgs, firstUnread, me]);
+  // ricerca come su WhatsApp: la chat resta intera, si salta da un risultato all'altro e la parola è evidenziata
+  const hits = useMemo(() => (search ? searchHits(msgs, search) : []), [msgs, search]);
+  const [hit, setHit] = useState(0);
+  const toHit = (i: number) => { const m = hits[i]; if (!m) return; setHit(i); jumpTo(m.id); };
+  useEffect(() => { if (!search?.trim()) return; const tm = setTimeout(() => { if (hits[0]) toHit(0); }, 250); return () => clearTimeout(tm); }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (params.find) setSearch(''); }, [params.find, params.t]);
+  const [once, setOnce] = useState<OnceShown | null>(null);
+  async function showOnce(m: ChatMessage) { const r = await openOnce(m); if (r.uri) setOnce({ uri: r.uri, kind: m.kind, text: m.text }); else toast(r.error ?? 'Non riesco ad aprirla'); }
 
   const clockNow = useNow(15000);
   const pinnedCalls = useMemo(() => pinnedFor(msgs, me, clockNow), [msgs, me, clockNow]);
   const pinnedMsg = useMemo(() => [...msgs].reverse().find((m) => m.pinned && !m.deletedForAll), [msgs]);
   const byId = useMemo(() => Object.fromEntries(msgs.map((m) => [m.id, m])), [msgs]);
-  const mediaItems = useMemo(() => msgs.filter((m) => (m.kind === 'image' || m.kind === 'video') && !m.deletedForAll), [msgs]);
+  const mediaItems = useMemo(() => msgs.filter((m) => (m.kind === 'image' || m.kind === 'video') && !m.deletedForAll && !m.viewOnce), [msgs]);
 
   // resta in fondo all'apertura e a ogni nuovo messaggio, anche quando le schede (agenda, inviti...) si disegnano dopo
-  const stick = useRef(true);
+  const stick = useRef(!params.jump);
   // quando la tastiera si apre (o cambia altezza) l'ultimo messaggio resta in vista, sopra la barra di scrittura
   const prevKb = useRef({ visible: false, height: 0 });
   useEffect(() => {
@@ -124,13 +135,13 @@ export default function Conversation() {
     return () => clearTimeout(tm);
   }, [kb.visible, kb.height, search]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (search || params.jump) return; stick.current = true; const tm = setTimeout(() => { stick.current = false; }, 1500); return () => clearTimeout(tm); }, [id, msgs.length, search, params.jump]);
-  useEffect(() => { if (params.jump) setTimeout(() => jumpTo(params.jump!), 300); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [params.jump]);
+  useEffect(() => { if (!params.jump) return; stick.current = false; setSearch(null); const tm = setTimeout(() => jumpTo(params.jump!), 350); return () => clearTimeout(tm); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [params.jump, params.t]);
 
   const jumpTo = useCallback((mid: string) => {
     const i = rows.findIndex((r) => r.type === 'msg' && r.m.id === mid);
     if (i < 0) { toast('Messaggio non trovato'); return; }
-    list.current?.scrollToIndex({ index: i, animated: true, viewPosition: 0.4 });
-    setHighlight(mid); setTimeout(() => setHighlight(null), 1500);
+    stick.current = false; list.current?.scrollToIndex({ index: i, animated: true, viewPosition: 0.4 });
+    setHighlight(mid); setTimeout(() => setHighlight((h) => (h === mid ? null : h)), 2400);
   }, [rows]);
 
   const peer = chat?.type === 'dm' ? chat.name : '';
@@ -157,9 +168,9 @@ export default function Conversation() {
     setReplyTo(undefined); setDraftState(''); setAsQuestion(false);
     afterSend(mid);
   }
-  function sendPicked(p: Picked, caption?: string) {
+  function sendPicked(p: Picked, caption?: string, once?: boolean) {
     if (!gate()) return;
-    const mid = st().send(id, me, { kind: p.kind, media: p.media, location: p.location, contact: p.contact, text: caption, replyTo: replyTo?.id });
+    const mid = st().send(id, me, { kind: p.kind, media: p.media, location: p.location, contact: p.contact, text: caption, replyTo: replyTo?.id, ...(once ? { viewOnce: true } : {}) });
     setReplyTo(undefined); afterSend(mid);
   }
   function sendVoice(uri: string, durationMs: number, waveform: number[]) {
@@ -200,7 +211,7 @@ export default function Conversation() {
   }
   function askAbout(list: ChatMessage[]) {
     const text = list.map((m) => (m.text ? (list.length > 1 ? `${m.from}: ${m.text}` : m.text) : previewOf(m))).join('\n');
-    const img = list.find((m) => m.kind === 'image')?.media?.uri;
+    const img = list.find((m) => m.kind === 'image' && !m.viewOnce)?.media?.uri;
     askTheiaAbout({ text: text || undefined, imageUri: img, source: 'chat', label: list.length > 1 ? `${list.length} messaggi` : `Messaggio di ${list[0].from === me ? 'te' : list[0].from}`, replyToChat: id });
     setSelected([]);
   }
@@ -229,6 +240,7 @@ export default function Conversation() {
         onOpenMedia={() => { if (selected.length) openMsg(m); else setViewer(mediaItems.findIndex((x) => x.id === m.id)); }}
         onVote={(o) => st().votePoll(id, m.id, o, me)}
         onReact={(mm) => setActionMsg(mm)}
+        mark={search?.trim() || undefined} onOpenOnce={(mm) => { if (selected.length) openMsg(mm); else void showOnce(mm); }}
       />
     );
   };
@@ -254,7 +266,9 @@ export default function Conversation() {
           <>
             <Pressable onPress={() => setSearch(null)} hitSlop={10}><Icon name="arrow-left" size={22} color={t.text} /></Pressable>
             <TextInput autoFocus value={search} onChangeText={setSearch} placeholder="Cerca nella chat…" placeholderTextColor={t.muted} style={{ flex: 1, color: t.text, fontSize: 16, paddingVertical: 6 }} />
-            <Text style={{ color: t.muted, fontSize: 12 }}>{rows.filter((r) => r.type === 'msg').length}</Text>
+            {search.trim() ? <Text style={{ color: t.muted, fontSize: 12 }}>{hits.length ? `${Math.min(hit + 1, hits.length)}/${hits.length}` : translateText('Nessun risultato')}</Text> : null}
+            <Pressable onPress={() => toHit(hit + 1)} disabled={hit + 1 >= hits.length} hitSlop={8} accessibilityRole="button" accessibilityLabel={translateText('Risultato precedente')} style={{ opacity: hit + 1 >= hits.length ? 0.3 : 1, transform: [{ rotate: '90deg' }] }}><Icon name="arrow-left" size={20} color={t.text} /></Pressable>
+            <Pressable onPress={() => toHit(hit - 1)} disabled={hit <= 0 || !hits.length} hitSlop={8} accessibilityRole="button" accessibilityLabel={translateText('Risultato successivo')} style={{ opacity: hit <= 0 || !hits.length ? 0.3 : 1, transform: [{ rotate: '-90deg' }] }}><Icon name="arrow-left" size={20} color={t.text} /></Pressable>
           </>
         ) : (
           <>
@@ -277,7 +291,7 @@ export default function Conversation() {
         )}
       </View>
 
-      {chat.disappearingSec ? <View style={{ backgroundColor: c.quoteBg, paddingVertical: 4 }}><Text style={{ color: c.meta, fontSize: 12, textAlign: 'center' }}>I messaggi scompaiono dopo {chat.disappearingSec >= 86400 * 30 ? '90 giorni' : chat.disappearingSec >= 86400 * 7 ? '7 giorni' : '24 ore'}</Text></View> : null}
+      {chat.disappearingSec ? <View style={{ backgroundColor: c.quoteBg, paddingVertical: 4 }}><Text style={{ color: c.meta, fontSize: 12, textAlign: 'center' }}>I messaggi scompaiono dopo {timedLabel(chat.disappearingSec)}</Text></View> : null}
 
       <PinnedCalls calls={pinnedCalls} me={me} onJump={(mid) => jumpTo(mid)} />
       {chat.type === 'club' && pinnedMsg && (
@@ -294,10 +308,10 @@ export default function Conversation() {
         data={rows}
         keyExtractor={(r) => r.key}
         renderItem={renderItem}
-        extraData={[selected, highlight, settings.fontSize]}
+        extraData={[selected, highlight, settings.fontSize, search]}
         onContentSizeChange={() => { if (stick.current && !search) list.current?.scrollToEnd({ animated: false }); }}
-        onScrollToIndexFailed={(e) => setTimeout(() => list.current?.scrollToOffset({ offset: e.averageItemLength * e.index, animated: true }), 50)}
-        ListEmptyComponent={<Body muted small style={{ textAlign: 'center', marginTop: 40 }}>{search ? 'Nessun risultato.' : 'Nessun messaggio ancora: scrivi per primo.'}</Body>}
+        onScrollToIndexFailed={(e) => { list.current?.scrollToOffset({ offset: e.averageItemLength * e.index, animated: false }); setTimeout(() => list.current?.scrollToIndex({ index: e.index, animated: false, viewPosition: 0.4 }), 150); }}
+        ListEmptyComponent={<Body muted small style={{ textAlign: 'center', marginTop: 40 }}>Nessun messaggio ancora: scrivi per primo.</Body>}
         keyboardShouldPersistTaps="handled"
         // su Android removeClippedSubviews (attivo di default) taglia e sovrappone le schede alte e di altezza variabile
         removeClippedSubviews={false}
@@ -337,8 +351,11 @@ export default function Conversation() {
       <PickChatsSheet visible={!!forwarding} title="Inoltra a…" me={me} onClose={() => setForwarding(null)} onPick={(ids) => { st().forward(ids, forwarding ?? [], me); setForwarding(null); exitSel(); toast(`Inoltrato a ${ids.length} ${ids.length === 1 ? 'chat' : 'chat'}`); }} />
       <MediaViewer items={mediaItems} index={viewer} onClose={() => setViewer(null)} onDelete={(m) => { setViewer(null); setTimeout(() => setDeleting([m]), 350); }} />
 
+      <TimedSheet chatId={id} me={me} visible={timed} onClose={() => setTimed(false)} />
+      {once ? <OnceViewer shown={once} onClose={() => { dropLocal(once.uri); setOnce(null); }} /> : null}
       <Sheet visible={menu} title={title} onClose={() => setMenu(false)}>
         <Item onPress={() => { setMenu(false); go('chatInfo', { id }); }}><IL icon="info">Info {chat.type === 'club' ? 'LifeClub' : chat.type === 'group' ? 'gruppo' : 'contatto'}</IL></Item>
+        {chat.type !== 'club' ? <Item onPress={() => { setMenu(false); setTimeout(() => setTimed(true), 350); }}><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><IL icon="timer">Messaggi a tempo</IL><Body muted small>{timedLabel(chat.disappearingSec)}</Body></View></Item> : null}
         {!!peer && <Item onPress={() => { setMenu(false); go('payments', { to: peer, tab: 'Invia' }); }}><IL icon="coin">Invia LifePoints</IL></Item>}
         <Item onPress={() => { setMenu(false); setSearch(''); }}><IL icon="search">Cerca</IL></Item>
         <Item onPress={() => { setMenu(false); setSelected([msgs[msgs.length - 1]?.id].filter(Boolean) as string[]); }}><IL icon="checksquare">Seleziona messaggi</IL></Item>

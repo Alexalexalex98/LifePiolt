@@ -7,6 +7,7 @@ import { Icon } from '@/lib/icons';
 import { fmtClock, previewOf, reactionIcon, type ChatMessage } from '@/store/chat';
 import { AgendaCard, EventCard, OfferCard, DocReqCard, NoteCard, SlotsCard, TasksCard } from './cards';
 import { CallCard } from './CallCard';
+import { OnceCard } from './Once';
 import { StoryReplyCard } from './StoryReplyCard';
 import { ContactCard, FileCard, LinkText, LocationCard, MediaThumb, PollCard, Ticks, VoiceBubble, senderColor, useChatColors } from './parts';
 import { translateText } from '@/i18n/core';
@@ -29,6 +30,9 @@ type Props = {
   onOpenMedia: () => void;
   onVote: (optId: string) => void;
   onReact: (m: ChatMessage) => void;
+  /** parola cercata, da evidenziare */
+  mark?: string;
+  onOpenOnce: (m: ChatMessage) => void;
 };
 
 export const Bubble = memo(function Bubble(p: Props) {
@@ -52,7 +56,7 @@ export const Bubble = memo(function Bubble(p: Props) {
   const fg = mine ? c.mineText : c.theirsText;
   const reactions = Object.values(m.reactions ?? {});
   const reactionCounts = reactions.reduce<Record<string, number>>((a, e) => ({ ...a, [reactionIcon(e)]: (a[reactionIcon(e)] ?? 0) + 1 }), {});
-  const mediaOnly = (m.kind === 'image' || m.kind === 'video') && !m.text;
+  const mediaOnly = (m.kind === 'image' || m.kind === 'video') && !m.text && !m.viewOnce;
 
   let body: React.ReactNode;
   if (m.deletedForAll) {
@@ -62,7 +66,8 @@ export const Bubble = memo(function Bubble(p: Props) {
       <>
         {m.forwarded && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 2 }}><Icon name="forward" size={12} color={c.meta} /><Text style={{ color: c.meta, fontSize: 11, fontStyle: 'italic' }}>Inoltrato</Text></View>}
         {m.storyReply ? <StoryReplyCard m={m} mine={mine} meta={c.meta} /> : null}
-        {(m.kind === 'image' || m.kind === 'video') && <MediaThumb m={m} onOpen={p.onOpenMedia} onLongPress={p.onLongPress} />}
+        {m.viewOnce ? <OnceCard m={m} mine={mine} color={fg} meta={c.meta} onOpen={() => p.onOpenOnce(m)} onLongPress={p.onLongPress} /> : null}
+        {!m.viewOnce && (m.kind === 'image' || m.kind === 'video') && <MediaThumb m={m} onOpen={p.onOpenMedia} onLongPress={p.onLongPress} />}
         {m.kind === 'audio' && <VoiceBubble m={m} mine={mine} />}
         {m.kind === 'file' && <FileCard m={m} onLongPress={p.onLongPress} />}
         {m.kind === 'location' && <LocationCard m={m} onLongPress={p.onLongPress} />}
@@ -77,7 +82,7 @@ export const Bubble = memo(function Bubble(p: Props) {
         {m.kind === 'offer' && m.offer && <OfferCard m={m} me={p.me} chatId={m.chatId} />}
         {m.kind === 'event' && m.event && <EventCard m={m} me={p.me} chatId={m.chatId} />}
         {m.kind === 'call' && m.call && <CallCard m={m} me={p.me} />}
-        {!!m.text && m.kind !== 'sticker' && m.kind !== 'poll' && m.kind !== 'audio' && m.kind !== 'call' ? <View style={{ marginTop: m.kind === 'text' ? 0 : 6 }}><LinkText text={m.text} color={fg} size={p.fontSize} /></View> : null}
+        {!!m.text && !m.viewOnce && m.kind !== 'sticker' && m.kind !== 'poll' && m.kind !== 'audio' && m.kind !== 'call' ? <View style={{ marginTop: m.kind === 'text' ? 0 : 6 }}><LinkText text={m.text} color={fg} size={p.fontSize} mark={p.mark} /></View> : null}
       </>
     );
   }

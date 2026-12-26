@@ -2,7 +2,7 @@ import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-au
 import { openDocument } from '@/lib/openDoc';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, Linking, Modal, Pressable, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/T';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/use-theme';
 import { fmtDur, urlRe, type ChatMessage, type MsgStatus } from '@/store/chat';
 import { cleanPhone, fmtSize, saveContactToBook } from '@/lib/chatMedia';
+import { findMarks } from '@/lib/chatList';
 import * as Clipboard from 'expo-clipboard';
 import { toast } from '@/store/toast';
 import { fetchDmFiles } from '@/social/dmFiles';
@@ -53,7 +54,14 @@ export function Ticks({ status, size = 13 }: { status: MsgStatus; size?: number 
 export const senderColor = (name: string) => `hsl(${Math.abs([...name].reduce((h, ch) => ((h << 5) - h + ch.charCodeAt(0)) | 0, 0)) % 360},60%,62%)`;
 
 /** Testo con link cliccabili. */
-export function LinkText({ text, color, size }: { text: string; color: string; size: number }) {
+export function LinkText({ text, color, size, mark }: { text: string; color: string; size: number; mark?: string }) {
+  const hits = mark ? findMarks(text, mark) : [];
+  if (hits.length) {
+    const out: { s: string; on: boolean }[] = []; let at = 0;
+    for (const [a, b] of hits) { if (a > at) out.push({ s: text.slice(at, a), on: false }); out.push({ s: text.slice(a, b), on: true }); at = b; }
+    if (at < text.length) out.push({ s: text.slice(at), on: false });
+    return <Text style={{ color, fontSize: size, lineHeight: size * 1.35 }}>{out.map((x, i) => <Text key={i} style={x.on ? { backgroundColor: '#f5c542', color: '#111' } : undefined}>{x.s}</Text>)}</Text>;
+  }
   const parts = text.split(urlRe);
   return (
     <Text style={{ color, fontSize: size, lineHeight: size * 1.35 }}>
@@ -134,10 +142,11 @@ function VideoPage({ uri, active }: { uri: string; active: boolean }) {
   return <VideoView player={p} style={{ width: '100%', height: '100%' }} nativeControls contentFit="contain" />;
 }
 
-export function MediaViewer({ items, index, onClose, onDelete }: { items: ChatMessage[]; index: number | null; onClose: () => void; onDelete?: (m: ChatMessage) => void }) {
+export function MediaViewer({ items, index, onClose, onDelete, onShow }: { items: ChatMessage[]; index: number | null; onClose: () => void; onDelete?: (m: ChatMessage) => void; /** porta al messaggio con cui è stata mandata */ onShow?: (m: ChatMessage) => void }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [cur, setCur] = useState(index ?? 0);
+  useEffect(() => { if (index != null) setCur(index); }, [index]);
   if (index == null) return null;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
@@ -159,6 +168,7 @@ export function MediaViewer({ items, index, onClose, onDelete }: { items: ChatMe
         <Pressable onPress={onClose} hitSlop={14} style={{ position: 'absolute', top: insets.top + 10, start: 16 }} accessibilityLabel={translateText("Chiudi")}><Icon name="x" size={28} color="#fff" /></Pressable>
         <Text style={{ position: 'absolute', top: insets.top + 16, alignSelf: 'center', color: '#fff', fontSize: 13 }}>{cur + 1} / {items.length}</Text>
         {onDelete && items[cur] && <Pressable onPress={() => onDelete(items[cur])} hitSlop={14} style={{ position: 'absolute', top: insets.top + 10, end: 16 }} accessibilityLabel={translateText("Elimina")}><Icon name="trash" size={24} color="#fff" /></Pressable>}
+        {onShow && items[cur] ? <Pressable onPress={() => onShow(items[cur]!)} accessibilityRole="button" style={{ position: 'absolute', bottom: insets.bottom + (items[cur]!.text ? 56 : 18), alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(30,34,44,0.9)', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 11 }}><Icon name="comment" size={17} color="#fff" /><Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>Vai al messaggio</Text></Pressable> : null}
         <ModalToast />
       </View>
     </Modal>

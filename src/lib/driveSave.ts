@@ -38,6 +38,27 @@ export function saveMediaToDrive(m: { uri?: string | null; media: 'photo' | 'vid
   } catch { return false; }
 }
 
+type ChatFile = { id: string; kind: string; ts: number; from: string; viewOnce?: boolean; expiresAt?: number; deletedForAll?: boolean; media?: { uri: string; name?: string; size?: number } };
+export const CHAT_FOLDER = 'Chat';
+/**
+ * Una foto, un video o un documento passato in chat sta in LifeDrive, cartella «Chat», sotto il nome della persona. Il file è UNO: la chat usa lo stesso.
+ * Se era già in LifeDrive (per esempio una garanzia mandata a qualcuno) resta dov'è e si aggiunge solo il collegamento alla chat.
+ * Messaggi a tempo e «una sola visualizzazione» non si salvano, altrimenti non sparirebbero. true = file nuovo in LifeDrive.
+ */
+export function linkChatFile(chat: { id: string; name: string } | undefined, m: ChatFile): boolean {
+  const uri = m.media?.uri;
+  if (!chat || !uri || /^dm:/.test(uri) || m.viewOnce || m.expiresAt || m.deletedForAll || !['image', 'video', 'file'].includes(m.kind)) return false;
+  try {
+    const life = useLife.getState(); const ref = { id: chat.id, mid: m.id, who: chat.name, ts: m.ts };
+    const old = life.drive.find((d) => d.uri === uri || d.orig === uri);
+    if (old) { if (!old.chats?.some((c) => c.mid === m.id)) useLife.setState((s) => ({ drive: s.drive.map((d) => (d.id === old.id ? { ...d, chats: [...(d.chats ?? []), ref] } : d)) })); return false; }
+    const photo = m.kind !== 'file'; const d = new Date(m.ts);
+    const n = m.media?.name && m.media.name.length > 2 ? m.media.name : `${m.kind === 'video' ? 'Video' : 'Foto'} · ${chat.name} · ${d.getDate()}.${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    life.addFile({ n, s: sizeText(m.media?.size), folder: CHAT_FOLDER, date: weekdayShortDate(), uri, ...(photo ? { photo: true } : {}), src: 'Chat', tag: photo ? tagForSource('Chat') : guessTagFromName(n) ?? 'Altro', chats: [ref] });
+    return true;
+  } catch { return false; }
+}
+
 /** Cartella dei documenti com'e' adesso: dopo una nuova installazione o build il percorso assoluto delle vecchie foto non vale piu'. */
 const rebase = (uri: string) => {
   try {
