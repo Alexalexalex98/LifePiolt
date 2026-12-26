@@ -18,7 +18,8 @@ import { Text } from '@/components/T';
 
 import { Body, Input, Page, Pill, Row } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
-import { runAction, sendTheia } from '@/lib/assistant/theiaFlow';
+import { flushWaiting, runAction, sendTheia } from '@/lib/assistant/theiaFlow';
+import { useOnline } from '@/lib/offline';
 import { LogoLoader } from '@/components/LogoLoader';
 import { AiNote } from '@/components/AiNote';
 import { Composer, type ComposerSend } from '@/components/theia/Composer';
@@ -59,6 +60,9 @@ export default function LifeChat() {
   const toEnd = (animated: boolean) => { follow.current = true; setShowDown(false); list.current?.scrollToEnd({ animated }); };
 
   useEffect(() => { migrateOldChat(); }, []);
+  /* domande fatte senza rete: appena torna, Theia risponde (un attimo dopo, per dare tempo alla memoria di caricarsi) */
+  const online = useOnline();
+  useEffect(() => { if (!online) return; const tm = setTimeout(() => { void flushWaiting(); }, 1500); return () => clearTimeout(tm); }, [online]);
   useEffect(() => {
     opening.current = true; follow.current = true;
     const ts = [0, 120, 350, 800].map((ms) => setTimeout(() => list.current?.scrollToEnd({ animated: false }), ms));

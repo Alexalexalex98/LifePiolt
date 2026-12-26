@@ -2,6 +2,9 @@ import { askLocal } from '@/lib/theia/ask';
 import { LIFESCORE_Q, lifeScoreAnswer } from './lifeScoreTalk';
 import { askFree, askFreeOffline, looksLikeDataQuestion, type FreeResult } from '@/lib/theia/free';
 import { collectSnap } from '@/lib/theia/collect';
+import { isOpenQuestion, parseShopAdd, readyAnswer, type Ready } from '@/lib/theia/readyAnswers';
+import { isOnline } from '@/lib/offline';
+import { useTheiaQueue } from '@/store/theiaQueue';
 import { Linking } from 'react-native';
 import { handleAppAction } from './appActions';
 import { GOOD_ENOUGH, PLACE_CATEGORIES, detectPlace, planPlaceSearch, type PlaceRequest } from '@/lib/findPlace';
@@ -184,6 +187,8 @@ function addDeepAction(question: string): void {
 }
 
 async function aiChatReply(text: string): Promise<void> {
+  /* senza rete non si aspetta un errore: risposta pronta se c'è, altrimenti la domanda si mette in attesa */
+  if (!isOnline()) { const ra = readyAnswer(text) ?? readyAnswer(text, true); if (ra) pushReady(ra); else waitForNet(text); return; }
   const plain = !text.includes('\n\n'); // solo una domanda scritta (senza allegati): l'unico caso in cui si impara o si ricorda
   const kb = useTheiaMemory.getState();
   const hit = plain ? recall(kb.entries, text) : null;
@@ -225,8 +230,36 @@ async function aiChatReply(text: string): Promise<void> {
     addDeepAction(text);
     if (plain) { const { text: parsed, actions } = parseAiActions(reply); const clean = splitReply(parsed).join('\n\n'); if (!actions.length && isLearnable(text, clean)) kb.learn(text, clean); }
   } catch (e) {
+    const ra = readyAnswer(text) ?? readyAnswer(text, true);
+    if (ra) { pushReady(ra); return; }
+    if (!isOnline()) { waitForNet(text); return; }
     pushAi(`${t(friendlyAiError(e instanceof Error ? e.message : 'Errore del server AI.'))}\n\n${t('I comandi sul tuo piano, i task e i report funzionano comunque.')}`, { ext: { actions: [{ kind: 'say', label: t('Riprova'), text }, { kind: 'dismiss', label: t('Lascia stare') }] } });
   }
+}
+
+/** Una risposta già scritta nell'app: funziona senza internet e senza AI. */
+function pushReady(r: Ready) {
+  pushAi(t(r.text), r.page ? { ext: { actions: [{ kind: 'open', label: t(r.button ?? 'Apri'), page: r.page }] } } : {});
+}
+
+/** Domanda a cui serve l'AI ma non c'è rete: si dice com'è e si risponde quando torna. */
+function waitForNet(text: string) {
+  useTheiaQueue.getState().add(text);
+  pushAi(t('Per questa domanda mi serve internet, e adesso non c\'è. L\'ho segnata: quando torna la rete e apri la chat ti rispondo. Intanto posso aiutarti con impegni, task, spese, lista della spesa e ricette.'));
+}
+
+let flushing = false;
+/** È tornata la rete: Theia risponde alle domande rimaste in attesa, una alla volta. */
+export async function flushWaiting(): Promise<void> {
+  if (flushing || !isOnline() || !aiOn()) return;
+  flushing = true;
+  try {
+    for (let x = useTheiaQueue.getState().take(); x; x = useTheiaQueue.getState().take()) {
+      pushAi(t('È tornata la rete! Mi avevi chiesto: «{0}»', x.text));
+      await aiChatReply(x.text);
+      if (!isOnline()) break;
+    }
+  } finally { flushing = false; }
 }
 
 /** Il documento ricevuto in chat finisce SEMPRE in LifeDrive (resta sul telefono): niente invio, nessun consenso necessario. */
@@ -449,6 +482,21 @@ export async function sendTheia(i: SendInput): Promise<void> {
   const topic = i.topic ?? (command ? topicOf(command) ?? undefined : undefined);
   store().push({ who: 'me', text, source: 'chat', topic, ext: { ...withAtts, lang: u.lang, voice: i.source === 'voice' } });
 
+  // «aggiungi latte e uova alla lista della spesa»: si fa subito, sul telefono
+  const shop = !pending && !useLearned.getState().teaching ? parseShopAdd(text) : null;
+  if (shop) {
+    const P = usePantry.getState();
+    const key = (n: string) => n.trim().toLowerCase();
+    const open = new Set(P.shop.filter((x) => !x.done).map((x) => key(x.name)));
+    const fresh = shop.filter((x) => !open.has(key(x.name)));
+    fresh.forEach((x) => P.addShop(x.name, x.qty, x.unit));
+    pushAi(fresh.length ? t('Fatto: ho messo nella lista della spesa {0}.', fresh.map((x) => x.name).join(', ')) : t('C\'è già nella lista della spesa: {0}.', shop.map((x) => x.name).join(', ')), { ext: { actions: [{ kind: 'open', label: t('Apri la lista della spesa'), page: 'fitnessFridge' }] } });
+    return;
+  }
+  // come ti senti e domande comuni: con l'AI accesa risponde lei, altrimenti c'è una risposta già pronta (mai statistiche a chi dice di stare male)
+  const ready = !pending && !useLearned.getState().teaching ? readyAnswer(text) : null;
+  if (ready) { if (aiOn()) await aiChatReply([text, payload].filter(Boolean).join('\n\n')); else pushReady(ready); return; }
+
   // «pianifica la mia settimana»: proposta con anteprima e conferma (allenamenti, task e sonno nei momenti liberi, con turni e impegni sempre occupati)
   if (!pending && !useLearned.getState().teaching && (u.status === 'passthrough' || u.status === 'translated') && (/(pianific|organizz|prepar)\w*\s+(la\s+|il\s+)?(mia\s+|mio\s+)?settiman/i.test(u.text) || /\b(plan|organi[sz]e|prepare)\s+(my|the|this|next)\s+week\b/i.test(text))) {
     pushAi(t('Ho preparato una proposta per la tua settimana con allenamenti, task e sonno nei momenti liberi. I turni e gli impegni restano occupati. La guardi, togli quello che non vuoi e confermi: non cambio niente da sola.'), { ext: { actions: [{ kind: 'open', label: t('Vedi la proposta'), page: 'weekPlan' }, { kind: 'dismiss', label: t('Non ora') }] } });
@@ -486,7 +534,8 @@ export async function sendTheia(i: SendInput): Promise<void> {
       } else r = askFreeOffline(u.text, snap);
       if (r.kind === 'clarify') { pushAi(r.text); return; }
       if (r.kind === 'answer' || r.kind === 'fallback') {
-        pushAi(`${r.text}${r.sources.length ? `\n\n${t('Fonte')}: ${r.sources.join(', ')}. ${t('I numeri sono calcolati sul telefono.')}` : ''}`);
+        const tip = readyAnswer(text, true); // «come posso risparmiare?»: prima il consiglio, poi i tuoi numeri
+        pushAi(`${tip ? `${t(tip.text)}\n\n` : ''}${r.text}${r.sources.length ? `\n\n${t('Fonte')}: ${r.sources.join(', ')}. ${t('I numeri sono calcolati sul telefono.')}` : ''}`);
         return;
       }
     } catch { /* si prosegue con la via normale */ }
@@ -587,6 +636,8 @@ export async function sendTheia(i: SendInput): Promise<void> {
       return;
     }
   }
+  const lateReady = !pending && !aiOn() ? readyAnswer(text, true) : null;
+  if (lateReady) { pushReady(lateReady); return; }
   // un ordine che non conosco: non lo mando a un'AI, mi faccio insegnare
   if (!pending && looksLikeCommand(text) && text.trim().split(/\s+/).length <= 9) { offerTeach(text, u.lang, i.source); return; }
   if (aiOn() && !pending) { await aiChatReply([text, payload].filter(Boolean).join('\n\n')); return; }
@@ -789,6 +840,14 @@ function clarify(text: string, lang: string, source: 'typed' | 'voice', aiText =
   actions.push({ kind: 'run', label: t('Cosa sai fare?'), command: 'help' });
   // capisco almeno il contesto: se nomina soldi, salute, viaggi... propongo la pagina giusta e qualche comando
   const dom = domainsIn(text)[0];
+  /* una domanda aperta: si dice com'è, senza farla passare per un comando sbagliato */
+  if (!aiOn() && isOpenQuestion(text)) {
+    pushAi(t('Questa non la so da sola: per le domande aperte uso un\'AI esterna, che ora è spenta. Se vuoi puoi accenderla in «Intelligenza di Theia». Tutto il resto, dai tuoi impegni alle spese, lo faccio qui sul telefono.'), {
+      chips: dom ? dom.examples.map((x) => t(x)) : undefined,
+      ext: { lang, actions: [{ kind: 'open', label: t('Intelligenza di Theia'), page: 'aiSettings' }, ...(dom ? [{ kind: 'open', label: t('Apri {0}', dom.label), page: dom.page } as TheiaAction] : []), { kind: 'dismiss', label: t('Va bene così') }] },
+    });
+    return;
+  }
   if (dom) {
     pushAi(t('Mi sembra che tu stia parlando di {0}. {1} Se vuoi, prova così:', dom.label, dom.hint), {
       chips: dom.examples.map((x) => t(x)),

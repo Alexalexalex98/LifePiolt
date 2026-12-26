@@ -107,7 +107,7 @@ export function askLocal(question: string, s: Snap): Answer | null {
   else if (/conflitt|si accavall|sovrappon/.test(q)) a = conflictsAns(s);
   else if (/(quali|che|cosa|quanti).*(impegni|appuntamenti)|cosa ho (oggi|domani)|prossimo impegno|prossimo appuntamento|agenda (di )?(oggi|domani)/.test(q)) a = events(s, q);
   else if (/(quanti|quali|che) task|task (aperti|scaduti)|cose da fare/.test(q)) a = tasks(s);
-  else if (/dorm|sonno/.test(q) && /(quanto|come|ho)/.test(q)) a = sleep(s);
+  else if (/dorm|sonno/.test(q) && /(quanto|come|ho)/.test(q) && !/meglio|migliorar|consigl|aiut|riesco|posso|dovrei|fatica/.test(q)) a = sleep(s);
   else if (/\bpassi\b/.test(q) && /(quanti|quanto|ho)/.test(q)) a = steps(s);
   else if (/\bacqua\b/.test(q) && /(quanta|quanto|ho)/.test(q)) a = water(s);
   else if (/calorie|kcal/.test(q) && /(quante|quanto|ho)/.test(q)) a = kcal(s);
