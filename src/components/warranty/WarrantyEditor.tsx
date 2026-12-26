@@ -5,7 +5,7 @@ import { DayField } from '@/components/work/DayField';
 import { Body, Btn, Input, Pill, Row, Sheet } from '@/components/ui';
 import { t as tl } from '@/i18n/core';
 import { alertT } from '@/lib/alert';
-import { DEFAULT_MONTHS, INSURANCE_KINDS, answer, coverage, durationLabel, expiryOf, validDay, withCoverage, type Insurance, type Purchase, type Question, type WProduct } from '@/lib/warranty';
+import { DEFAULT_MONTHS, INSURANCE_KINDS, answer, cleanName, nameChoices, coverage, durationLabel, expiryOf, validDay, withCoverage, type Insurance, type Purchase, type Question, type WProduct } from '@/lib/warranty';
 import { toast } from '@/store/toast';
 
 const LEGAL = [12, 24];
@@ -18,6 +18,7 @@ type Draft = Omit<WProduct, 'price'> & { price: string };
 export function WarrantyEditor({ purchase, preview, onSave, onClose, notice, questions }: { purchase: Purchase; preview?: string; onSave: (p: Purchase) => void; onClose: () => void; notice?: string; questions?: Question[] }) {
   const [store, setStore] = useState(purchase.store); const [date, setDate] = useState(purchase.date); const [cur, setCur] = useState(purchase.currency); const [total, setTotal] = useState(purchase.total != null ? String(purchase.total) : '');
   const [items, setItems] = useState<Draft[]>(purchase.products.length ? purchase.products.map((x) => ({ ...x, price: x.price != null ? String(x.price) : '' })) : [{ id: pid(), name: '', months: DEFAULT_MONTHS, price: '' }]);
+  const [file, setFile] = useState(purchase.file ?? ''); const choices = nameChoices(items);
   const [qs, setQs] = useState<Question[]>(questions ?? []); const [notes, setNotes] = useState<string[]>([]); const [why, setWhy] = useState<Record<string, string>>({}); const [open, setOpen] = useState<string | null>(null);
   const reply = (q: Question, opt: string) => { const a = answer(items, qs, q.id, opt, why[q.id]); setItems(a.items); setQs(a.qs); if (a.note) setNotes((n) => [...n, a.note!]); setOpen(null); };
   const set = (i: number, p: Partial<Draft>) => setItems(items.map((x, k) => (k === i ? { ...x, ...p } : x)));
@@ -25,7 +26,7 @@ export function WarrantyEditor({ purchase, preview, onSave, onClose, notice, que
     const prods = items.filter((x) => x.name.trim());
     if (!prods.length) { toast('Scrivi il nome di almeno un prodotto'); return; }
     if (!validDay(date)) { toast('Scegli la data di acquisto'); return; }
-    const note = [purchase.note, ...notes, ...qs.map((q) => `Da chiarire: «${q.line ?? q.item.name ?? ''}»`)].filter(Boolean).join('\n'); onSave({ ...purchase, ...(note ? { note } : {}), store: store.trim(), date, currency: cur, ...(num(total) >= 0 ? { total: num(total) } : { total: undefined }), products: prods.map((x) => ({ id: x.id, name: x.name.trim(), months: x.months, legal: coverage(x).legal, ...(x.ins?.name?.trim() ? { ins: { ...x.ins, name: x.ins.name.trim() } } : {}), ...(coverage(x).extended && (x.ext?.by?.trim() || x.ext?.name || x.ext?.cost != null) ? { ext: { ...(x.ext?.by?.trim() ? { by: x.ext.by.trim() } : {}), ...(x.ext?.name ? { name: x.ext.name } : {}), ...(x.ext?.cost != null ? { cost: x.ext.cost } : {}) } } : {}), ...(x.assumed ? { assumed: true } : {}), ...(x.brand?.trim() ? { brand: x.brand.trim() } : {}), ...(x.model?.trim() ? { model: x.model.trim() } : {}), ...(x.serial?.trim() ? { serial: x.serial.trim() } : {}), ...(num(x.price) >= 0 ? { price: num(x.price) } : {}) })) });
+    const note = [purchase.note, ...notes, ...qs.map((q) => `Da chiarire: «${q.line ?? q.item.name ?? ''}»`)].filter(Boolean).join('\n'); onSave({ ...purchase, file: cleanName(file) || choices[0], ...(note ? { note } : {}), store: store.trim(), date, currency: cur, ...(num(total) >= 0 ? { total: num(total) } : { total: undefined }), products: prods.map((x) => ({ id: x.id, name: x.name.trim(), months: x.months, legal: coverage(x).legal, ...(x.ins?.name?.trim() ? { ins: { ...x.ins, name: x.ins.name.trim() } } : {}), ...(coverage(x).extended && (x.ext?.by?.trim() || x.ext?.name || x.ext?.cost != null) ? { ext: { ...(x.ext?.by?.trim() ? { by: x.ext.by.trim() } : {}), ...(x.ext?.name ? { name: x.ext.name } : {}), ...(x.ext?.cost != null ? { cost: x.ext.cost } : {}) } } : {}), ...(x.assumed ? { assumed: true } : {}), ...(x.brand?.trim() ? { brand: x.brand.trim() } : {}), ...(x.model?.trim() ? { model: x.model.trim() } : {}), ...(x.serial?.trim() ? { serial: x.serial.trim() } : {}), ...(num(x.price) >= 0 ? { price: num(x.price) } : {}) })) });
   };
   const save = () => { if (qs.length) alertT('Ci sono cose da chiarire', `${qs.length} ${qs.length === 1 ? 'voce' : 'voci'} del documento non chiare. Se salvi ora le segno nelle note.`, [{ text: 'Torna', style: 'cancel' }, { text: 'Salva lo stesso', onPress: doSave }]); else doSave(); };
   return (
@@ -80,6 +81,11 @@ export function WarrantyEditor({ purchase, preview, onSave, onClose, notice, que
         </View>
       ))}
       <View style={{ marginTop: 10, alignSelf: 'flex-start' }}><Btn small ghost icon="plus" title="Un altro prodotto" onPress={() => setItems([...items, { id: pid(), name: '', months: DEFAULT_MONTHS, price: '' }])} /></View>
+      <View style={{ marginTop: 16 }}>
+        <Body small bold muted style={{ marginBottom: 6 }}>{tl('NOME DEL DOCUMENTO').toUpperCase()}</Body>
+        {choices.length > 1 ? <><Body small muted style={{ marginBottom: 6 }}>Sul documento c'è più di un oggetto: come vuoi chiamarlo?</Body><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>{choices.map((c) => <Pill key={c} label={c} on={(file || choices[0]) === c} onPress={() => setFile(c)} />)}</View></> : null}
+        <Input placeholder={choices[0] ?? 'Per esempio: Lavatrice'} value={file} onChangeText={setFile} />
+      </View>
       <View style={{ height: 12 }} /><Btn icon="check" title="Salva la garanzia" onPress={save} />
       <Body small muted style={{ marginTop: 8 }}>{tl('La garanzia conta dalla data di acquisto. Per legge i beni di consumo nuovi hanno di solito 24 mesi; se la garanzia è stata prolungata, scrivi l\'estensione: è importante.')}</Body>
     </Sheet>

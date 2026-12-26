@@ -368,7 +368,7 @@ export function Input(props: TextInputProps & { flex?: number; /** se presente i
       {...rest}
       multiline={grow ? true : rest.multiline}
       onContentSizeChange={grow ? (e) => { setContentH(e.nativeEvent.contentSize.height); onContentSizeChange?.(e); } : onContentSizeChange}
-      style={[{ backgroundColor: t.input, borderColor: t.inputBorder, color: t.text, borderWidth: 1, borderRadius: radius.field, padding: 13, fontSize: 16, marginBottom: 8 }, props.multiline && !grow && { minHeight: 110, textAlignVertical: 'top' }, grow && { textAlignVertical: 'top', height: growHeight(contentH ?? 0, 21, 28, 1, maxLines) }, flex != null && { flex }, style]}
+      style={[{ minWidth: 0, backgroundColor: t.input, borderColor: t.inputBorder, color: t.text, borderWidth: 1, borderRadius: radius.field, padding: 13, fontSize: 16, marginBottom: 8 }, props.multiline && !grow && { minHeight: 110, textAlignVertical: 'top' }, grow && { textAlignVertical: 'top', height: growHeight(contentH ?? 0, 21, 28, 1, maxLines) }, flex != null && { flex }, style]}
     />
   );
 }

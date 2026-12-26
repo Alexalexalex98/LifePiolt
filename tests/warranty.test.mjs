@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { answer, settle, insuranceKindOf, coverage, legalExpiry, withCoverage, addMonths, expiryOf, remaining, progress, statusOf, durationLabel, purchaseTitle, nextExpiry, sortPurchases, summary, reminders, parseWarranty, validDay, daysBetween, DEFAULT_MONTHS, productExpiry } from '../src/lib/warranty.ts';
+import { answer, settle, insuranceKindOf, coverage, legalExpiry, withCoverage, addMonths, expiryOf, remaining, progress, statusOf, durationLabel, purchaseTitle, nextExpiry, sortPurchases, summary, reminders, parseWarranty, validDay, daysBetween, DEFAULT_MONTHS, productExpiry, docName, nameChoices } from '../src/lib/warranty.ts';
 
 const P = (id, date, products, extra = {}) => ({ id, store: 'Negozio', date, currency: 'EUR', products, pages: [], source: 'scan', createdAt: '2026-01-01', ...extra });
 const X = (name, months, extra = {}) => ({ id: name, name, months, ...extra });
@@ -102,4 +102,10 @@ test('ambiguità: a quale prodotto? e quanto dura?', () => {
 test('settle a mano e voci senza prodotti', () => {
   const items = [{ name: 'A', months: 24 }]; const qs = []; settle(items, qs, { kind: 'assicurazione', name: 'Polizza danni', cost: 10 }); assert.equal(items[0].ins.kind, 'danni'); assert.equal(qs.length, 0);
   const empty = []; settle([], empty, { kind: 'assicurazione', name: 'X' }); assert.equal(empty.length, 0);
+});
+
+test('nome del documento: dal prodotto, a scelta se sono più di uno, sempre pulito', () => {
+  assert.deepEqual(nameChoices([{ name: 'Lavatrice Bosch' }]), ['Lavatrice Bosch']);
+  assert.deepEqual(nameChoices([{ name: 'Tv' }, { name: 'Soundbar' }, { name: 'Staffa' }]), ['Tv, Soundbar e Staffa', 'Tv', 'Soundbar', 'Staffa']);
+  assert.equal(docName({ store: 'X', products: [{ name: 'Tv 55"/OLED' }] }), 'Tv 55 OLED.pdf'); assert.equal(docName({ store: '', products: [], file: ' Cucina.pdf ' }), 'Cucina.pdf');
 });

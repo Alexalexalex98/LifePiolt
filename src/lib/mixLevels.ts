@@ -11,7 +11,7 @@ export type MixContext = { kind: MixKind; /** gli esercizi di ansia/stress usano
 
 /** dB sotto la voce */
 export function ambientDb(c: MixContext): number {
-  if (c.kind === 'sonno') return -28;
+  if (c.kind === 'sonno') return -27;
   if (c.topic === 'ansia') return -24;
   if (c.kind === 'respiro' || c.kind === 'corpo') return -22;
   if (c.topic === 'stress' || c.kind === 'mente' || c.kind === 'cuore') return -21;

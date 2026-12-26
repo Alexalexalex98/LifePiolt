@@ -358,6 +358,10 @@ const FILE_SUFFIX = '\n\nSe nel file riconosci una bolletta o una fattura da pag
 /** La riga sulle bollette si aggiunge solo se l'utente parla di bollette o fatture: per una foto qualsiasi non se ne deve nemmeno parlare. */
 const BILL_TALK = /\b(bollett\w*|fattur\w*|pagare|scadenz\w*|importo|ricevut\w*|bill|invoice|receipt)\b/i;
 
+/** Scontrini e certificati di garanzia: si propone di segnarli tra le garanzie, mai da soli. */
+const WARRANTY_TALK = /\b(garanzi[ae]|warranty|scontrin\w*)\b/i;
+const warrantyAction = (f: { uri: string; mime: string }): TheiaAction => ({ kind: 'open', label: t('Salva tra le garanzie'), page: 'warranties', params: { uri: f.uri, mime: f.mime, t: String(Date.now()) } });
+
 /** Legge file e foto con l'AI, solo dopo il consenso. Se e' una bolletta propone di aggiungerla; non inserisce nulla senza conferma. */
 export async function readFilesWithAi(question: string, files: { uri: string; mime: string; name?: string }[]): Promise<void> {
   const what = files.map((f) => f.name ?? t('Foto')).slice(0, 4).join(', ');
@@ -376,6 +380,7 @@ export async function readFilesWithAi(question: string, files: { uri: string; mi
       const actions: TheiaAction[] = [];
       if (d.invoices.length && first) actions.push({ kind: 'add-invoices', label: d.invoices.length > 1 ? t('Aggiungi le {0} fatture alle bollette', d.invoices.length) : t('Aggiungi la fattura alle bollette'), invoices: d.invoices, fileUri: first.uri, fileName: first.name, fileMime: first.mime });
       else if (isBillType(d.tipo) && first) actions.push({ kind: 'bill', label: t('Aggiungi alle bollette'), uri: first.uri, mime: first.mime, name: first.name ?? t('Bolletta') });
+      if (first && WARRANTY_TALK.test(`${question} ${d.text ?? ''} ${first.name ?? ''}`)) actions.push(warrantyAction(first));
       if (actions.length) actions.push({ kind: 'dismiss', label: t('No, grazie') });
       pushAi(d.text || t('Risposta vuota dal server.'), actions.length ? { ext: { actions } } : undefined);
       return;
@@ -388,6 +393,7 @@ export async function readFilesWithAi(question: string, files: { uri: string; mi
       return;
     }
     await pushReply(text || t('Risposta vuota dal server.'), question);
+    if (first && WARRANTY_TALK.test(`${question} ${text} ${first.name ?? ''}`)) pushAi(t('Posso segnare la garanzia: leggo cosa hai comprato e quando scade, e metto il documento nella cartella Garanzie.'), { ext: { actions: [warrantyAction(first), { kind: 'dismiss', label: t('No, grazie') }] } });
   } catch (e) {
     pushAi(e instanceof Error ? e.message : t('Errore del server AI.'));
   }

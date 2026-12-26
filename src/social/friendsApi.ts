@@ -1,4 +1,4 @@
-import { ERR_TEXT, type DmRow, type RemoteFriend } from '@/lib/friendsCore';
+import { ERR_TEXT, type DmFile, type DmRow, type RemoteFriend } from '@/lib/friendsCore';
 
 import { ensurePublicProfile, type Social } from './socialApi';
 
@@ -31,8 +31,8 @@ export async function listFriends(s: Social): Promise<RemoteFriend[] | null> {
   return r.error || !Array.isArray(r.data) ? null : (r.data as RemoteFriend[]);
 }
 
-export async function sendDm(s: Social, to: string, body: string, clientId: string): Promise<{ row: DmRow | null; error: string }> {
-  const r = await s.sb.from('dm_messages').insert({ sender: s.userId, recipient: to, body: body.slice(0, 4000), client_id: clientId }).select('*').single();
+export async function sendDm(s: Social, to: string, body: string, clientId: string, file?: DmFile): Promise<{ row: DmRow | null; error: string }> {
+  const r = await s.sb.from('dm_messages').insert({ sender: s.userId, recipient: to, body: body.slice(0, 4000), client_id: clientId, ...(file ? { file } : {}) }).select('*').single();
   if (r.error) {
     // già mandato (stesso client_id): non è un errore, il messaggio c'è
     if (r.error.code === '23505') return { row: null, error: '' };

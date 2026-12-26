@@ -1,0 +1,38 @@
+/**
+ * Breve, normale e lunga si distinguono per QUANTO si racconta, non per le pause (regola di Alex): modulo PURO.
+ * normale = tutte le frasi del copione. breve = le sue frasi essenziali. lunga = tutto il copione, più altre frasi della STESSA voce.
+ * I numeri sono le frasi dell'esercizio (da 1); 'altro:n' è la frase n di un altro esercizio, già registrata.
+ */
+export type Ref = number | string;
+export const VARIANTS: Record<string, { breve: number[]; lunga: Ref[] }> = {
+  /* ---------- Giulia ---------- */
+  'm1-respiro': { breve: [1, 3, 4, 5, 6, 8, 10], lunga: [1, 2, 's1-winddown:7', 3, 4, 'm5-spazio3:6', 5, 6, 7, 'a2-sospiro:6', 'm5-spazio3:5', 8, 'g1-pausa-compassione:9', 9, 10] },
+  'm5-spazio3': { breve: [1, 2, 3, 5, 6, 9], lunga: [1, 'l1-micro:3', 2, 3, 4, 's1-winddown:7', 5, 6, 'm1-respiro:5', 'm1-respiro:6', 'l1-micro:5', 7, 8, 9] },
+  'm9-mattino': { breve: [1, 2, 4, 6, 8, 9], lunga: [1, 's4-svuotare:7', 2, 3, 4, 5, 6, 'l2-reset:5', 7, 'l1-micro:4', 'a3-54321:8', 8, 9] },
+  'a2-sospiro': { breve: [1, 2, 3, 4, 7, 8], lunga: [1, 'l1-micro:2', 2, 3, 4, 5, 6, 's1-winddown:7', 'm1-respiro:8', 'l1-micro:5', 7, 'm5-spazio3:7', 8] },
+  'a3-54321': { breve: [1, 2, 3, 4, 5, 6, 8], lunga: [1, 'l1-micro:3', 2, 3, 4, 5, 6, 7, 'g1-pausa-compassione:2', 'm5-spazio3:6', 'l2-reset:5', 8, 9] },
+  'a6-preoccupazioni': { breve: [1, 2, 3, 4, 5, 9], lunga: [1, 's4-svuotare:7', 2, 's4-svuotare:3', 3, 4, 5, 's4-svuotare:5', 6, 7, 8, 'l1-micro:2', 'g1-pausa-compassione:9', 9] },
+  'a7-pensiero': { breve: [1, 2, 3, 4, 7, 9], lunga: [1, 'a3-54321:7', 2, 'm5-spazio3:4', 3, 4, 'l1-micro:5', 5, 6, 7, 'g1-pausa-compassione:8', 8, 'g1-pausa-compassione:9', 9] },
+  'a9-foglie': { breve: [1, 2, 4, 5, 8, 10, 11], lunga: [1, 's1-winddown:2', 2, 3, 's8-bosco:5', 4, 5, 6, 7, 8, 'm1-respiro:7', 's1-winddown:8', 9, 10, 11] },
+  's1-winddown': { breve: [1, 2, 3, 7, 8, 10], lunga: [1, 2, 3, 4, 5, 6, 7, 8, 'm5-spazio3:5', 'm1-respiro:8', 'a2-sospiro:6', 9, 'g2-amorevole:4', 'g2-amorevole:5', 10] },
+  's4-svuotare': { breve: [1, 2, 4, 5, 6, 8], lunga: [1, 2, 3, 4, 5, 6, 7, 'g1-pausa-compassione:2', 'm5-spazio3:6', 's1-winddown:7', 's1-winddown:8', 's1-winddown:9', 8] },
+  's8-bosco': { breve: [1, 2, 3, 6, 7, 8, 9, 12], lunga: [1, 's1-winddown:2', 2, 3, 4, 5, 6, 'a9-foglie:4', 'a9-foglie:5', 'a9-foglie:9', 7, 8, 9, 's1-winddown:8', 's1-winddown:9', 10, 11, 12] },
+  'l1-micro': { breve: [1, 2, 3, 6], lunga: [1, 2, 3, 'm9-mattino:4', 'm9-mattino:5', 'm9-mattino:6', 4, 5, 'a3-54321:8', 6] },
+  'l2-reset': { breve: [1, 2, 3, 4, 8], lunga: [1, 2, 3, 'g1-pausa-compassione:5', 'g1-pausa-compassione:6', 4, 5, 'm9-mattino:4', 6, 7, 'l1-micro:4', 'l1-micro:5', 8] },
+  'g1-pausa-compassione': { breve: [1, 2, 3, 5, 7, 8, 11], lunga: [1, 'a3-54321:7', 2, 3, 4, 's1-winddown:7', 5, 6, 7, 8, 'g2-amorevole:6', 'g2-amorevole:7', 9, 'm1-respiro:8', 10, 11] },
+  'g2-amorevole': { breve: [1, 2, 3, 5, 6, 11, 12], lunga: [1, 'a3-54321:7', 'g1-pausa-compassione:2', 2, 3, 4, 5, 6, 7, 'g1-pausa-compassione:9', 8, 9, 'm5-spazio3:6', 10, 11, 12] },
+  /* ---------- Livio ---------- */
+  'm2-corpo': { breve: [1, 3, 5, 7, 9, 11, 12, 14], lunga: [1, 2, 's5-letto:3', 3, 4, 5, 6, 7, 8, 9, 10, 11, 'a5-pmr:17', 12, 's5-letto:9', 's5-letto:8', 13, 14] },
+  'm8-quadrato': { breve: [1, 2, 3, 4, 8, 9], lunga: [1, 2, 3, 4, 5, 'a1-sei:7', 6, 'f1-attenzione:6', 7, 8, 's5-letto:8', 'm2-corpo:12', 9] },
+  'a1-sei': { breve: [1, 2, 3, 4, 9, 10], lunga: [1, 2, 3, 4, 's5-letto:4', 5, 6, 7, 'f1-attenzione:6', 8, 'm2-corpo:13', 9, 'm2-corpo:12', 10] },
+  'a4-onda': { breve: [1, 2, 4, 5, 8, 10], lunga: [1, 2, 'a10-panico:3', 3, 4, 5, 'a1-sei:6', 6, 'a10-panico:4', 7, 8, 'a8-rabbia:9', 9, 10] },
+  'a5-pmr': { breve: [1, 2, 3, 4, 7, 8, 9, 10, 18], lunga: [1, 2, 's5-letto:3', 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 'm2-corpo:12', 's5-letto:9', 's5-letto:8', 18] },
+  'a8-rabbia': { breve: [1, 2, 3, 4, 9, 10], lunga: [1, 2, 3, 4, 5, 6, 'a5-pmr:7', 'a5-pmr:8', 7, 'a10-panico:6', 'a10-panico:3', 8, 9, 'l3-chiudere:5', 10] },
+  'a10-panico': { breve: [1, 2, 3, 4, 7, 10, 11], lunga: [1, 2, 3, 4, 5, 'a1-sei:6', 6, 7, 'a4-onda:4', 8, 'a1-sei:8', 9, 'a8-rabbia:9', 10, 11] },
+  's3-corpo': { breve: [1, 2, 3, 4, 7, 11, 13], lunga: [1, 2, 's5-letto:3', 3, 4, 5, 6, 7, 8, 9, 10, 11, 's5-letto:8', 's5-letto:9', 's6-sos:5', 12, 13] },
+  's5-letto': { breve: [1, 2, 3, 7, 9, 11], lunga: [1, 2, 3, 4, 5, 6, 7, 's3-corpo:7', 's3-corpo:3', 's3-corpo:4', 'm2-corpo:7', 8, 9, 10, 11] },
+  's6-sos': { breve: [1, 2, 3, 4, 5, 10], lunga: [1, 2, 3, 4, 's5-letto:4', 5, 6, 7, 8, 's3-corpo:6', 's5-letto:8', 's3-corpo:11', 9, 10] },
+  'l3-chiudere': { breve: [1, 2, 4, 5, 8], lunga: [1, 2, 3, 4, 5, 'a5-pmr:7', 'a5-pmr:8', 'l5-spalle:4', 's5-letto:3', 6, 7, 8] },
+  'l5-spalle': { breve: [1, 2, 3, 5, 6, 9, 10], lunga: [1, 's5-letto:3', 2, 3, 4, 5, 6, 'm2-corpo:10', 7, 8, 'a5-pmr:5', 'a5-pmr:6', 'a5-pmr:9', 'a5-pmr:10', 9, 10] },
+  'f1-attenzione': { breve: [1, 2, 3, 4, 8, 9, 10], lunga: [1, 2, 'm8-quadrato:4', 3, 4, 'm2-corpo:13', 5, 6, 7, 'm8-quadrato:6', 8, 'm2-corpo:12', 9, 10] },
+};

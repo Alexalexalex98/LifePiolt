@@ -1,15 +1,15 @@
 /**
  * I 28 esercizi con voce registrata (Giulia e Livio), modulo PURO. Testi originali di LifePilot, scritti per essere ascoltati.
  * Ogni riga è una registrazione in assets/guide/<id>-<n>.mp3: se cambi una riga va rifatta anche la sua registrazione.
- * Il numero dopo la riga è il silenzio che segue, in proporzione: la durata scelta (breve, normale, lunga) allunga solo i silenzi.
+ * Il numero dopo la riga dice quanto respiro lasciare dopo (5 poco, 30 tanto): i secondi veri li calcola `gap` in mindSessions.ts, mai più di 18.
  * Con `fisso` il silenzio resta quello, in secondi (per esempio mentre si tiene un muscolo contratto).
  */
 export type Line = string | [say: string, pause: number] | [say: string, pause: number, fisso: true];
-export type Script = { voice: 'giulia' | 'livio'; title: string; min: [breve: number, normale: number, lunga: number]; lines: Line[] };
+export type Script = { voice: 'giulia' | 'livio'; title: string; lines: Line[] };
 
 export const SCRIPTS: Record<string, Script> = {
   /* ---------- iniziare ---------- */
-  'm1-respiro': { voice: 'giulia', title: 'Ancorarsi al respiro', min: [3, 5, 8], lines: [
+  'm1-respiro': { voice: 'giulia', title: 'Ancorarsi al respiro', lines: [
     'Ciao... Siediti con la schiena dritta, ma morbida. Appoggia i piedi a terra... e se ti va, chiudi gli occhi.',
     'Per qualche minuto non c\'è niente da ottenere. Ci sei tu... e c\'è il tuo respiro.',
     ['Cerca il punto in cui lo senti meglio. Forse nel naso, dove l\'aria entra fresca... forse nel petto... forse nella pancia, che sale e scende.', 10],
@@ -20,7 +20,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Ancora qualche respiro. L\'aria entra... e poi esce.', 16],
     'Ora senti anche il resto. I suoni della stanza... il corpo appoggiato... la luce dietro le palpebre.',
     'Quando vuoi, riapri gli occhi. E porta con te un po\' di questa calma.'] },
-  'm2-corpo': { voice: 'livio', title: 'Il corpo, un pezzo alla volta', min: [6, 10, 15], lines: [
+  'm2-corpo': { voice: 'livio', title: 'Il corpo, un pezzo alla volta', lines: [
     'Sdraiati, oppure siediti in un posto comodo. Chiudi gli occhi, e lascia che qualcosa ti sostenga.',
     'Faremo un piccolo viaggio nel corpo, dai piedi fino alla testa. Non devi cambiare niente. Basta sentire quello che c\'è.',
     ['Comincia dai piedi. Le dita... la pianta... i talloni. Senti dove toccano.', 12],
@@ -35,7 +35,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Ora senti tutto il corpo insieme. Un corpo solo, che respira.', 18],
     'Se la mente è andata in giro, non hai sbagliato. Ogni volta che torni, impari qualcosa.',
     'Muovi piano le dita delle mani, e dei piedi. Fai un respiro più grande... e quando vuoi, riapri gli occhi.'] },
-  'm5-spazio3': { voice: 'giulia', title: 'Spazio di respiro', min: [3, 4, 6], lines: [
+  'm5-spazio3': { voice: 'giulia', title: 'Spazio di respiro', lines: [
     'Fermati un momento, così come sei. Raddrizza un po\' la schiena... e lascia scendere le spalle.',
     ['Prima di tutto, guarda cosa c\'è. Quali pensieri ti passano per la testa, adesso?', 10],
     ['E che cosa provi? Prova a dargli un nome semplice. Fretta... stanchezza... noia... oppure pace.', 10],
@@ -45,7 +45,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Adesso allarga di nuovo lo sguardo. Senti il corpo intero che respira. Il viso, le mani, i piedi.', 12],
     'Quello che c\'era prima forse c\'è ancora. Ma adesso intorno ha un po\' più di spazio.',
     'Riapri gli occhi, e torna alla tua giornata. Con calma.'] },
-  'm8-quadrato': { voice: 'livio', title: 'Respiro quadrato', min: [2, 3, 5], lines: [
+  'm8-quadrato': { voice: 'livio', title: 'Respiro quadrato', lines: [
     'Mettiti comodamente, con la schiena dritta. Questo respiro ha quattro lati uguali, come un quadrato.',
     'Inspiri contando fino a quattro. Tieni l\'aria, contando fino a quattro. Espiri, in quattro. E aspetti, ancora quattro.',
     ['Guarda il cerchio, e lasciati portare. Oppure chiudi gli occhi, e conta dentro di te.', 18],
@@ -55,7 +55,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Ancora un giro. Un lato alla volta.', 16],
     'Ora lascia andare i numeri. Respira come ti viene.',
     'Senti com\'è adesso il corpo. E quando vuoi, ricomincia da qui.'] },
-  'm9-mattino': { voice: 'giulia', title: 'Stirata del mattino', min: [3, 4, 6], lines: [
+  'm9-mattino': { voice: 'giulia', title: 'Stirata del mattino', lines: [
     'Buongiorno... Puoi restare a letto, oppure metterti in piedi. Facciamo piano, il corpo si sta svegliando.',
     ['Porta le braccia sopra la testa, e allungati... come fanno i gatti. Se arriva uno sbadiglio, lascialo venire.', 10],
     ['Allunga prima un lato... e poi l\'altro. Senza forzare.', 11],
@@ -67,7 +67,7 @@ export const SCRIPTS: Record<string, Script> = {
     'Tienila con te. La giornata può cominciare da lì.'] },
 
   /* ---------- ansia, rabbia, pensieri ---------- */
-  'a1-sei': { voice: 'livio', title: 'Respiro lento', min: [3, 5, 8], lines: [
+  'a1-sei': { voice: 'livio', title: 'Respiro lento', lines: [
     'Siediti in modo comodo, e appoggia una mano sulla pancia. Respireremo piano... più piano del solito.',
     'Cinque secondi per inspirare. Cinque secondi per espirare. Il cerchio ti mostra il ritmo.',
     ['L\'aria entra dal naso, senza rumore... e la pancia si solleva sotto la mano.', 14],
@@ -78,7 +78,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Se ti gira un po\' la testa, torna al tuo respiro normale. Poi, se vuoi, riprendi.', 16],
     'Adesso lascia andare il ritmo. Il corpo respira da solo... lo ha sempre fatto.',
     'Senti com\'è, rispetto a prima. Non deve essere diverso. Basta accorgersene.'] },
-  'a2-sospiro': { voice: 'giulia', title: 'Il sospiro che calma', min: [2, 3, 5], lines: [
+  'a2-sospiro': { voice: 'giulia', title: 'Il sospiro che calma', lines: [
     'Conosci quel sospiro lungo, che arriva da solo quando finalmente ti siedi? Adesso lo facciamo apposta.',
     'Inspira dal naso. Poi, quando pensi di essere al massimo, prendi ancora un sorso d\'aria. E lascia uscire tutto dalla bocca, molto lentamente.',
     ['Prova con me. Dentro... ancora un pochino... e fuori, lungo, fino in fondo.', 10],
@@ -87,7 +87,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Continua così. Niente fretta tra un respiro e l\'altro.', 18],
     'Ora torna al tuo respiro di sempre.',
     'Forse il petto è un po\' più largo... forse il viso è più disteso. Tieni con te questa sensazione.'] },
-  'a3-54321': { voice: 'giulia', title: 'Torna qui: cinque, quattro, tre, due, uno', min: [3, 4, 6], lines: [
+  'a3-54321': { voice: 'giulia', title: 'Torna qui: cinque, quattro, tre, due, uno', lines: [
     'Sono qui con te. Appoggia bene i piedi a terra, e senti il pavimento che ti regge.',
     ['Guardati intorno. Trova cinque cose che vedi, e di\' il loro nome. Piano... una alla volta.', 18],
     ['Bene. Adesso quattro cose che puoi toccare. La stoffa dei vestiti... la sedia... le tue mani. Toccale davvero.', 18],
@@ -97,7 +97,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Adesso fai un respiro lento... e lascialo uscire.', 8],
     'Sei qui. In questo posto, in questo momento. E in questo momento puoi respirare.',
     'Se la testa riparte, ricomincia quando vuoi. Cinque cose che vedi... e poi le altre.'] },
-  'a4-onda': { voice: 'livio', title: 'Cavalcare l\'onda', min: [4, 6, 9], lines: [
+  'a4-onda': { voice: 'livio', title: 'Cavalcare l\'onda', lines: [
     'Quando arriva un\'emozione forte, viene voglia di scappare, o di combatterla. Oggi proviamo a fare un\'altra cosa. Proviamo a starci sopra.',
     ['Appoggia i piedi a terra. Cerca nel corpo il punto in cui la senti. La gola... il petto... lo stomaco.', 11],
     ['Guardala con curiosità. È grande, o piccola? È calda, o fredda? Sta ferma, o si muove?', 13],
@@ -108,7 +108,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['L\'onda passa dentro di te. Ma tu non sei l\'onda. Tu sei il mare.', 14],
     'Ora torna alla stanza. Senti i piedi, le mani, l\'aria sul viso.',
     'L\'hai attraversata. E la prossima volta, saprai già come si fa.'] },
-  'a5-pmr': { voice: 'livio', title: 'Sciogliere i muscoli', min: [8, 11, 14], lines: [
+  'a5-pmr': { voice: 'livio', title: 'Sciogliere i muscoli', lines: [
     'Mettiti in una posizione comoda. Useremo i muscoli in un modo semplice. Prima li stringi, poi li lasci andare, e senti la differenza.',
     'Stringi senza farti male. E se un punto ti dà dolore, saltalo, e rilassalo soltanto.',
     ['Cominciamo dalle mani. Chiudi i pugni, e stringi.', 5, true], ['Ora lascia andare. Le dita si aprono... e le mani diventano pesanti.', 13],
@@ -120,9 +120,9 @@ export const SCRIPTS: Record<string, Script> = {
     ['Porta le punte dei piedi verso di te. Tieni.', 5, true], ['E lascia andare. Anche i piedi, adesso, possono riposare.', 14],
     ['Passa in tutto il corpo, dalla testa ai piedi. Se trovi ancora un nodo, regalagli un respiro.', 20],
     'Resta così, finché ti va. Poi muoviti piano... e torna.'] },
-  'a6-preoccupazioni': { voice: 'giulia', title: 'Il tempo delle preoccupazioni', min: [4, 6, 8], lines: [
+  'a6-preoccupazioni': { voice: 'giulia', title: 'Il tempo delle preoccupazioni', lines: [
     'Prendi un foglio, oppure le note del telefono. Oggi diamo un posto alle preoccupazioni, così non devono starti addosso tutto il giorno.',
-    ['Scrivi quello che ti gira in testa. Una riga per ogni cosa. Non serve scrivere bene.', 26],
+    ['Scrivi quello che ti gira in testa. Una riga per ogni cosa. Non serve scrivere bene.', 20, true],
     ['Adesso guardale, una alla volta. Chiediti: posso farci qualcosa, io?', 14],
     ['Se la risposta è sì, scrivi accanto il primo passo. Piccolo. Una telefonata... una domanda... dieci minuti.', 22],
     ['Se la risposta è no, scrivi: non dipende da me. E lascia che quelle parole ti tolgano un po\' di peso.', 16],
@@ -130,7 +130,7 @@ export const SCRIPTS: Record<string, Script> = {
     'Se una preoccupazione torna prima, dille così: ti ho vista... ti ho scritta... ne parliamo domani.',
     ['Chiudi il foglio. Fai un respiro lungo.', 10],
     'Per oggi hai fatto la tua parte.'] },
-  'a7-pensiero': { voice: 'giulia', title: 'Un pensiero non è un fatto', min: [4, 6, 8], lines: [
+  'a7-pensiero': { voice: 'giulia', title: 'Un pensiero non è un fatto', lines: [
     'Tutti abbiamo pensieri che sembrano verità. Oggi ne prendiamo uno... e lo guardiamo da un po\' più lontano.',
     ['Scegli un pensiero che ti pesa. Mettilo in una frase corta. Per esempio: andrà male.', 14],
     ['Adesso ripetila dentro di te, ma comincia così: sto pensando che... andrà male.', 12],
@@ -140,7 +140,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Se un amico ti dicesse la stessa frase, che cosa gli risponderesti?', 16],
     ['Prova a scrivere una frase nuova, più giusta. Non per forza allegra. Solo più completa.', 18],
     'Il primo pensiero può anche restare. Ma adesso sai che non è l\'unico.'] },
-  'a8-rabbia': { voice: 'livio', title: 'Quando sale la rabbia', min: [3, 4, 6], lines: [
+  'a8-rabbia': { voice: 'livio', title: 'Quando sale la rabbia', lines: [
     'Va bene. C\'è rabbia, e non c\'è niente di sbagliato in questo. Ma prima di rispondere, prima di scrivere... dammi qualche minuto.',
     ['Se puoi, allontanati di qualche passo. Appoggia i piedi a terra, bene.', 9],
     ['Stringi forte i pugni. Più forte.', 5, true],
@@ -151,7 +151,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Adesso chiediti: che cosa, per me, è importante qui? Che cosa voglio proteggere?', 16],
     ['Non devi decidere niente adesso. Le parole giuste arrivano dopo, quando il corpo è più calmo.', 14],
     'Bevi un po\' d\'acqua, o cammina un momento. Poi, se vuoi, saprai da dove cominciare.'] },
-  'a9-foglie': { voice: 'giulia', title: 'Foglie sul fiume', min: [4, 6, 10], lines: [
+  'a9-foglie': { voice: 'giulia', title: 'Foglie sul fiume', lines: [
     'Mettiti in una posizione comoda, e chiudi gli occhi. Ti porto in riva a un fiume.',
     ['È un fiume tranquillo. L\'acqua scorre piano... e sopra, ogni tanto, passa una foglia.', 12],
     ['Ti siedi sull\'erba. L\'aria è tiepida. Non hai niente da fare, se non guardare.', 14],
@@ -163,7 +163,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Ancora un po\'. L\'acqua... le foglie... e tu che guardi.', 22],
     'Ora saluta il fiume. Sai dove trovarlo.',
     'Senti di nuovo la stanza intorno a te... e quando vuoi, riapri gli occhi.'] },
-  'a10-panico': { voice: 'livio', title: 'Quando arriva il panico', min: [3, 5, 8], lines: [
+  'a10-panico': { voice: 'livio', title: 'Quando arriva il panico', lines: [
     'Sono qui. Quello che senti fa molta paura... ma sale, e poi scende. Restiamo insieme finché scende.',
     ['Non combattere. Appoggia i piedi a terra. Premi un po\', e senti che il pavimento c\'è.', 8],
     ['Non serve prendere tanta aria. Pensa solo a farla uscire. Lunga... come se soffiassi su una candela, senza spegnerla.', 9],
@@ -177,7 +177,7 @@ export const SCRIPTS: Record<string, Script> = {
     'E se ti succede spesso, o se è la prima volta, parlane con un medico. Non devi affrontarlo senza aiuto.'] },
 
   /* ---------- sonno ---------- */
-  's1-winddown': { voice: 'giulia', title: 'Prepararsi a dormire', min: [5, 8, 12], lines: [
+  's1-winddown': { voice: 'giulia', title: 'Prepararsi a dormire', lines: [
     'Ciao... La giornata sta finendo. Abbassa le luci, e metti lo schermo lontano. Ti basta la mia voce.',
     ['Fai un respiro lento. E lascialo uscire... come un sospiro.', 10],
     ['Oggi hai fatto tante cose. Qualcuna bene, qualcuna così così. Adesso possono fermarsi tutte.', 12],
@@ -188,7 +188,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Le spalle si sciolgono. Le braccia si fanno pesanti.', 16],
     ['Non devi addormentarti. Devi solo stare qui, al caldo.', 18],
     'Il sonno conosce la strada. Buonanotte.'] },
-  's3-corpo': { voice: 'livio', title: 'Il corpo si addormenta', min: [8, 12, 18], lines: [
+  's3-corpo': { voice: 'livio', title: 'Il corpo si addormenta', lines: [
     'Sei a letto. La luce è bassa. Da qui in poi, non c\'è più niente da fare.',
     ['Lascia che il materasso prenda tutto il tuo peso.', 12],
     ['I piedi sono stanchi. Hanno camminato tutto il giorno. Adesso si fermano... e diventano pesanti.', 14],
@@ -202,16 +202,16 @@ export const SCRIPTS: Record<string, Script> = {
     ['Le palpebre sono pesanti. Dietro, è buio... ed è tranquillo.', 18],
     ['Tutto il corpo dorme già un po\'. Tu puoi seguirlo, quando vuoi.', 22],
     'Buonanotte.'] },
-  's4-svuotare': { voice: 'giulia', title: 'Svuotare la mente', min: [4, 6, 8], lines: [
+  's4-svuotare': { voice: 'giulia', title: 'Svuotare la mente', lines: [
     'Se la testa è piena, tenerla ferma non serve. Proviamo a svuotarla. Prendi un foglio e una penna, con una luce piccola.',
-    ['Scrivi tutto quello che ti passa per la mente. Cose da fare, frasi, preoccupazioni. In disordine va benissimo.', 30],
+    ['Scrivi tutto quello che ti passa per la mente. Cose da fare, frasi, preoccupazioni. In disordine va benissimo.', 20, true],
     ['C\'è ancora qualcosa? Mettilo giù. Anche se ti sembra una sciocchezza.', 22],
     ['Ora scegli la cosa più importante. Solo una. Accanto, scrivi il primo passo di domani.', 18],
     ['Tutto il resto può aspettare sul foglio. Non lo perdi. Non devi più ricordarlo tu.', 10],
     ['Piega il foglio, e mettilo lontano dal letto. Poi spegni la luce.', 14],
     ['Fai un respiro... e lascialo andare. Un altro, ancora più lento.', 14],
     'La mente ha consegnato tutto. Adesso può riposare anche lei. Buonanotte.'] },
-  's5-letto': { voice: 'livio', title: 'Respiro lento a letto', min: [4, 8, 12], lines: [
+  's5-letto': { voice: 'livio', title: 'Respiro lento a letto', lines: [
     ['La giornata è finita... Non c\'è più niente da fare, adesso. Mettiti sotto le coperte, nella posizione che preferisci.', 8],
     ['Lascia che il letto ti sostenga. La testa, sul cuscino... la schiena... le gambe, pesanti.', 10],
     ['Inspira piano dal naso... e lascia uscire l\'aria, ancora più lentamente.', 12],
@@ -223,7 +223,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['A ogni respiro che esce, il corpo affonda un po\' di più.', 18],
     ['Non importa se il sonno arriva subito, o tra un po\'. Stai già riposando.', 18],
     'Resta qui... al caldo... al sicuro. Buonanotte.'] },
-  's6-sos': { voice: 'livio', title: 'Risveglio nella notte', min: [4, 8, 12], lines: [
+  's6-sos': { voice: 'livio', title: 'Risveglio nella notte', lines: [
     ['È notte, e il sonno si è interrotto. Succede a tutti. Non guardare l\'ora... non ti serve.', 9],
     ['Resta sotto le coperte. Anche se non dormi, il corpo si sta riposando.', 11],
     ['Lascia sciogliere la mandibola. La lingua. Le spalle.', 12],
@@ -234,7 +234,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Cerca un punto dove fermarti... e siediti lì.', 20],
     ['Non devi addormentarti. Basta restare in questo posto, ancora un po\'.', 22],
     'Se dopo un po\' il sonno non arriva, alzati, tieni la luce bassa, fai una cosa tranquilla. Il sonno tornerà.'] },
-  's8-bosco': { voice: 'giulia', title: 'Il sentiero nel bosco', min: [6, 10, 15], lines: [
+  's8-bosco': { voice: 'giulia', title: 'Il sentiero nel bosco', lines: [
     'Mettiti sotto le coperte, e chiudi gli occhi. Stasera ti racconto una passeggiata.',
     ['Sei all\'inizio di un sentiero. È quasi sera, e la luce tra gli alberi è color miele.', 12],
     ['Cominci a camminare. Sotto i piedi la terra è morbida, coperta di foglie. Non c\'è nessuna fretta.', 14],
@@ -249,14 +249,14 @@ export const SCRIPTS: Record<string, Script> = {
     'Dormi bene.'] },
 
   /* ---------- lavoro ---------- */
-  'l1-micro': { voice: 'giulia', title: 'Micro pausa', min: [1, 2, 3], lines: [
+  'l1-micro': { voice: 'giulia', title: 'Micro pausa', lines: [
     'Stacca le mani da quello che stai facendo. Un momento solo... è tutto tuo.',
     ['Appoggia i piedi a terra, e lascia scendere le spalle. Di solito sono più in alto di quanto pensi.', 8],
     ['Inspira dal naso... e fai uscire l\'aria più lentamente.', 10],
     ['Guarda lontano, fuori dalla finestra, o in fondo alla stanza. Lascia riposare gli occhi.', 12],
     ['Ancora un respiro, tranquillo.', 9],
     'Ecco. Puoi ripartire... con un po\' più di spazio in testa.'] },
-  'l2-reset': { voice: 'giulia', title: 'Dopo una riunione difficile', min: [3, 4, 6], lines: [
+  'l2-reset': { voice: 'giulia', title: 'Dopo una riunione difficile', lines: [
     'È finita. Prima di passare alla prossima cosa, fermati qui un momento.',
     ['Dove la senti, quella riunione? Nelle spalle... nello stomaco... nei denti stretti?', 11],
     ['Dai un nome a quello che provi. Rabbia, delusione, imbarazzo. Non devi spiegarlo a nessuno.', 12],
@@ -265,7 +265,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Adesso chiediti: c\'è una cosa utile che posso fare, dopo quello che è successo? Se c\'è, scrivila in una riga.', 18],
     ['Se non c\'è, puoi lasciarla in quella stanza. Non deve venire con te.', 11],
     'Quello che è successo è un pezzo della giornata. Non è tutta la giornata. Quando vuoi, riparti.'] },
-  'l3-chiudere': { voice: 'livio', title: 'Staccare dal lavoro', min: [3, 5, 7], lines: [
+  'l3-chiudere': { voice: 'livio', title: 'Staccare dal lavoro', lines: [
     'Il lavoro, per oggi, può finire qui. Facciamolo finire bene.',
     ['Guarda cosa è rimasto aperto. Scrivi la prima cosa di domani, una sola, così stasera non devi ricordarla.', 20],
     ['Pensa a una cosa che oggi hai portato a termine. Anche piccola. Dille: fatto.', 13],
@@ -274,7 +274,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Immagina di toglierti il lavoro di dosso, come una giacca. Appendila fuori dalla porta. Domani sarà ancora lì.', 14],
     ['Adesso pensa alla tua serata. Che cosa ti farebbe stare bene? Una persona, un piatto caldo, un po\' di silenzio?', 16],
     'Vai. La serata è tua.'] },
-  'l5-spalle': { voice: 'livio', title: 'Spalle e collo', min: [3, 4, 5], lines: [
+  'l5-spalle': { voice: 'livio', title: 'Spalle e collo', lines: [
     'Puoi restare sulla sedia, dove sei. Per qualche minuto ci prendiamo cura delle spalle e del collo. Se qualcosa fa male, fermati.',
     ['Raddrizza la schiena, e porta le spalle su, verso le orecchie. Tieni.', 4, true],
     ['E lasciale cadere.', 8],
@@ -287,7 +287,7 @@ export const SCRIPTS: Record<string, Script> = {
     'Ecco. Se lavori al computer, controlla che lo schermo sia all\'altezza degli occhi. E tra un\'ora, alzati un momento.'] },
 
   /* ---------- gentilezza ---------- */
-  'g1-pausa-compassione': { voice: 'giulia', title: 'Un momento gentile per te', min: [3, 5, 8], lines: [
+  'g1-pausa-compassione': { voice: 'giulia', title: 'Un momento gentile per te', lines: [
     ['Ciao... Questo momento è tutto per te. Trova una posizione comoda, e se ti va, chiudi gli occhi.', 7],
     ['Appoggia una mano sul cuore. Senti il suo calore... e il petto che si muove piano sotto le dita.', 11],
     ['Ora pensa a qualcosa che in questi giorni ti pesa. Non la cosa più grande... una piccola, che puoi guardare senza fatica.', 12],
@@ -299,7 +299,7 @@ export const SCRIPTS: Record<string, Script> = {
     ['Inspira piano... e mentre l\'aria esce, lascia che le spalle scendano un po\'.', 12],
     ['Senti ancora la tua mano sul cuore. Puoi tornare qui ogni volta che ne hai bisogno.', 10],
     'Quando vuoi, muovi piano le dita... e riapri gli occhi. Hai fatto una cosa gentile per te.'] },
-  'g2-amorevole': { voice: 'giulia', title: 'Auguri gentili', min: [5, 9, 13], lines: [
+  'g2-amorevole': { voice: 'giulia', title: 'Auguri gentili', lines: [
     'Mettiti in una posizione comoda. Oggi faremo una cosa semplice: manderemo degli auguri. In silenzio, dentro di noi.',
     ['Comincia da qualcuno a cui è facile voler bene. Una persona, oppure un animale. Immaginalo davanti a te.', 13],
     ['Digli, senza voce: ti auguro di stare bene.', 11], ['Ti auguro di sentirti al sicuro.', 11], ['Ti auguro un po\' di pace.', 15],
@@ -312,7 +312,7 @@ export const SCRIPTS: Record<string, Script> = {
     'Senti com\'è il petto, adesso. E quando vuoi, riapri gli occhi.'] },
 
   /* ---------- concentrazione ---------- */
-  'f1-attenzione': { voice: 'livio', title: 'Allenare l\'attenzione', min: [4, 8, 12], lines: [
+  'f1-attenzione': { voice: 'livio', title: 'Allenare l\'attenzione', lines: [
     'Siediti con la schiena dritta. Oggi alleniamo l\'attenzione, come si allena un muscolo. Con pazienza.',
     'Scegli un punto solo. L\'aria che passa nel naso. Tutto il resto può restare sullo sfondo.',
     ['Conta i respiri, quando l\'aria esce. Da uno fino a dieci. Poi ricomincia da uno.', 24],

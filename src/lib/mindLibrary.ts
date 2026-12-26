@@ -28,13 +28,15 @@ export type NarrationPart = { kind: 'say'; text: string } | { kind: 'pause'; ms:
 
 const SPEAK_CPS = 14; // caratteri al secondo, a voce calma
 /**
- * Il copione per ascoltare un esercizio: Theia legge i passi guidati e lascia pause lunghe perché la durata dichiarata sia vera.
+ * Il copione per ascoltare un esercizio: Theia legge i passi guidati e lascia tra l'uno e l'altro uno spazio corto, con la musica sotto
+ * (niente vuoti lunghi): 15 secondi al massimo, 20 se c'è da muoversi o concentrarsi, 30 per i respiri a tempo.
  * I passi che chiedono di scrivere o scegliere non si leggono (si fanno con «Fai»), tranne i respiri, che hanno una pausa.
  */
 export function narrationPlan(ex: Exercise, open?: string): NarrationPart[] {
   const script = SCRIPTS[ex.id];
   const guided = script ? script.map((prompt) => ({ kind: 'info' as const, prompt })) : ex.steps.filter((s) => s.kind === 'info' || s.kind === 'breath');
   const parts: NarrationPart[] = [];
+  const active = ['movimento', 'focus'].includes(metaOf(ex.id).cat);
   if (open) parts.push({ kind: 'say', text: open }, { kind: 'pause', ms: 3000 });
   const total = Math.max(20, ex.minutes * 60);
   const speaking = guided.reduce((a, s) => a + s.prompt.length / SPEAK_CPS, 0) + (ex.closing.length / SPEAK_CPS);
@@ -43,7 +45,7 @@ export function narrationPlan(ex: Exercise, open?: string): NarrationPart[] {
   const wsum = weights.reduce((a, b) => a + b, 0) || 1;
   guided.forEach((s, i) => {
     parts.push({ kind: 'say', text: s.prompt });
-    parts.push({ kind: 'pause', ms: Math.round(Math.min(150, (free * weights[i]!) / wsum) * 1000) });
+    parts.push({ kind: 'pause', ms: Math.round(Math.min(s.kind === 'breath' ? 30 : active ? 20 : 15, (free * weights[i]!) / wsum) * 1000) });
   });
   parts.push({ kind: 'say', text: ex.closing });
   return parts;

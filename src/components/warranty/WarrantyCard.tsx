@@ -6,6 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { t as tl } from '@/i18n/core';
 import { Icon } from '@/lib/icons';
 import { openDocument } from '@/lib/openDoc';
+import { docOf } from '@/lib/warrantyDrive';
 import { coverage, durationLabel, expiryOf, legalExpiry, nextExpiry, productExpiry, progress, purchaseTitle, remaining, statusOf, type Purchase, type Status } from '@/lib/warranty';
 
 const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -59,7 +60,7 @@ export function WarrantyCard({ p, today, onEdit, onDelete }: { p: Purchase; toda
       })}
       {p.note ? <View style={{ marginTop: 12, padding: 10, borderRadius: 12, backgroundColor: th.chip }}><Body small bold muted>{tl('NOTE').toUpperCase()}</Body><Body small>{p.note}</Body></View> : null}
       <Row style={{ marginTop: 14, flexWrap: 'wrap' }}>
-        {p.pdf ? <Btn small icon="file" title="Fattura (PDF)" onPress={() => { void openDocument({ uri: p.pdf, name: `${purchaseTitle(p)}.pdf`, mime: 'application/pdf' }); }} /> : null}
+        {docOf(p) ? <Btn small icon="file" title="Apri il documento" onPress={() => { const d = docOf(p)!; void openDocument({ uri: d.uri, name: d.name }); }} /> : null}
         <Btn small ghost icon="edit" title="Modifica" onPress={onEdit} />
         <Btn small ghost danger icon="trash" title="" onPress={onDelete} />
       </Row>

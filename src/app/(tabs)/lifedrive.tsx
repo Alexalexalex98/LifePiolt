@@ -5,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, Share, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { Text } from '@/components/T';
 
 import { Body, Btn, Card, Empty, Input, Item, Link, Page, Pill, Row, Seg, Sheet, TabRow, XBtn } from '@/components/ui';
@@ -14,8 +14,11 @@ import { confirmDelete } from '@/lib/confirm';
 import { weekdayShortDate } from '@/lib/format';
 import { detectFileFolder, driveFolderColors, isPhoto, photoSource, useLife, type DriveFile } from '@/store/life';
 import { toast } from '@/store/toast';
-import { useApp } from '@/store/app';
-import { useChat } from '@/store/chat';
+import { ShareToChat } from '@/components/ShareToChat';
+import { WarrantyFolder } from '@/components/warranty/WarrantyFolder';
+import { alertT } from '@/lib/alert';
+import { shareOut } from '@/lib/fileOut';
+import { useWarranty } from '@/store/warranty';
 import { Icon } from '@/lib/icons';
 import { libraryPermission } from '@/lib/mediaPerm';
 import { DriveFilter } from '@/components/DriveFilter';
@@ -23,7 +26,7 @@ import { aiTagFile } from '@/lib/driveTagAi';
 import { guessTagFromName } from '@/lib/driveTag';
 import { ProjectFiles } from '@/components/ProjectFiles';
 
-const fileFolders = ['Documenti', 'Video', 'Ricevute', 'Bollette e fatture', 'Salute', 'Lavoro', 'Progetti', 'Altro'];
+const fileFolders = ['Garanzie', 'Documenti', 'Video', 'Ricevute', 'Bollette e fatture', 'Salute', 'Lavoro', 'Progetti', 'Altro'];
 const gradients: [string, string][] = [['#3a2a5c', '#171224'], ['#1f3b2c', '#131c17'], ['#3a2a1a', '#221a10'], ['#2a1f45', '#181128'], ['#1a2f3a', '#111c22'], ['#3a1f2c', '#22131a']];
 const sizeLabel = (bytes?: number) => (bytes == null ? '—' : bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
@@ -59,20 +62,6 @@ export default function LifeDrive() {
   const [upload, setUpload] = useState(false);
   const [name, setName] = useState('');
   const [shareTo, setShareTo] = useState<DriveFile | null>(null);
-  const [who, setWho] = useState('');
-  const me = useApp((s) => s.account.name);
-  const chats = useChat((s) => s.chats), last = useChat((s) => s.messages);
-  const targets = Object.values(chats).filter((c) => c.type !== 'club' && (c.name ?? '').toLowerCase().includes(who.trim().toLowerCase()))
-    .sort((a, b) => ((last[b.id]?.slice(-1)[0]?.ts) ?? 0) - ((last[a.id]?.slice(-1)[0]?.ts) ?? 0));
-  function sendTo(chatId: string, label: string) {
-    const f = shareTo; if (!f) return;
-    useChat.getState().send(chatId, me, { kind: 'file', media: { uri: f.uri ?? '', name: f.n, mime: isPhoto(f) ? 'image/jpeg' : undefined } });
-    setShareTo(null); setWho(''); toast(`«${f.n}» inviato a ${label}`);
-  }
-  function sendToNew() {
-    const n = who.trim(); if (!n) return;
-    sendTo(useChat.getState().ensureDm(n, me), n);
-  }
 
   const photos = drive.filter(isPhoto);
   const files = drive.filter((f) => !isPhoto(f));
@@ -90,11 +79,19 @@ export default function LifeDrive() {
   const counts: Record<string, number> = {};
   files.forEach((f) => { counts[f.folder] = (counts[f.folder] || 0) + 1; });
   const lq = q.toLowerCase();
+  const warranties = useWarranty((s) => s.items.length);
 
+  /** Se il documento è una garanzia lo si propone subito: da lì Theia legge oggetto e date e lo mette nella cartella giusta. */
+  async function recognise(id: string, byName: string | null) {
+    const tag = byName === 'Garanzie' ? byName : await aiTagFile(id, false);
+    if (tag === 'Garanzie') alertT('Sembra una garanzia', 'Vuoi che legga cosa è in garanzia e quando scade, e la metta nella cartella Garanzie?', [{ text: 'No, grazie', style: 'cancel' }, { text: 'Sì, leggila', onPress: () => go('warranties', { file: id, t: String(Date.now()) }) }]);
+  }
   function put(n: string, size: string, uri?: string) {
     const f = detectFileFolder(n);
-    addFile({ n, s: size, folder: f, date: weekdayShortDate(), uri, tag: guessTagFromName(n) ?? 'Caricate da te' });
+    const id = `d${Date.now().toString(36)}`; const tag = guessTagFromName(n);
+    addFile({ id, n, s: size, folder: f, date: weekdayShortDate(), uri, tag: tag ?? 'Caricate da te' });
     setUpload(false);
+    if (uri) void recognise(id, tag);
     toast(`Aggiunto e raccolto in "${f}" dall'AI`);
   }
   async function pickFile() {
@@ -110,10 +107,11 @@ export default function LifeDrive() {
       const r = await ImagePicker.launchImageLibraryAsync({ preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible, mediaTypes: ['images'], quality: 0.8 });
       if (!r.canceled && r.assets[0]) {
         const a = r.assets[0];
-        const n = a.fileName ?? `Foto ${weekdayShortDate().replace('/', '-')}.jpg`;
-        addFile({ n, s: sizeLabel(a.fileSize), folder: 'Foto', date: weekdayShortDate(), uri: a.uri, tag: 'Caricate da te' });
+        const id = `d${Date.now().toString(36)}`; const n = a.fileName ?? `Foto ${weekdayShortDate().replace('/', '-')}.jpg`;
+        addFile({ id, n, s: sizeLabel(a.fileSize), folder: 'Foto', date: weekdayShortDate(), uri: a.uri, tag: 'Caricate da te' });
         setUpload(false);
         toast('Foto aggiunta');
+        void recognise(id, guessTagFromName(n));
       }
     } catch { toast('Impossibile aprire le foto'); }
   }
@@ -140,9 +138,9 @@ export default function LifeDrive() {
         })()
       ) : (
         <>
-          <DriveFilter label="Cartella" value={folder} onChange={setFolder} items={[{ id: 'Tutti', count: files.length }, ...Object.keys(counts).sort((a, b) => counts[b]! - counts[a]!).map((c) => ({ id: c, count: counts[c]! }))]} />
-          {Object.keys(fileTags).length > 1 ? <DriveFilter label="Contenuto" value={activeFtag} onChange={setFtag} items={[{ id: 'Tutti', count: files.length }, ...Object.keys(fileTags).sort((a, b) => fileTags[b]! - fileTags[a]!).map((c) => ({ id: c, count: fileTags[c]! }))]} /> : null}
-          {folder === 'Progetti' ? <Card><ProjectFiles files={files.filter((f) => f.folder === 'Progetti' && f.n.toLowerCase().includes(lq))} onOpen={setPreview} onDelete={askDel} /></Card> : <Card>
+          <DriveFilter label="Cartella" value={folder} onChange={setFolder} items={[{ id: 'Tutti', count: files.length }, { id: 'Garanzie', count: Math.max(counts.Garanzie ?? 0, warranties) }, ...Object.keys(counts).filter((c) => c !== 'Garanzie').sort((a, b) => counts[b]! - counts[a]!).map((c) => ({ id: c, count: counts[c]! }))]} />
+          {folder !== 'Garanzie' && Object.keys(fileTags).length > 1 ? <DriveFilter label="Contenuto" value={activeFtag} onChange={setFtag} items={[{ id: 'Tutti', count: files.length }, ...Object.keys(fileTags).sort((a, b) => fileTags[b]! - fileTags[a]!).map((c) => ({ id: c, count: fileTags[c]! }))]} /> : null}
+          {folder === 'Garanzie' ? <WarrantyFolder q={lq} /> : folder === 'Progetti' ? <Card><ProjectFiles files={files.filter((f) => f.folder === 'Progetti' && f.n.toLowerCase().includes(lq))} onOpen={setPreview} onDelete={askDel} /></Card> : <Card>
             {(() => {
               const list = files.filter((f) => (folder === 'Tutti' || f.folder === folder) && (activeFtag === 'Tutti' || tagOf(f) === activeFtag) && f.n.toLowerCase().includes(lq));
               if (!list.length) return <Empty text="Nessun file trovato." />;
@@ -184,26 +182,16 @@ export default function LifeDrive() {
             <Btn small ghost style={{ marginTop: 10 }} icon="sparkle" disabled={tagging} title={tagging ? 'Guardo cos\'è…' : 'Analizza e tagga'} onPress={async () => { const p = preview; setTagging(true); const g = await aiTagFile(p.id, true); setTagging(false); if (g) { setPreview({ ...p, tag: g, tagChecked: true }); toast(`Tag: ${g}`); } else toast('Non sono riuscito a capire cos\'è: lo lascio com\'è.'); }} />
             <Btn small style={{ marginTop: 14 }} icon="eye" title="Apri e leggi" onPress={() => { const p = preview; setPreview(null); void openDocument({ uri: p.uri, name: p.n, mime: isPhoto(p) ? 'image/jpeg' : undefined }); }} />
             <Btn small style={{ marginTop: 8 }} icon="send" title="Condividi con una persona" onPress={() => { const p = preview; setPreview(null); setShareTo(p); }} />
-            <Btn small ghost style={{ marginTop: 8 }} title="Condividi con altre app" onPress={() => Share.share({ message: `File: ${preview.n}`, url: preview.uri })} />
+            <Btn small ghost style={{ marginTop: 8 }} title="Condividi con altre app" onPress={() => { if (preview.uri) void shareOut(preview.uri, preview.n); }} />
             <Btn small ghost style={{ marginTop: 8 }} title="Elimina" onPress={() => { const p = preview; setPreview(null); askDel(p); }} />
           </>
         )}
       </Sheet>
-      <Sheet visible={!!shareTo} title={`Condividi «${shareTo?.n ?? ''}»`} onClose={() => { setShareTo(null); setWho(''); }}>
-        <Body small muted style={{ marginBottom: 8 }}>Scegli la chat a cui mandare il file, oppure scrivi il nome di una persona.</Body>
-        <Input placeholder="Cerca o scrivi un nome…" value={who} onChangeText={setWho} />
-        <Card>
-          {targets.length === 0 ? <Body small muted>Nessuna chat trovata.</Body> : targets.slice(0, 12).map((c, i) => (
-            <Item key={c.id} last={i === Math.min(targets.length, 12) - 1} onPress={() => sendTo(c.id, c.name ?? 'chat')}>
-              <Row><Body style={{ flex: 1 }}>{c.name}</Body><Body small muted>{c.type === 'group' ? 'Gruppo' : 'Chat'}</Body></Row>
-            </Item>
-          ))}
-        </Card>
-        {who.trim() && !targets.some((c) => (c.name ?? '').toLowerCase() === who.trim().toLowerCase()) ? <Btn style={{ marginTop: 10 }} title={`Invia a ${who.trim()}`} onPress={sendToNew} /> : null}
-      </Sheet>
+      <ShareToChat file={shareTo ? { uri: shareTo.uri, name: shareTo.n, image: isPhoto(shareTo) } : null} onClose={() => setShareTo(null)} />
       <Sheet visible={upload} title="Aggiungi file o foto" onClose={() => setUpload(false)}>
         <View style={{ gap: 8 }}>
-          <Btn title="Scegli un file" onPress={pickFile} />
+          <Btn icon="shield" title="Scontrino o garanzia" onPress={() => { setUpload(false); go('warranties', { add: '1', t: String(Date.now()) }); }} />
+          <Btn ghost title="Scegli un file" onPress={pickFile} />
           <Btn ghost title="Scegli una foto" onPress={pickPhoto} />
         </View>
         <Body small muted style={{ marginTop: 14, marginBottom: 6 }}>Oppure aggiungi solo il nome: l'AI lo mette nella cartella giusta.</Body>

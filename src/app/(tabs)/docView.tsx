@@ -1,17 +1,28 @@
 import { useLocalSearchParams } from 'expo-router';
-import { Share, View } from 'react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
 
 import { DocView } from '@/components/doc/DocView';
+import { ShareToChat } from '@/components/ShareToChat';
 import { Btn, Page } from '@/components/ui';
+import { livePhoto } from '@/lib/driveSave';
+import { printFile, saveFile, shareOut } from '@/lib/fileOut';
 
-/** Visualizzatore di documenti: PDF e immagini si leggono qui, senza uscire dall'app. */
+/** Visualizzatore di documenti: PDF e immagini si leggono qui, si mandano in chat, si stampano, si salvano o si danno ad altre app. */
 export default function DocViewPage() {
   const p = useLocalSearchParams<{ uri?: string; name?: string }>();
-  const uri = String(p.uri ?? ''), name = String(p.name ?? 'Documento');
+  const raw = String(p.uri ?? ''), uri = livePhoto(raw) ?? raw, name = String(p.name ?? 'Documento');
+  const [send, setSend] = useState(false);
   return (
     <Page id="docView" back title={name} scroll={false}>
       <View style={{ flex: 1, borderRadius: 16, overflow: 'hidden', backgroundColor: '#0b0e14' }}>{uri ? <DocView uri={uri} name={name} /> : null}</View>
-      <Btn small ghost style={{ marginTop: 10 }} icon="share" title="Condividi con altre app" onPress={() => Share.share({ message: name, url: uri })} />
+      <Btn style={{ marginTop: 10 }} icon="send" title="Manda a una persona su LifePilot" onPress={() => setSend(true)} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+        <Btn small ghost title="Stampa" onPress={() => { void printFile(uri, name); }} />
+        <Btn small ghost title="Salva sul telefono" onPress={() => { void saveFile(uri, name); }} />
+        <Btn small ghost icon="share" title="Altre app" onPress={() => { void shareOut(uri, name); }} />
+      </View>
+      <ShareToChat file={send ? { uri, name, image: /\.(jpe?g|png|heic|webp)$/i.test(name) } : null} onClose={() => setSend(false)} />
     </Page>
   );
 }

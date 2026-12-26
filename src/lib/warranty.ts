@@ -18,7 +18,7 @@ export const validDay = (s: unknown): s is string => typeof s === 'string' && /^
 export type Insurance = { name: string; by?: string; cost?: number; kind: 'furto' | 'danni' | 'furto e danni' | 'altro'; months?: number; text?: string };
 export const INSURANCE_KINDS: Insurance['kind'][] = ['furto', 'danni', 'furto e danni', 'altro'];
 export type WProduct = { id: string; name: string; brand?: string; model?: string; serial?: string; price?: number; months: number; legal?: number; ext?: { by?: string; name?: string; cost?: number }; /** assicurazione trovata sullo scontrino: è un'altra cosa rispetto alla garanzia */ ins?: Insurance; assumed?: boolean; note?: string };
-export type Purchase = { id: string; store: string; date: string; currency: 'EUR' | 'CHF'; total?: number; products: WProduct[]; pdf?: string; pages: string[]; source: 'scan' | 'foto' | 'file' | 'manuale'; createdAt: string; note?: string };
+export type Purchase = { id: string; store: string; date: string; currency: 'EUR' | 'CHF'; total?: number; products: WProduct[]; pdf?: string; pages: string[]; source: 'scan' | 'foto' | 'file' | 'manuale'; createdAt: string; note?: string; /** nome del documento in LifeDrive, scelto da te o preso dal prodotto */ file?: string };
 export const expiryOf = (date: string, months: number): string => addMonths(date, months);
 /** La garanzia divisa: la parte di legge e l'estensione, con le due scadenze. */
 export function coverage(x: Pick<WProduct, 'months' | 'legal' | 'ext'>): { legal: number; extra: number; total: number; extended: boolean; by?: string } {
@@ -53,6 +53,16 @@ export function purchaseTitle(p: Pick<Purchase, 'products' | 'store'>): string {
   if (!names.length) return p.store || 'Acquisto';
   return names.length === 1 ? names[0]! : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
 }
+/** Un nome di file pulito: niente segni che danno fastidio ai telefoni e ai computer. */
+export const cleanName = (s: string): string => s.trim().replace(/[\\/:*?"<>|\n\r\t]+/g, ' ').replace(/\.pdf$/i, '').replace(/\s+/g, ' ').trim().slice(0, 70).trim();
+/** I nomi proposti per il documento: tutti i prodotti insieme, poi ognuno da solo. */
+export function nameChoices(products: Pick<WProduct, 'name'>[]): string[] {
+  const n = products.map((x) => cleanName(x.name)).filter(Boolean);
+  return [...new Set([cleanName(n.length > 1 ? `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}` : n[0] ?? ''), ...n])].filter(Boolean);
+}
+export const WARRANTY_FOLDER = 'Garanzie';
+export const docName = (p: Pick<Purchase, 'products' | 'store' | 'file'>): string => `${cleanName(p.file ?? '') || cleanName(purchaseTitle(p)) || 'Garanzia'}.pdf`;
+
 export const productExpiry = (p: Pick<Purchase, 'date'>, x: Pick<WProduct, 'months'>): string => expiryOf(p.date, x.months);
 /** La prima scadenza tra i prodotti ancora coperti (o l'ultima già passata). */
 export function nextExpiry(p: Purchase, today: string): string {

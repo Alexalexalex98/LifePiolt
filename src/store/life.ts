@@ -35,12 +35,13 @@ const freshTrash = (l: TrashItem[]) => l.filter((x) => Date.now() - x.at < TRASH
 export type ChatMsg = { who: 'me' | 'ai'; text: string };
 
 export const driveFolders = ['Documenti', 'Ricevute', 'Salute', 'Foto', 'Lavoro', 'Altro'];
-export const driveFolderColors: Record<string, string> = { Documenti: '#7bb8e0', Ricevute: '#e0c97b', Salute: '#ff9d9d', Foto: '#b96bff', Video: '#6ec9dd', Progetti: '#6bd0c0', Lavoro: '#7be0b0', 'Bollette e fatture': '#e0b97b', Altro: '#8e98a8' };
+export const driveFolderColors: Record<string, string> = { Documenti: '#7bb8e0', Ricevute: '#e0c97b', Garanzie: '#22c55e', Salute: '#ff9d9d', Foto: '#b96bff', Video: '#6ec9dd', Progetti: '#6bd0c0', Lavoro: '#7be0b0', 'Bollette e fatture': '#e0b97b', Altro: '#8e98a8' };
 
 export function detectFileFolder(name: string): string {
   const low = name.toLowerCase();
   if (/\.(jpg|jpeg|png|heic|gif)$/.test(low)) return 'Foto';
   if (/contratto|locazione|affitto|accordo|documento|id[a-z]?\b/.test(low)) return 'Documenti';
+  if (/garanzi[ae]|warranty/.test(low)) return 'Garanzie';
   if (/ricevuta|fattura|scontrino/.test(low)) return 'Ricevute';
   if (/referto|analisi|esame|medic|cassa malati/.test(low)) return 'Salute';
   if (/lavoro|stipendio|busta paga|ufficio|colloquio/.test(low)) return 'Lavoro';

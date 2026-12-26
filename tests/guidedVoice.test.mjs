@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { SCRIPTS } from '../src/lib/guideScripts.ts';
+import { VARIANTS } from '../src/lib/guideVariants.ts';
 import { GUIDE_SEC } from '../src/lib/mindGuideSec.ts';
-import { LENGTHS, PROGRAMS, SESSION_BY_ID, atLength, sessionSeconds } from '../src/lib/mindSessions.ts';
+import { BEDS, TRACKS, VOICE_LUFS, bedFor } from '../src/lib/mindBeds.ts';
+import { LENGTHS, PROGRAMS, SESSIONS, SESSION_BY_ID, atLength, sessionSeconds } from '../src/lib/mindSessions.ts';
 
 const say = (l) => (typeof l === 'string' ? l : l[0]);
 test('28 esercizi, ogni frase ha la sua registrazione', () => {
@@ -25,22 +27,38 @@ test('il ritmo di ogni registrazione corrisponde alla lunghezza della frase (tag
     const r = say(l).length / GUIDE_SEC[id][i]; assert.ok(r > 5 && r < 22, `${id}-${i + 1}: ${r.toFixed(1)} caratteri al secondo`);
   });
 });
-test('breve, normale e lunga durano davvero quanto scritto e dicono le stesse frasi', () => {
-  for (const id of Object.keys(SCRIPTS)) {
-    const s = SESSION_BY_ID[id]; assert.ok(s?.voice && s.lengths, id);
-    const base = s.beats.filter((b) => b.say).map((b) => b.say).join('|');
-    LENGTHS.forEach((len, i) => {
-      const x = atLength(s, len);
-      assert.ok(Math.abs(sessionSeconds(x) - s.lengths[i] * 60) < 12, `${id} ${len}: ${sessionSeconds(x)} s invece di ${s.lengths[i] * 60}`);
-      assert.equal(x.beats.filter((b) => b.say).map((b) => b.say).join('|'), base);
-      x.beats.filter((b) => b.pause != null && !b.hold).forEach((b) => assert.ok(b.pause >= 1 && b.pause <= 180, `${id} ${len}: pausa ${b.pause}`));
-      assert.deepEqual(atLength(x, 'normale').beats.map((b) => b.pause != null), s.beats.map((b) => b.pause != null));
-    });
+test('breve dice meno, lunga racconta di più: cambiano le frasi, non le pause', () => {
+  const words = (s, len) => atLength(s, len).beats.filter((b) => b.say).map((b) => b.say);
+  assert.deepEqual(Object.keys(VARIANTS).sort(), Object.keys(SCRIPTS).sort());
+  const used = {};
+  for (const [id, sc] of Object.entries(SCRIPTS)) {
+    const s = SESSION_BY_ID[id]; const own = sc.lines.map(say); const [b, n, l] = LENGTHS.map((x) => words(s, x));
+    assert.deepEqual(n, own, id);
+    assert.ok(b.length <= n.length * 0.8 && b.length >= 4 && l.length >= n.length + 3, `${id}: ${b.length}/${n.length}/${l.length}`);
+    assert.ok(b.every((x) => own.includes(x)), id); assert.deepEqual(l.filter((x) => own.includes(x)), own, `${id}: la lunga tiene tutto il copione, in ordine`);
+    for (const x of [b, l]) { assert.equal(new Set(x).size, x.length, `${id}: frase detta due volte`); assert.equal(x[0], own[0]); assert.ok(own.slice(-2).includes(x.at(-1)), `${id}: manca il saluto finale`); }
+    const from = {};
+    for (const r of VARIANTS[id].lunga) if (typeof r === 'string') { const f = r.split(':')[0]; assert.equal(SCRIPTS[f].voice, sc.voice, `${id}: voce diversa in ${r}`); from[f] = (from[f] ?? 0) + 1; used[r] = (used[r] ?? 0) + 1; }
+    assert.ok(Math.max(...Object.values(from)) <= 4, `${id}: troppe frasi dallo stesso esercizio`);
+    assert.ok((l.length - own.length) / l.length <= 0.41, `${id}: troppe frasi prese da fuori`);
+    LENGTHS.forEach((len, i) => { const x = atLength(s, len); assert.equal(sessionSeconds(x), s.lengths[i], `${id} ${len}`); x.beats.forEach((q) => assert.ok(q.say || (q.pause >= 3 && q.pause <= 20), `${id} ${len}: ${q.pause}`)); });
   }
+  assert.ok(Math.max(...Object.values(used)) <= 5, JSON.stringify(Object.entries(used).filter(([, v]) => v > 5)));
 });
-test('i muscoli restano contratti sempre lo stesso tempo, anche nella versione lunga', () => {
-  const holds = (len) => atLength(SESSION_BY_ID['a5-pmr'], len).beats.filter((b) => b.hold).map((b) => b.pause);
-  assert.deepEqual(holds('breve'), holds('lunga')); assert.ok(holds('lunga').filter((p) => p === 5).length === 7);
+test('nessun esercizio senza sottofondo: musica propria, partenza prima della voce, volume che si sente ma sotto la voce', () => {
+  for (const s of SESSIONS) {
+    assert.ok(BEDS[s.id], `${s.id} senza musica`); assert.ok(!BEDS[s.id][0].startsWith('natura'), s.id);
+    assert.ok(s.beats[0].pause >= 2, s.id);
+    for (const l of bedFor(s)) {
+      assert.ok(fs.existsSync(`assets/sounds/${l.id}.mp3`), l.id); assert.ok(l.to - l.from > 40, l.id);
+      const db = (v) => 20 * Math.log10(v) + TRACKS[l.id].lufs - VOICE_LUFS;
+      assert.ok(db(l.under) <= -15 && db(l.between) > db(l.under) + 3 && db(l.between) >= -26, `${s.id} ${l.id}: ${db(l.under).toFixed(0)} / ${db(l.between).toFixed(0)}`);
+    }
+  }
+  for (const p of PROGRAMS) p.sessions.slice(1).forEach((id, i) => assert.notEqual(BEDS[id][0], BEDS[p.sessions[i]][0], `${p.id}: ${id} ha la stessa musica di quello prima`));
+});
+test('dopo ogni «stringi» arriva sempre il «lascia andare», in tutte e tre le durate', () => {
+  for (const id of ['a5-pmr', 'a8-rabbia', 'l5-spalle']) for (const len of LENGTHS) { const b = atLength(SESSION_BY_ID[id], len).beats; b.forEach((x, i) => { if (x.hold) { assert.ok(x.pause <= 5); assert.match(b[i + 1].say, /lasci|apri/i, `${id} ${len}: ${b[i + 1].say}`); } }); }
 });
 test('tutti e 28 si trovano in un programma, senza ripetizioni', () => {
   const listed = PROGRAMS.flatMap((p) => p.sessions);

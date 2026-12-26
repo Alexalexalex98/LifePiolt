@@ -6,15 +6,16 @@
  */
 import type { VoiceStyle } from './mindLibrary.ts';
 import { GUIDE_SEC } from './mindGuideSec.ts';
+import { VARIANTS, type Ref } from './guideVariants.ts';
 import { SCRIPTS } from './guideScripts.ts';
 
-export type Beat = { say?: string; pause?: number; /** durata vera della registrazione, in secondi */ sec?: number; /** silenzio che non si allunga */ hold?: boolean };
-/** Quanto dura: cambia solo il silenzio tra una frase e l'altra. */
+export type Beat = { say?: string; pause?: number; /** durata vera della registrazione, in secondi */ sec?: number; /** silenzio che non si allunga */ hold?: boolean; };
+/** Quanto si racconta: cambiano le frasi (vedi guideVariants.ts), non le pause. */
 export type Length = 'breve' | 'normale' | 'lunga';
 export const LENGTHS: Length[] = ['breve', 'normale', 'lunga'];
 export type Pace = { in: number; hold1?: number; out: number; hold2?: number };
 export type Kind = 'respiro' | 'corpo' | 'mente' | 'sonno' | 'cuore' | 'lavoro' | 'focus';
-export type Session = { id: string; title: string; minutes: number; kind: Kind; style: VoiceStyle; /** ritmo del cerchio che respira */ pace?: Pace; beats: Beat[]; why: string; ambient?: 'natura' | 'musica' | 'meditazione' | 'rumori'; /** voce registrata; senza, la sessione si legge */ voice?: 'giulia' | 'livio'; /** minuti di breve, normale, lunga */ lengths?: [number, number, number] };
+export type Session = { id: string; title: string; minutes: number; kind: Kind; style: VoiceStyle; /** ritmo del cerchio che respira */ pace?: Pace; beats: Beat[]; why: string; ambient?: 'natura' | 'musica' | 'meditazione' | 'rumori'; /** voce registrata; senza, la sessione si legge */ voice?: 'giulia' | 'livio'; /** secondi di breve, normale, lunga */ lengths?: [number, number, number] };
 export type Program = { id: string; title: string; subtitle: string; color: string; level: 'Base' | 'Intermedio'; sessions: string[]; basedOn: string[] };
 
 const CPS = 13.5; // caratteri al secondo della voce, calma
@@ -113,7 +114,7 @@ const BASE: Session[] = [
   breathing({ id: 'l1-micro', title: 'Micro pausa di un minuto', minutes: 2, pace: { in: 4, out: 6 }, kind: 'lavoro', why: 'Anche una pausa breve interrompe il pilota automatico e abbassa la tensione.', intro: ['Fermati e stacca le mani dalla tastiera. Appoggia i piedi a terra.'], cues: ['Inspira dal naso, ed espira più a lungo.', 'Lascia cadere le spalle.'], outro: ['Torna a quello che stavi facendo, con un po\' più di spazio.'] }),
   scripted({ id: 'l2-reset', title: 'Dopo una riunione difficile', minutes: 4, kind: 'lavoro', why: 'Un breve reset aiuta a non portarsi addosso la tensione.', lines: ['Fermati un momento. Nota cosa senti nel corpo: spalle, stomaco, mandibola.', 'Dai un nome a quello che c\'è: rabbia, fastidio, preoccupazione. Non devi giustificarlo.', 'Fai tre respiri lenti, con l\'espirazione lunga.', 'Chiediti: c\'è qualcosa che posso fare ora, anche piccolo? Se sì, annotalo. Se no, lascialo qui.', 'Ora riparti dal prossimo compito.'] }),
   scripted({ id: 'l3-chiudere', title: 'Staccare dal lavoro', minutes: 5, kind: 'lavoro', why: 'Un rito di chiusura aiuta a staccare mentalmente dal lavoro (psychological detachment).', lines: ['Chiudi quello che hai aperto. Scrivi la prima cosa da fare domani, così non la porti a casa in testa.', 'Fai un respiro lento e scuoti le mani.', 'Immagina di appendere il lavoro a una gruccia, fuori dalla porta.', 'Ora sei fuori dal lavoro. Pensa a cosa ti fa stare bene stasera.'] }),
-  scripted({ id: 'l4-camminata', title: 'Camminata di pausa', minutes: 8, kind: 'lavoro', style: 'vivace', ambient: 'natura', why: 'Una breve camminata con attenzione riduce tensione e affaticamento mentale.', lines: ['Esci, anche solo per otto minuti. Lascia il telefono in tasca.', 'Cammina a passo normale e nota il contatto dei piedi, l\'aria sul viso, i suoni.', 'Se la mente torna al lavoro, riportala ai passi, senza rimproverarti.', 'Guarda lontano, ogni tanto: aiuta gli occhi.', 'Rientra con un respiro profondo.'] }),
+  scripted({ id: 'l4-camminata', title: 'Camminata di pausa', minutes: 8, kind: 'lavoro', style: 'vivace', ambient: 'natura', why: 'Una breve camminata con attenzione riduce tensione e affaticamento mentale.', lines: ['Esci, anche solo per qualche minuto. Lascia il telefono in tasca.', 'Cammina a passo normale e nota il contatto dei piedi, l\'aria sul viso, i suoni.', 'Se la mente torna al lavoro, riportala ai passi, senza rimproverarti.', 'Guarda lontano, ogni tanto: aiuta gli occhi.', 'Rientra con un respiro profondo.'] }),
 
   /* ---- Gentilezza e gratitudine ---- */
   scripted({ id: 'g1-pausa-compassione', title: 'Pausa di auto-compassione', minutes: 6, kind: 'cuore', style: 'calda', why: 'La pausa di auto-compassione (Neff & Germer) ha tre momenti: attenzione, umanità condivisa, gentilezza.', lines: [
@@ -140,22 +141,50 @@ const NEW: Omit<Session, 'title' | 'minutes' | 'beats'>[] = [
   { id: 's8-bosco', kind: 'sonno', style: 'sonno', ambient: 'natura', why: 'Una storia lenta dà alla mente un posto tranquillo dove stare, invece dei pensieri della giornata.' },
   { id: 'l5-spalle', kind: 'corpo', style: 'calma', ambient: 'natura', why: 'Una pausa per la parte del corpo che si irrigidisce di più quando si sta seduti a lungo.' },
 ];
-function guided(meta: Omit<Session, 'title' | 'minutes' | 'beats'>): Session {
-  const sc = SCRIPTS[meta.id]!; const sec = GUIDE_SEC[meta.id] ?? [];
-  const beats: Beat[] = sc.lines.flatMap((l, i): Beat[] => {
-    const [say, pause, fisso] = typeof l === 'string' ? [l, 5, undefined] : l;
-    const last = i === sc.lines.length - 1; // alla fine un silenzio fisso, più lungo per il sonno: il sottofondo non si spegne di colpo
-    return [{ say, sec: sec[i] }, last ? { pause: meta.kind === 'sonno' ? 20 : 4, hold: true } : { pause, ...(fisso ? { hold: true } : {}) }];
-  });
-  return { ...meta, title: sc.title, voice: sc.voice, lengths: sc.min, minutes: sc.min[1], beats: fit(beats, sc.min[1]) };
-}
-export const SESSIONS: Session[] = [...BASE.map((s) => (SCRIPTS[s.id] ? guided(s) : s)), ...NEW.map(guided)];
+/**
+ * Lo spazio tra due frasi, in secondi. Le pause ci devono essere, ma mai lunghissime (regola di Alex), e sotto c'è sempre la musica.
+ * Uguale nelle tre durate: 4-5 secondi mentre si racconta, circa 10 dopo un invito («senti il respiro»), fino a 18 dove si resta un po'.
+ * Le eccezioni sono i passaggi in cui si scrive o si cammina, dove il tempo serve a fare la cosa.
+ */
+export const gap = (raw: number): number => Math.round(Math.min(18, 4 + (Math.max(5, raw) - 5) * 0.6) * 10) / 10;
+const secs = (beats: Beat[]): number => Math.round(beats.reduce((a, b) => a + talk(b) + (b.pause ?? 0), 0));
+const minutesOf = (beats: Beat[]): number => Math.round(secs(beats) / 6) / 10;
 
-/** La stessa sessione più breve o più lunga: le frasi restano, cambia il silenzio. */
+/** Le frasi da dire: le proprie (numero) o quelle di un altro esercizio con la stessa voce ('id:n'), tutte già registrate. */
+function told(id: string, len: Length, kind: Kind): Beat[] {
+  const refs: Ref[] = len === 'normale' ? SCRIPTS[id]!.lines.map((_, i) => i + 1) : VARIANTS[id]![len];
+  const said = refs.flatMap((r, i): Beat[] => {
+    const [from, n] = typeof r === 'number' ? [id, r] : [r.split(':')[0]!, Number(r.split(':')[1])];
+    const l = SCRIPTS[from]!.lines[n - 1]!; const [say, pause, fisso] = typeof l === 'string' ? [l, 5, undefined] : l;
+    const last = i === refs.length - 1; // alla fine la musica resta ancora un po' e sfuma, più a lungo per il sonno
+    return [{ say, sec: GUIDE_SEC[from]?.[n - 1] }, last ? { pause: kind === 'sonno' ? 20 : 8 } : fisso ? { pause, hold: true } : { pause: gap(pause) }];
+  });
+  return [{ pause: 3 }, ...said]; // prima la musica, poi la voce
+}
+function guided(meta: Omit<Session, 'title' | 'minutes' | 'beats'>): Session {
+  const sc = SCRIPTS[meta.id]!; const beats = told(meta.id, 'normale', meta.kind);
+  return { ...meta, title: sc.title, voice: sc.voice, lengths: LENGTHS.map((l) => secs(told(meta.id, l, meta.kind))) as [number, number, number], minutes: minutesOf(beats), beats };
+}
+/** Gli esercizi non ancora registrati: stesso principio, spazi corti. Più lunghi solo dove c'è da camminare, scrivere o assaggiare. */
+const GAP: Record<string, number> = { 'm4-cammino': 18, 'l4-camminata': 20, 'm6-mangiare': 12, 'g3-tre-cose': 25, 'g4-lettera': 30, 's7-regole': 4 };
+function read(s: Session): Session {
+  const g = GAP[s.id] ?? 10;
+  const beats: Beat[] = [{ pause: 3 }, ...s.beats.map((b) => (b.pause != null ? { pause: Math.min(b.pause, g) } : b))];
+  return { ...s, beats, minutes: minutesOf(beats) };
+}
+export const SESSIONS: Session[] = [...BASE.map((s) => (SCRIPTS[s.id] ? guided(s) : read(s))), ...NEW.map(guided)];
+
+/** La stessa sessione raccontata con meno frasi, o con di più. */
 export function atLength(s: Session, len: Length): Session {
   if (!s.lengths) return s;
-  const minutes = s.lengths[LENGTHS.indexOf(len)]!;
-  return { ...s, minutes, beats: fit(s.beats, minutes) };
+  const beats = told(s.id, len, s.kind);
+  return { ...s, minutes: minutesOf(beats), beats };
+}
+/** Per l'elenco: «2 min», «2-3 min». */
+export function durationLabel(s: Session): string {
+  if (!s.lengths) return `${Math.max(1, Math.round(s.minutes))} min`;
+  const [a, b] = [Math.max(1, Math.round(s.lengths[0] / 60)), Math.max(1, Math.round(s.lengths[2] / 60))];
+  return a === b ? `${a} min` : `${a}-${b} min`;
 }
 
 export const SESSION_BY_ID: Record<string, Session> = Object.fromEntries(SESSIONS.map((s) => [s.id, s]));

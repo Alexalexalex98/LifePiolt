@@ -6,7 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { t as tl } from '@/i18n/core';
 import { formatMoney } from '@/i18n/format';
 import { monthNames } from '@/lib/format';
-import { fromFile, fromPhoto, scanDocument, type Captured } from '@/lib/warrantyScan';
+import { fromFile, fromPhoto, whole, scanDocument, type Captured } from '@/lib/warrantyScan';
 
 export const eur = (n: number, currency: 'EUR' | 'CHF' = 'EUR') => formatMoney(n, { decimals: 2, currency });
 export const WD = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
@@ -45,9 +45,9 @@ export function CaptureSheet({ visible, title, onClose, onCaptured, onManual }: 
     <Sheet visible={visible} title={title} onClose={onClose}>
       <View style={{ gap: 8 }}>
         <Btn icon="camera" title="Scansiona" onPress={() => go(scanDocument)} />
-        <Btn ghost icon="camera" title="Scatta una foto" onPress={() => go(() => fromPhoto('camera'))} />
-        <Btn ghost icon="image" title="Scegli dalla galleria" onPress={() => go(() => fromPhoto('gallery'))} />
-        <Btn ghost icon="file" title="Scegli un PDF o un file" onPress={() => go(fromFile)} />
+        <Btn ghost icon="camera" title="Scatta una foto" onPress={() => go(() => whole(fromPhoto('camera')))} />
+        <Btn ghost icon="image" title="Scegli dalla galleria" onPress={() => go(() => whole(fromPhoto('gallery')))} />
+        <Btn ghost icon="file" title="Scegli un PDF o un file" onPress={() => go(() => whole(fromFile()))} />
         {onManual ? <Btn ghost icon="edit" title="Inserisci a mano" onPress={() => { onClose(); onManual(); }} /> : null}
       </View>
       <Body small muted style={{ marginTop: 10 }}>{tl('Theia legge il documento solo con il tuo permesso. Controlla sempre i numeri prima di salvare: li puoi correggere.')}</Body>

@@ -14,7 +14,7 @@ test('dal nome del file', () => {
   assert.equal(guessTagFromName('Bolletta luce.pdf'), 'Bollette');
   assert.equal(guessTagFromName('assicurazione auto.pdf'), 'Documenti');
   assert.equal(guessTagFromName('Polizza casa.pdf'), 'Documenti');
-  assert.equal(guessTagFromName('garanzia lavatrice.pdf'), 'Documenti');
+  assert.equal(guessTagFromName('garanzia lavatrice.pdf'), 'Garanzie');
   assert.equal(guessTagFromName('IMG_1234.jpg'), null);
 });
 test('dalla risposta dell\'AI', () => {

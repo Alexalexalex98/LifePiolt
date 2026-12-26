@@ -11,7 +11,8 @@ import { t as tl } from '@/i18n/core';
 import { Icon } from '@/lib/icons';
 import { VOICE_STYLES } from '@/lib/mindLibrary';
 import { LENGTHS, atLength, sessionSeconds, type Length, type Session } from '@/lib/mindSessions';
-import { SOUNDS, type SoundGroup } from '@/lib/sleepSounds';
+import { bedFor } from '@/lib/mindBeds';
+import { bed } from '@/lib/soundBed';
 import { mixer } from '@/lib/soundMixer';
 import { ambientGain, topicOf } from '@/lib/mixLevels';
 import { stopNarration } from '@/lib/narrate';
@@ -79,9 +80,9 @@ export function SessionPlayer({ session: base, color, onClose, next }: { session
       const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
       for (const b of session.beats.slice(from)) {
         if (!alive.current || reader.current !== id) return;
-        if (b.say) { setLine(b.say); await wait(Math.max(3500, (b.say.length / 13.5) * 1000)); } else if (b.pause) await wait(b.pause * 1000);
+        if (b.say) { setLine(b.say); bed.speaking(true); await wait(Math.max(3500, (b.say.length / 13.5) * 1000)); bed.speaking(false); } else if (b.pause) await wait(b.pause * 1000);
       }
-      if (alive.current && reader.current === id) { setPlaying(false); setPhase('after'); mixer.stopAll(); mixer.resetLevel(); }
+      if (alive.current && reader.current === id) { setPlaying(false); setPhase('after'); mixer.stopAll(); bed.stop(); mixer.resetLevel(); }
     })();
   }, [session]);
 
@@ -90,7 +91,8 @@ export function SessionPlayer({ session: base, color, onClose, next }: { session
     stopAll(); reader.current++;
     /* `i` conta le frasi dette da quando si è (ri)partiti: da lì si risale al passaggio della sessione, così la pausa riprende dal punto giusto */
     const says = session.beats.map((b, k) => (b.say ? k : -1)).filter((k) => k >= from);
-    const onPos = (i: number) => { const k = says[i]; if (!alive.current || stream.current !== s || k == null) return; beatIdx.current = k; setFailed(false); setLine(session.beats[k]!.say ?? ''); };
+    const onPos = (i: number, frac: number) => { const k = says[i]; if (!alive.current || stream.current !== s || k == null) return; beatIdx.current = k; setFailed(false); setLine(session.beats[k]!.say ?? ''); bed.speaking(frac < 1); if (frac >= 1 && k === lastSay) bed.stop((session.beats[k + 1]?.pause ?? 4) * 1000); /* la musica accompagna fuori */ };
+    const lastSay = says[says.length - 1];
     const s: SpeechStream = session.voice ? createSpeechStream(onPos, { background: true }) : makeSpeechStream(onPos, { style: VOICE_STYLES[session.style], onUnavailable: () => { if (alive.current) { setFailed(true); toast(tl('La voce non è disponibile su questo telefono: ti accompagno con le frasi scritte.')); readAlong(from); } } });
     stream.current = s;
     session.beats.slice(from).forEach((b) => { if (b.say) s.push(b.say); else if (b.pause) s.pause(b.pause * 1000); });
@@ -99,7 +101,7 @@ export function SessionPlayer({ session: base, color, onClose, next }: { session
     void s.done.then(() => {
       if (!alive.current || stream.current !== s) return;
       if (!s.started() && Date.now() - t0 < 20000) { setFailed(true); setPlaying(false); toast(tl('La voce non è disponibile adesso: leggi le frasi qui sullo schermo.')); return; }
-      setPlaying(false); setPhase('after'); mixer.stopAll();
+      setPlaying(false); setPhase('after'); mixer.stopAll(); bed.stop();
     });
     setPlaying(true);
   }, [session, stopAll, readAlong]);
@@ -107,19 +109,17 @@ export function SessionPlayer({ session: base, color, onClose, next }: { session
   const begin = () => {
     if (!session) return;
     setPhase('play'); setElapsed(0); beatIdx.current = 0;
-    const g = (session.ambient ?? 'natura') as SoundGroup;
-    const snd = SOUNDS.find((x) => x.group === g) ?? SOUNDS.find((x) => x.group === 'natura');
-    mixer.setLevel(ambientGain({ kind: session.kind, topic: topicOf(session.id, session.title) }));
-    if (snd && !mixer.active().length) void mixer.toggle(snd.id);
+    if (mixer.active().length) mixer.setLevel(ambientGain({ kind: session.kind, topic: topicOf(session.id, session.title) })); // ha già scelto lui i suoni: restano quelli
+    else void bed.start(bedFor(session));
     startFrom(0);
   };
   const toggle = () => {
     if (!session) return;
-    if (playing) { stopAll(); setPlaying(false); mixer.pause(); }
-    else { mixer.resume(); startFrom(beatIdx.current); /* dalla frase corrente */ }
+    if (playing) { stopAll(); setPlaying(false); mixer.pause(); bed.pause(); }
+    else { mixer.resume(); bed.resume(); startFrom(beatIdx.current); /* dalla frase corrente */ }
   };
-  const leave = () => { stopAll(); mixer.stopAll(); mixer.resetLevel(); onClose(); };
-  const done = () => { if (session) useMindProgress.getState().finish(session.id, before, after); stopAll(); mixer.stopAll(); mixer.resetLevel(); onClose(); };
+  const leave = () => { stopAll(); mixer.stopAll(); bed.stop(); mixer.resetLevel(); onClose(); };
+  const done = () => { if (session) useMindProgress.getState().finish(session.id, before, after); stopAll(); mixer.stopAll(); bed.stop(); mixer.resetLevel(); onClose(); };
 
   if (!session) return null;
   const scale = orb.interpolate({ inputRange: [0, 1], outputRange: [0.62, 1.12] });
@@ -136,7 +136,7 @@ export function SessionPlayer({ session: base, color, onClose, next }: { session
         <View style={{ position: 'absolute', bottom: -140, right: -100, width: 380, height: 380, borderRadius: 190, backgroundColor: color + '22' }} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Pressable onPress={leave} accessibilityRole="button" accessibilityLabel={tl('Chiudi')} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={22} color="#fff" stroke={2.2} /></Pressable>
-          <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13, fontWeight: '700' }}>{`${session.minutes} min`}</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13, fontWeight: '700' }}>{fmt(total)}</Text>
         </View>
 
         {phase === 'before' ? (
@@ -147,7 +147,7 @@ export function SessionPlayer({ session: base, color, onClose, next }: { session
             {session.lengths ? (
               <View style={{ alignItems: 'center', gap: 8, marginTop: 16 }}>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                  {LENGTHS.map((l, i) => <Pressable key={l} onPress={() => setLen(l)} accessibilityRole="button" accessibilityState={{ selected: len === l }} style={{ minHeight: 52, minWidth: 92, paddingHorizontal: 12, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: len === l ? color : 'rgba(255,255,255,0.12)' }}><Text style={{ color: len === l ? '#0b0f1e' : '#fff', fontWeight: '700', fontSize: 14 }}>{tl(LEN_LABEL[l])}</Text><Text style={{ color: len === l ? '#0b0f1e' : 'rgba(255,255,255,0.7)', fontSize: 12 }}>{`${session.lengths![i]} min`}</Text></Pressable>)}
+                  {LENGTHS.map((l, i) => <Pressable key={l} onPress={() => setLen(l)} accessibilityRole="button" accessibilityState={{ selected: len === l }} style={{ minHeight: 52, minWidth: 92, paddingHorizontal: 12, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: len === l ? color : 'rgba(255,255,255,0.12)' }}><Text style={{ color: len === l ? '#0b0f1e' : '#fff', fontWeight: '700', fontSize: 14 }}>{tl(LEN_LABEL[l])}</Text><Text style={{ color: len === l ? '#0b0f1e' : 'rgba(255,255,255,0.7)', fontSize: 12 }}>{fmt(session.lengths![i]!)}</Text></Pressable>)}
                 </View>
                 {session.voice ? <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: 12 }}>{tl('Voce di {0}, anche senza internet', VOICE_NAME[session.voice])}</Text> : null}
               </View>
@@ -177,7 +177,7 @@ export function SessionPlayer({ session: base, color, onClose, next }: { session
               <View style={{ height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.15)', overflow: 'hidden' }}><View style={{ width: `${Math.min(100, (elapsed / Math.max(1, total)) * 100)}%`, height: 4, backgroundColor: color }} /></View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>{fmt(elapsed)}</Text><Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>{fmt(total)}</Text></View>
               <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 20 }}>
-                <Pressable onPress={() => { stopAll(); setPlaying(false); setPhase('after'); mixer.stopAll(); mixer.resetLevel(); }} accessibilityRole="button" accessibilityLabel={tl('Concludi')} style={{ paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)' }}><Text style={{ color: '#fff', fontWeight: '700' }}>{tl('Concludi')}</Text></Pressable>
+                <Pressable onPress={() => { stopAll(); setPlaying(false); setPhase('after'); mixer.stopAll(); bed.stop(); mixer.resetLevel(); }} accessibilityRole="button" accessibilityLabel={tl('Concludi')} style={{ paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)' }}><Text style={{ color: '#fff', fontWeight: '700' }}>{tl('Concludi')}</Text></Pressable>
                 <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={playing ? tl('Pausa') : tl('Riprendi')} style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}><Icon name={playing ? 'pause' : 'play'} size={30} color="#0b0f1e" fill="#0b0f1e" /></Pressable>
               </View>
             </View>

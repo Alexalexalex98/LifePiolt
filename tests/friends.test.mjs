@@ -33,6 +33,14 @@ test('messaggi in arrivo: salta i già visti, i miei da questo telefono e chi no
   assert.equal(r.todo[1].mine, true);
   assert.ok(r.seenNow.includes('m2') && r.seenNow.includes('m4') && !r.seenNow.includes('m0'));
 });
+test('file in chat: partono i miei di oggi, arrivano solo quelli con il percorso giusto', () => {
+  const now = 1e12; const f = (id, ts, uri = 'file:///a.pdf') => ({ id, from: 'me', kind: 'file', ts, media: { uri, name: 'Lavatrice.pdf' } });
+  const r = planOutgoing([f('oggi', now - 1000), f('vecchio', now - 2 * 86400000), { id: 'p', from: 'me', kind: 'poll', ts: now }], 'me', 0, new Set(), now);
+  assert.deepEqual(r.send.map((x) => x.id), ['oggi']); assert.equal(r.unsupported, 1);
+  const file = { path: 'u1/me/m1.pdf', name: 'Lavatrice.pdf', kind: 'file' };
+  const inc = planIncoming([{ ...row('m1', 'u1', 'me', 1), file }, { ...row('m2', 'u1', 'me', 2), file: { ...file, path: 'u9/me/x.pdf' } }, { ...row('m3', 'u1', 'me', 3), file: { ...file, kind: 'boh' } }], 'me', friends, new Set(), new Set());
+  assert.deepEqual(inc.todo.map((x) => x.file?.path), ['u1/me/m1.pdf', undefined, undefined]);
+});
 test('messaggi in uscita: solo testo mio, nuovo, dopo l\'inizio dell\'amicizia', () => {
   const msgs = [{ id: 'a', from: 'me', kind: 'text', text: 'ciao', ts: 100 }, { id: 'b', from: 'Anna', kind: 'text', text: 'hey', ts: 110 }, { id: 'c', from: 'me', kind: 'image', ts: 120 }, { id: 'd', from: 'me', kind: 'text', text: 'già', ts: 130 }, { id: 'e', from: 'me', kind: 'text', text: 'vecchio', ts: 5 }, { id: 'f', from: 'me', kind: 'text', text: '  ', ts: 140 }, { id: 'g', from: 'me', kind: 'text', text: 'x', ts: 150, deletedForAll: true }];
   const r = planOutgoing(msgs, 'me', 50, new Set(['d']));
