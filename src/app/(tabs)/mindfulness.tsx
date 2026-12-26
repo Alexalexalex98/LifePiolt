@@ -4,7 +4,7 @@ import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { ExerciseRunner } from '@/components/mascot/ExerciseRunner';
 import { Mascot } from '@/components/mascot/Mascot';
 import { Icon } from '@/lib/icons';
-import { SessionPlayer } from '@/components/SessionPlayer';
+import { SessionPlayer, VOICE_NAME } from '@/components/SessionPlayer';
 import { PROGRAMS, SESSION_BY_ID, sessionsOf, type Program, type Session } from '@/lib/mindSessions';
 import { useMindProgress } from '@/store/mindProgress';
 import { Text } from '@/components/T';
@@ -142,7 +142,7 @@ export default function Mindfulness() {
                 <Item key={x.id} last={i === a.length - 1} onPress={() => setPlay({ s: x, color: prog.color, next: a[i + 1] })}>
                   <Row gap={12}>
                     <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: n ? prog.color : prog.color + '33', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: n ? '#0b0f1e' : th.text, fontWeight: '800' }}>{n ? '✓' : i + 1}</Text></View>
-                    <View style={{ flex: 1 }}><Body bold>{tl(x.title)}</Body><Body small muted>{`${x.minutes} min${nextS?.id === x.id ? ` · ${tl('Prossima')}` : ''}`}</Body></View>
+                    <View style={{ flex: 1 }}><Body bold>{tl(x.title)}</Body><Body small muted>{`${x.lengths ? `${x.lengths[0]}-${x.lengths[2]}` : x.minutes} min${x.voice ? ` · ${VOICE_NAME[x.voice]}` : ''}${nextS?.id === x.id ? ` · ${tl('Prossima')}` : ''}`}</Body></View>
                     <Icon name="play" size={18} color={prog.color} fill={prog.color} />
                   </Row>
                 </Item>

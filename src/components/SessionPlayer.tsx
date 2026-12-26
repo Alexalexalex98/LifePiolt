@@ -1,21 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Mascot } from '@/components/mascot/Mascot';
 import { Text } from '@/components/T';
+import { useKeepAwake } from '@/hooks/use-keep-awake';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { useTheme } from '@/hooks/use-theme';
 import { t as tl } from '@/i18n/core';
 import { Icon } from '@/lib/icons';
 import { VOICE_STYLES } from '@/lib/mindLibrary';
-import { sessionSeconds, type Session } from '@/lib/mindSessions';
+import { LENGTHS, atLength, sessionSeconds, type Length, type Session } from '@/lib/mindSessions';
 import { SOUNDS, type SoundGroup } from '@/lib/sleepSounds';
 import { mixer } from '@/lib/soundMixer';
 import { ambientGain, topicOf } from '@/lib/mixLevels';
 import { stopNarration } from '@/lib/narrate';
 import { makeSpeechStream } from '@/lib/voice/speechEngine';
-import type { SpeechStream } from '@/lib/voice/speak';
+import { createSpeechStream, type SpeechStream } from '@/lib/voice/speak';
 import { useMindProgress } from '@/store/mindProgress';
 import { toast } from '@/store/toast';
 
@@ -23,7 +24,10 @@ type Phase = 'before' | 'play' | 'after';
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** Una sessione guidata a tutto schermo: cerchio che respira (o Theia), frase corrente, tempo, suono di sottofondo, come sta andando; prima e dopo ti chiede come ti senti. */
-export function SessionPlayer({ session, color, onClose, next }: { session: Session | null; color: string; onClose: () => void; next?: () => void }) {
+const LEN_LABEL: Record<Length, string> = { breve: 'Breve', normale: 'Normale', lunga: 'Lunga' };
+export const VOICE_NAME = { giulia: 'Giulia', livio: 'Livio' } as const;
+
+export function SessionPlayer({ session: base, color, onClose, next }: { session: Session | null; color: string; onClose: () => void; next?: () => void }) {
   const th = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
@@ -31,6 +35,9 @@ export function SessionPlayer({ session, color, onClose, next }: { session: Sess
   const [before, setBefore] = useState<number | undefined>();
   const [after, setAfter] = useState<number | undefined>();
   const [playing, setPlaying] = useState(false);
+  const [len, setLen] = useState<Length>('normale');
+  const session = useMemo(() => (base ? atLength(base, len) : null), [base, len]);
+  useKeepAwake(playing, 'mind');
   const [line, setLine] = useState('');
   const [elapsed, setElapsed] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -44,7 +51,7 @@ export function SessionPlayer({ session, color, onClose, next }: { session: Sess
   const reader = useRef(0);
   const stopAll = useCallback(() => { reader.current++; try { stream.current?.stop(); } catch { /* già fermo */ } stream.current = null; stopNarration(); }, []);
   useEffect(() => { alive.current = true; return () => { alive.current = false; stopAll(); }; }, [stopAll]);
-  useEffect(() => { if (session) { setPhase('before'); setBefore(undefined); setAfter(undefined); setPlaying(false); setLine(''); setElapsed(0); setFailed(false); beatIdx.current = 0; } }, [session?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (session) { setPhase('before'); setBefore(undefined); setAfter(undefined); setPlaying(false); setLine(''); setElapsed(0); setFailed(false); setLen('normale'); beatIdx.current = 0; } }, [base?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // il cerchio respira al ritmo della sessione; senza ritmo, un respiro lento e continuo
   useEffect(() => {
@@ -81,10 +88,11 @@ export function SessionPlayer({ session, color, onClose, next }: { session: Sess
   const startFrom = useCallback((from: number) => {
     if (!session) return;
     stopAll(); reader.current++;
-    const s = makeSpeechStream((i) => { if (alive.current) { setFailed(false); const say = session.beats.filter((b) => b.say); const k = say.findIndex((_, n) => n === i + sayOffset.current); setLine(say[k]?.say ?? ''); } }, { style: VOICE_STYLES[session.style], onUnavailable: () => { if (alive.current) { setFailed(true); toast(tl('La voce non è disponibile su questo telefono: ti accompagno con le frasi scritte.')); readAlong(from); } } });
+    /* `i` conta le frasi dette da quando si è (ri)partiti: da lì si risale al passaggio della sessione, così la pausa riprende dal punto giusto */
+    const says = session.beats.map((b, k) => (b.say ? k : -1)).filter((k) => k >= from);
+    const onPos = (i: number) => { const k = says[i]; if (!alive.current || stream.current !== s || k == null) return; beatIdx.current = k; setFailed(false); setLine(session.beats[k]!.say ?? ''); };
+    const s: SpeechStream = session.voice ? createSpeechStream(onPos, { background: true }) : makeSpeechStream(onPos, { style: VOICE_STYLES[session.style], onUnavailable: () => { if (alive.current) { setFailed(true); toast(tl('La voce non è disponibile su questo telefono: ti accompagno con le frasi scritte.')); readAlong(from); } } });
     stream.current = s;
-    // gli indici di Theia contano solo le frasi: li riporto alla posizione nella sessione
-    sayOffset.current = session.beats.slice(0, from).filter((b) => b.say).length;
     session.beats.slice(from).forEach((b) => { if (b.say) s.push(b.say); else if (b.pause) s.pause(b.pause * 1000); });
     s.end();
     const t0 = Date.now();
@@ -95,7 +103,6 @@ export function SessionPlayer({ session, color, onClose, next }: { session: Sess
     });
     setPlaying(true);
   }, [session, stopAll, readAlong]);
-  const sayOffset = useRef(0);
 
   const begin = () => {
     if (!session) return;
@@ -109,7 +116,7 @@ export function SessionPlayer({ session, color, onClose, next }: { session: Sess
   const toggle = () => {
     if (!session) return;
     if (playing) { stopAll(); setPlaying(false); mixer.pause(); }
-    else { mixer.resume(); /* riparte dalla frase corrente: le già lette sono in cache */ const say = session.beats; let n = 0; for (let i = 0; i < say.length; i++) { if (say[i]!.say && n++ >= Math.max(0, sayOffset.current)) { startFrom(i); return; } } startFrom(0); }
+    else { mixer.resume(); startFrom(beatIdx.current); /* dalla frase corrente */ }
   };
   const leave = () => { stopAll(); mixer.stopAll(); mixer.resetLevel(); onClose(); };
   const done = () => { if (session) useMindProgress.getState().finish(session.id, before, after); stopAll(); mixer.stopAll(); mixer.resetLevel(); onClose(); };
@@ -137,6 +144,14 @@ export function SessionPlayer({ session, color, onClose, next }: { session: Sess
             <Mascot size={120} color={color} expression="happy" />
             <Text style={{ color: '#fff', fontSize: 26, fontWeight: '800', textAlign: 'center', marginTop: 10 }}>{tl(session.title)}</Text>
             <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: 14, textAlign: 'center', lineHeight: 20, marginTop: 4 }}>{tl(session.why)}</Text>
+            {session.lengths ? (
+              <View style={{ alignItems: 'center', gap: 8, marginTop: 16 }}>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  {LENGTHS.map((l, i) => <Pressable key={l} onPress={() => setLen(l)} accessibilityRole="button" accessibilityState={{ selected: len === l }} style={{ minHeight: 52, minWidth: 92, paddingHorizontal: 12, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: len === l ? color : 'rgba(255,255,255,0.12)' }}><Text style={{ color: len === l ? '#0b0f1e' : '#fff', fontWeight: '700', fontSize: 14 }}>{tl(LEN_LABEL[l])}</Text><Text style={{ color: len === l ? '#0b0f1e' : 'rgba(255,255,255,0.7)', fontSize: 12 }}>{`${session.lengths![i]} min`}</Text></Pressable>)}
+                </View>
+                {session.voice ? <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: 12 }}>{tl('Voce di {0}, anche senza internet', VOICE_NAME[session.voice])}</Text> : null}
+              </View>
+            ) : null}
             <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', marginTop: 22 }}>{tl('Come ti senti adesso?')}</Text>
             <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: 12 }}>{tl('0 = molto agitato · 10 = tranquillo')}</Text>
             <Scale n={before} />

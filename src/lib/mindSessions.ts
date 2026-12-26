@@ -5,21 +5,27 @@
  * e non curano disturbi. Se i sintomi sono forti o durano da settimane, il primo passo è parlarne con un medico o uno psicologo.
  */
 import type { VoiceStyle } from './mindLibrary.ts';
+import { GUIDE_SEC } from './mindGuideSec.ts';
+import { SCRIPTS } from './guideScripts.ts';
 
-export type Beat = { say?: string; pause?: number };
+export type Beat = { say?: string; pause?: number; /** durata vera della registrazione, in secondi */ sec?: number; /** silenzio che non si allunga */ hold?: boolean };
+/** Quanto dura: cambia solo il silenzio tra una frase e l'altra. */
+export type Length = 'breve' | 'normale' | 'lunga';
+export const LENGTHS: Length[] = ['breve', 'normale', 'lunga'];
 export type Pace = { in: number; hold1?: number; out: number; hold2?: number };
 export type Kind = 'respiro' | 'corpo' | 'mente' | 'sonno' | 'cuore' | 'lavoro' | 'focus';
-export type Session = { id: string; title: string; minutes: number; kind: Kind; style: VoiceStyle; /** ritmo del cerchio che respira */ pace?: Pace; beats: Beat[]; why: string; ambient?: 'natura' | 'musica' | 'meditazione' | 'rumori' };
+export type Session = { id: string; title: string; minutes: number; kind: Kind; style: VoiceStyle; /** ritmo del cerchio che respira */ pace?: Pace; beats: Beat[]; why: string; ambient?: 'natura' | 'musica' | 'meditazione' | 'rumori'; /** voce registrata; senza, la sessione si legge */ voice?: 'giulia' | 'livio'; /** minuti di breve, normale, lunga */ lengths?: [number, number, number] };
 export type Program = { id: string; title: string; subtitle: string; color: string; level: 'Base' | 'Intermedio'; sessions: string[]; basedOn: string[] };
 
 const CPS = 13.5; // caratteri al secondo della voce, calma
 /** Scala le pause in modo che la sessione duri davvero `minutes`: le frasi restano, il silenzio fa la differenza. */
+const talk = (b: Beat): number => (b.say ? b.sec ?? b.say.length / CPS : 0);
 export function fit(beats: Beat[], minutes: number): Beat[] {
-  const say = beats.reduce((a, b) => a + (b.say ? b.say.length / CPS : 0), 0);
-  const pauses = beats.reduce((a, b) => a + (b.pause ?? 0), 0);
+  const say = beats.reduce((a, b) => a + talk(b) + (b.hold ? b.pause ?? 0 : 0), 0);
+  const pauses = beats.reduce((a, b) => a + (b.hold ? 0 : b.pause ?? 0), 0);
   const free = Math.max(0, minutes * 60 - say);
   const k = pauses > 0 ? free / pauses : 1;
-  return beats.map((b) => (b.pause != null ? { pause: Math.max(1, Math.round(b.pause * k)) } : b));
+  return beats.map((b) => (b.pause != null && !b.hold ? { pause: Math.max(1, Math.round(b.pause * k)) } : b));
 }
 const S = (say: string, pause = 6): Beat[] => [{ say }, { pause }];
 const lines = (arr: string[], pause = 6): Beat[] => arr.flatMap((l) => S(l, pause));
@@ -58,7 +64,7 @@ function scripted(o: { id: string; title: string; minutes: number; kind: Kind; s
 
 const FIN = 'Aprendo gli occhi, porta con te la calma che hai trovato.';
 
-export const SESSIONS: Session[] = [
+const BASE: Session[] = [
   /* ---- Iniziare a meditare (MBSR / MBCT) ---- */
   breathing({ id: 'm1-respiro', title: 'Ancorarsi al respiro', minutes: 5, pace: { in: 4, out: 6 }, why: 'La respirazione consapevole è la pratica di base di MBSR e MBCT: si usa il respiro come punto di appoggio per l\'attenzione.', ambient: 'natura',
     intro: ['Siediti con la schiena dritta ma non rigida, i piedi a terra. Chiudi gli occhi o abbassa lo sguardo.', 'Per qualche minuto porterai l\'attenzione al respiro, dove lo senti di più: alle narici, al petto o alla pancia. Non devi respirare in modo speciale: lascia che il respiro sia come è.'],
@@ -124,17 +130,45 @@ export const SESSIONS: Session[] = [
   scripted({ id: 'f3-aperta', title: 'Consapevolezza aperta', minutes: 12, kind: 'focus', style: 'calma', ambient: 'natura', why: 'Nel monitoraggio aperto si osserva ciò che sorge, senza scegliere un oggetto.', lines: ['Siediti comodo. Questa volta non c\'è un punto fisso.', 'Lascia che l\'attenzione si posi su ciò che è più evidente adesso: un suono, una sensazione, un pensiero.', 'Quando cambia, lascia che l\'attenzione segua il cambiamento, senza inseguire né scacciare.', 'Nota come ogni cosa sorge, resta un po\', e passa.', 'Resta con questa apertura per qualche minuto.', 'Per finire, torna al respiro e al corpo seduto.'] }),
 ];
 
+/** Gli esercizi con voce registrata: testi in guideScripts.ts, durate vere in mindGuideSec.ts. */
+const NEW: Omit<Session, 'title' | 'minutes' | 'beats'>[] = [
+  { id: 'm8-quadrato', kind: 'respiro', style: 'calma', ambient: 'natura', pace: { in: 4, hold1: 4, out: 4, hold2: 4 }, why: 'Quattro tempi uguali danno alla mente un ritmo semplice da seguire. Se hai problemi di cuore o di respiro, o sei incinta, salta le pause a polmoni pieni e vuoti.' },
+  { id: 'm9-mattino', kind: 'corpo', style: 'vivace', ambient: 'natura', why: 'Pochi movimenti lenti appena svegli: sciolgono la rigidità della notte e ti danno un inizio tranquillo.' },
+  { id: 'a8-rabbia', kind: 'mente', style: 'calma', ambient: 'natura', why: 'Fermarsi prima di rispondere lascia al corpo il tempo di calmarsi, e a te quello di scegliere le parole.' },
+  { id: 'a9-foglie', kind: 'mente', style: 'calma', ambient: 'natura', why: 'Un esercizio dell\'Acceptance and Commitment Therapy (Hayes): guardi passare i pensieri invece di seguirli.' },
+  { id: 'a10-panico', kind: 'respiro', style: 'calma', ambient: 'natura', pace: { in: 4, out: 6 }, why: 'Ti accompagna finché l\'ondata scende. Se senti dolore al petto, svenimento o non sai cosa ti sta succedendo, chiama il 144 (Svizzera) o il 112.' },
+  { id: 's8-bosco', kind: 'sonno', style: 'sonno', ambient: 'natura', why: 'Una storia lenta dà alla mente un posto tranquillo dove stare, invece dei pensieri della giornata.' },
+  { id: 'l5-spalle', kind: 'corpo', style: 'calma', ambient: 'natura', why: 'Una pausa per la parte del corpo che si irrigidisce di più quando si sta seduti a lungo.' },
+];
+function guided(meta: Omit<Session, 'title' | 'minutes' | 'beats'>): Session {
+  const sc = SCRIPTS[meta.id]!; const sec = GUIDE_SEC[meta.id] ?? [];
+  const beats: Beat[] = sc.lines.flatMap((l, i): Beat[] => {
+    const [say, pause, fisso] = typeof l === 'string' ? [l, 5, undefined] : l;
+    const last = i === sc.lines.length - 1; // alla fine un silenzio fisso, più lungo per il sonno: il sottofondo non si spegne di colpo
+    return [{ say, sec: sec[i] }, last ? { pause: meta.kind === 'sonno' ? 20 : 4, hold: true } : { pause, ...(fisso ? { hold: true } : {}) }];
+  });
+  return { ...meta, title: sc.title, voice: sc.voice, lengths: sc.min, minutes: sc.min[1], beats: fit(beats, sc.min[1]) };
+}
+export const SESSIONS: Session[] = [...BASE.map((s) => (SCRIPTS[s.id] ? guided(s) : s)), ...NEW.map(guided)];
+
+/** La stessa sessione più breve o più lunga: le frasi restano, cambia il silenzio. */
+export function atLength(s: Session, len: Length): Session {
+  if (!s.lengths) return s;
+  const minutes = s.lengths[LENGTHS.indexOf(len)]!;
+  return { ...s, minutes, beats: fit(s.beats, minutes) };
+}
+
 export const SESSION_BY_ID: Record<string, Session> = Object.fromEntries(SESSIONS.map((s) => [s.id, s]));
 
 export const PROGRAMS: Program[] = [
-  { id: 'iniziare', title: 'Iniziare a meditare', subtitle: 'Sette giorni per imparare le basi', color: '#ffb84f', level: 'Base', sessions: ['m1-respiro', 'm2-corpo', 'm3-suoni', 'm4-cammino', 'm5-spazio3', 'm6-mangiare', 'm7-corpo15'], basedOn: ['Kabat-Zinn, J. (1990). Full Catastrophe Living (MBSR).', 'Segal, Williams & Teasdale (2002). Mindfulness-Based Cognitive Therapy for Depression.', 'Goyal et al. (2014). JAMA Internal Medicine: meditation programs for psychological stress.'] },
-  { id: 'ansia', title: 'Calmare l\'ansia quotidiana', subtitle: 'Respiro, corpo e pensieri', color: '#8fa4ff', level: 'Base', sessions: ['a1-sei', 'a2-sospiro', 'a3-54321', 'a4-onda', 'a5-pmr', 'a6-preoccupazioni', 'a7-pensiero'], basedOn: ['Lehrer & Gevirtz (2014). Heart rate variability biofeedback. Frontiers in Psychology.', 'Balban et al. (2023). Brief structured respiration practices. Cell Reports Medicine.', 'Bernstein & Borkovec (1973). Progressive Relaxation Training.', 'Borkovec et al. (1983). Stimulus control applications to the treatment of worry.', 'Hayes, Strosahl & Wilson. Acceptance and Commitment Therapy.'] },
-  { id: 'sonno', title: 'Dormire meglio', subtitle: 'Sette notti per ritrovare il sonno', color: '#6e7cff', level: 'Base', sessions: ['s1-winddown', 's7-regole', 's2-pmr', 's4-svuotare', 's5-letto', 's3-corpo', 's6-sos'], basedOn: ['Trauer et al. (2015). Cognitive behavioral therapy for chronic insomnia. Annals of Internal Medicine.', 'Bootzin (1972). Stimulus control treatment for insomnia.', 'Morin et al. Cognitive-behavioral therapy for insomnia (CBT-I).'] },
-  { id: 'lavoro', title: 'Stress al lavoro', subtitle: 'Pause brevi nel mezzo della giornata', color: '#5fd39a', level: 'Base', sessions: ['l1-micro', 'm5-spazio3', 'l2-reset', 'l4-camminata', 'l3-chiudere'], basedOn: ['Segal, Williams & Teasdale (2002). MBCT: spazio di respiro di tre minuti.', 'Sonnentag & Fritz (2007). The Recovery Experience Questionnaire. Journal of Occupational Health Psychology.'] },
-  { id: 'gentilezza', title: 'Gentilezza e gratitudine', subtitle: 'Più calore verso di te e gli altri', color: '#ff9d6e', level: 'Base', sessions: ['g1-pausa-compassione', 'g3-tre-cose', 'g2-amorevole', 'g4-lettera'], basedOn: ['Neff & Germer (2013). Mindful Self-Compassion program. Journal of Clinical Psychology.', 'Fredrickson et al. (2008). Open hearts build lives. Journal of Personality and Social Psychology.', 'Seligman et al. (2005). Positive psychology progress. American Psychologist.'] },
-  { id: 'focus', title: 'Concentrazione', subtitle: 'Alleniamo l\'attenzione', color: '#6ec9dd', level: 'Intermedio', sessions: ['f2-una-cosa', 'f1-attenzione', 'f3-aperta'], basedOn: ['Lutz et al. (2008). Attention regulation and monitoring in meditation. Trends in Cognitive Sciences.'] },
+  { id: 'iniziare', title: 'Iniziare a meditare', subtitle: 'Le basi, un passo alla volta', color: '#ffb84f', level: 'Base', sessions: ['m1-respiro', 'm5-spazio3', 'm9-mattino', 'm2-corpo', 'm3-suoni', 'm4-cammino', 'm6-mangiare'], basedOn: ['Kabat-Zinn, J. (1990). Full Catastrophe Living (MBSR).', 'Segal, Williams & Teasdale (2002). Mindfulness-Based Cognitive Therapy for Depression.', 'Goyal et al. (2014). JAMA Internal Medicine: meditation programs for psychological stress.'] },
+  { id: 'ansia', title: 'Calmare l\'ansia quotidiana', subtitle: 'Respiro, corpo e pensieri', color: '#8fa4ff', level: 'Base', sessions: ['a3-54321', 'a10-panico', 'a2-sospiro', 'a1-sei', 'a4-onda', 'a8-rabbia', 'a5-pmr', 'a9-foglie', 'a7-pensiero', 'a6-preoccupazioni'], basedOn: ['Lehrer & Gevirtz (2014). Heart rate variability biofeedback. Frontiers in Psychology.', 'Balban et al. (2023). Brief structured respiration practices. Cell Reports Medicine.', 'Bernstein & Borkovec (1973). Progressive Relaxation Training.', 'Borkovec et al. (1983). Stimulus control applications to the treatment of worry.', 'Hayes, Strosahl & Wilson. Acceptance and Commitment Therapy.'] },
+  { id: 'sonno', title: 'Dormire meglio', subtitle: 'Dalla sera al risveglio di notte', color: '#6e7cff', level: 'Base', sessions: ['s1-winddown', 's5-letto', 's3-corpo', 's8-bosco', 's4-svuotare', 's6-sos', 's7-regole'], basedOn: ['Trauer et al. (2015). Cognitive behavioral therapy for chronic insomnia. Annals of Internal Medicine.', 'Bootzin (1972). Stimulus control treatment for insomnia.', 'Morin et al. Cognitive-behavioral therapy for insomnia (CBT-I).'] },
+  { id: 'lavoro', title: 'Stress al lavoro', subtitle: 'Pause brevi nel mezzo della giornata', color: '#5fd39a', level: 'Base', sessions: ['l1-micro', 'l5-spalle', 'l2-reset', 'l3-chiudere', 'l4-camminata'], basedOn: ['Segal, Williams & Teasdale (2002). MBCT: spazio di respiro di tre minuti.', 'Sonnentag & Fritz (2007). The Recovery Experience Questionnaire. Journal of Occupational Health Psychology.'] },
+  { id: 'gentilezza', title: 'Gentilezza e gratitudine', subtitle: 'Più calore verso di te e gli altri', color: '#ff9d6e', level: 'Base', sessions: ['g1-pausa-compassione', 'g2-amorevole', 'g3-tre-cose', 'g4-lettera'], basedOn: ['Neff & Germer (2013). Mindful Self-Compassion program. Journal of Clinical Psychology.', 'Fredrickson et al. (2008). Open hearts build lives. Journal of Personality and Social Psychology.', 'Seligman et al. (2005). Positive psychology progress. American Psychologist.'] },
+  { id: 'focus', title: 'Concentrazione', subtitle: 'Alleniamo l\'attenzione', color: '#6ec9dd', level: 'Intermedio', sessions: ['f1-attenzione', 'm8-quadrato', 'f2-una-cosa', 'f3-aperta'], basedOn: ['Lutz et al. (2008). Attention regulation and monitoring in meditation. Trends in Cognitive Sciences.'] },
 ];
 
 export const sessionsOf = (p: Program): Session[] => p.sessions.map((id) => SESSION_BY_ID[id]!).filter(Boolean);
 /** Durata reale (secondi) calcolata dai passi. */
-export const sessionSeconds = (s: Session): number => Math.round(s.beats.reduce((a, b) => a + (b.say ? b.say.length / CPS : 0) + (b.pause ?? 0), 0));
+export const sessionSeconds = (s: Session): number => Math.round(s.beats.reduce((a, b) => a + talk(b) + (b.pause ?? 0), 0));

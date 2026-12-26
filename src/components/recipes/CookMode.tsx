@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/T';
 import { Btn, Sheet } from '@/components/ui';
+import { useKeepAwake } from '@/hooks/use-keep-awake';
 import { useTheme } from '@/hooks/use-theme';
 import { t as tl } from '@/i18n/core';
 import { Icon } from '@/lib/icons';
@@ -17,24 +18,13 @@ import { useVoicePrefs } from '@/store/voicePrefs';
 import { useRecipes } from '@/store/recipes';
 import { toast } from '@/store/toast';
 
-/** Tiene lo schermo acceso mentre si cucina (se il modulo c'è nella versione installata). */
-function useKeepAwake(on: boolean) {
-  useEffect(() => {
-    if (!on) return;
-    let mod: { activateKeepAwakeAsync?: (t?: string) => Promise<void>; deactivateKeepAwake?: (t?: string) => Promise<void> } | null = null;
-    try { mod = require('expo-keep-awake'); } catch { mod = null; }
-    void mod?.activateKeepAwakeAsync?.('cook')?.catch?.(() => undefined);
-    return () => { void mod?.deactivateKeepAwake?.('cook')?.catch?.(() => undefined); };
-  }, [on]);
-}
-
 /** Cucina con me: un passaggio per schermata, timer che continuano a schermo spento, avviso per il forno, ingredienti spuntabili. */
 export function CookMode({ r, onClose }: { r: FullRecipe; onClose: () => void }) {
   const th = useTheme(); const insets = useSafeAreaInsets(); const c = CAT_COLOR[r.cat];
   const cooking = useRecipes((s) => s.cooking);
   const { timers, now } = useKitchenTimers();
   const [ing, setIng] = useState(false); const [fin, setFin] = useState(false); const [stars, setStars] = useState(0); const [diary, setDiary] = useState(true);
-  useKeepAwake(!!cooking);
+  useKeepAwake(!!cooking, 'cook');
   const autoRead = useVoicePrefs((s) => s.autoRead);
   const fit = useFitness();
   const servings = cooking?.servings ?? r.servings; const i = Math.min(cooking?.step ?? 0, r.steps.length - 1);

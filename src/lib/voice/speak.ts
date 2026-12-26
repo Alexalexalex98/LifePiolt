@@ -4,7 +4,7 @@ import { checksum } from '@/db/checksum';
 import { Platform } from 'react-native';
 
 import { aiTts } from '@/lib/aiServer';
-import { bundledClip } from './bundled';
+import { guideClip } from './guide';
 import { useApp } from '@/store/app';
 import { useVoicePrefs } from '@/store/voicePrefs';
 import { bytesToBase64 } from '@/lib/readUri';
@@ -73,7 +73,7 @@ export const setSpeechLang = (l: string | null) => { langOverride = l; };
 export const speechLang = () => langOverride ?? useApp.getState().language;
 function voiceFor(vp: ReturnType<typeof useVoicePrefs.getState>): string { return vp.voices[speechLang()] || vp.customVoice || 'alloy'; }
 async function prepare(text: string, style?: string): Promise<Prepared> {
-  const clip = bundledClip(text);
+  const clip = guideClip(text);
   if (clip != null) return { uri: clip, file: null, keep: true };
   const vp0 = useVoicePrefs.getState(); const key = checksum(`${vp0.engine}|${vp0.engine === 'custom' ? voiceFor(vp0) + vp0.customModel : ''}|${useApp.getState().language}|${style ?? ''}|${text}`).replace(/[^a-z0-9]/gi, '');
   if (Platform.OS !== 'web') {
@@ -105,7 +105,7 @@ async function prepare(text: string, style?: string): Promise<Prepared> {
  * La voce di Theia a pezzi: ogni pezzo viene preparato appena arriva (anche mentre il testo si sta ancora scrivendo) e letto in ordine,
  * così Theia inizia a parlare dopo le prime frasi. `onPos(i, frazione)` dice a che punto è: serve a far scorrere il testo con la voce.
  */
-export function createSpeechStream(onPos: (chunk: number, frac: number) => void, opts: { recording?: boolean; /** come leggere: vedi VOICE_STYLES */ style?: string; /** la voce Gemini non risponde (quota, rete): riceve l'indice del pezzo che è fallito */ onFail?: (index: number, why: string) => void } = {}): SpeechStream {
+export function createSpeechStream(onPos: (chunk: number, frac: number) => void, opts: { recording?: boolean; /** continua a schermo spento (esercizi guidati) */ background?: boolean; /** come leggere: vedi VOICE_STYLES */ style?: string; /** la voce Gemini non risponde (quota, rete): riceve l'indice del pezzo che è fallito */ onFail?: (index: number, why: string) => void } = {}): SpeechStream {
   type Job = { text?: string; pause?: number; p?: Promise<Prepared | null> };
   const jobs: Job[] = [];
   let failed = false;
@@ -117,13 +117,15 @@ export function createSpeechStream(onPos: (chunk: number, frac: number) => void,
   const done = (async () => {
    try {
     /* con allowsRecording iOS manda l'audio all'auricolare (volume bassissimo): si accende solo nella conversazione a voce, dove serve ascoltare mentre parla */
-    try { await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: !!opts.recording }); } catch { /* resta l'impostazione attuale */ }
+    try { await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: !!opts.recording, shouldPlayInBackground: !!opts.background }); } catch { /* resta l'impostazione attuale */ }
+    let n = -1; // le frasi dette, senza contare le pause
     for (let i = 0; !stopped; i++) {
       while (i >= jobs.length && !ended && !stopped) await new Promise<void>((r) => { wake = r; });
       if (stopped || i >= jobs.length) break;
       ensure(i);
       const job = jobs[i]!;
       if (job.pause !== undefined) { await new Promise<void>((r) => { const h = setTimeout(r, job.pause); cur = { stop: () => { clearTimeout(h); r(); } }; }); cur = null; continue; }
+      const c = ++n;
       const p = await job.p!;
       if (!p || stopped) { const q = p as Prepared | null; if (q && !q.keep) q.file?.delete(); continue; }
       began = true;
@@ -140,13 +142,13 @@ export function createSpeechStream(onPos: (chunk: number, frac: number) => void,
         };
         const sub = player.addListener('playbackStatusUpdate', (st) => {
           try {
-            if (st.didJustFinish) { onPos(i, 1); fin(); return; }
-            if (st.duration > 0) onPos(i, Math.min(1, st.currentTime / st.duration));
+            if (st.didJustFinish) { onPos(c, 1); fin(); return; }
+            if (st.duration > 0) onPos(c, Math.min(1, st.currentTime / st.duration));
           } catch { /* aggiornamento perso */ }
         });
         const guard = setTimeout(fin, 90000);
         cur = { stop: fin };
-        onPos(i, 0);
+        onPos(c, 0);
         try { player.play(); } catch { fin(); }
       });
     }
