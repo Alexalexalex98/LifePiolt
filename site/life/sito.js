@@ -9,7 +9,7 @@ const $ = i => document.getElementById(i);
   f.addEventListener('input', () => { agg(); try { const o = Object.fromEntries(new FormData(f)); delete o['form-name']; delete o.sito; sessionStorage.setItem(K, JSON.stringify(o)); } catch {} }); agg();
   f.addEventListener('submit', async e => {
     e.preventDefault(); const b = $('invia'), s = $('esito');
-    if (/claude/i.test(location.hostname) || location.protocol === 'file:') { s.textContent = "Questa è l'anteprima: il modulo funziona, ma la richiesta parte solo dal sito pubblicato."; return; }
+    if (/claude/i.test(location.hostname) || !/^https?:$/.test(location.protocol)) { s.textContent = "Questa è l'anteprima: il modulo funziona, ma la richiesta parte solo dal sito pubblicato."; return; }
     b.disabled = true; s.textContent = 'Invio in corso…';
     try {
       const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() });
