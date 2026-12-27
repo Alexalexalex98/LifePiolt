@@ -24,7 +24,7 @@ If any data leaves the phone we tell you **before**, saying where it goes and wh
 | Agenda and productivity | tasks, events, notes, goals, files, shifts | phone |
 | **Finances** (sensitive) | bank statement, transactions, budget, bills, taxes, investments, LifePoints | phone |
 | **Health and wellbeing** (special category, Art. 9 GDPR) | sleep, steps, mood, workouts, weight, meals, fridge, Apple Health data if you connect it | phone |
-| Travel and location | cities, hotels, itineraries; location only if you turn it on | phone |
+| Travel and location | cities, hotels, itineraries; location only if you turn it on | phone; server only if you turn on “We crossed paths” or show where you are (a single point, never the route, deleted within about 20 minutes; with the screen off only if you choose it) |
 | LifeNetwork and messages | posts, comments, messages, bookings, seminars, applications | phone and, when needed to deliver them, server |
 | Technical data | app version, device type, errors (anonymous, only if error reporting is configured) | error-reporting server |
 | AI requests | your questions to Theia and, **only with your consent**, the parts of your data needed to answer | sent to the AI service for the single request |

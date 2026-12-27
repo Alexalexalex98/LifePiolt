@@ -24,7 +24,7 @@ Se un dato esce dal telefono te lo diciamo **prima**, dicendoti dove va e chi lo
 | Agenda e produttività | task, impegni, note, obiettivi, file, turni | telefono |
 | **Finanze** (sensibili) | estratto conto, movimenti, budget, bollette, tasse, investimenti, LifePoints | telefono |
 | **Salute e benessere** (categoria particolare, art. 9 GDPR) | sonno, passi, umore, allenamenti, peso, pasti, frigo, dati di Apple Health se li colleghi | telefono |
-| Viaggi e posizione | città, hotel, itinerari; posizione solo se la attivi | telefono |
+| Viaggi e posizione | città, hotel, itinerari; posizione solo se la attivi | telefono; server solo se accendi «Ci siamo incrociati» o mostri dove sei (un solo punto, mai il percorso, cancellato entro circa 20 minuti; a schermo spento solo se lo scegli) |
 | LifeNetwork e messaggi | post, commenti, messaggi, prenotazioni, seminari, candidature | telefono e, quando serve per consegnarli, server |
 | Dati tecnici | versione dell'app, tipo di dispositivo, errori (anonimi, solo se configurata la segnalazione) | server di segnalazione |
 | Richieste all'AI | domande a Theia e, **solo con il tuo consenso**, le parti dei tuoi dati necessarie a rispondere | inviati al servizio AI per la singola richiesta |

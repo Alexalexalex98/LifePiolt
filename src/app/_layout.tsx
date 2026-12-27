@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AppState, View } from 'react-native';
 
 import { registerDomainHandlers } from '@/domain/handlers';
+import { defineCrossTask, startCrossSync } from '@/social/crossSync';
 import { defineBackgroundTask, onAppStart, onForeground } from '@/lib/background';
 import { startLogStorage } from '@/lib/logStorage';
 import { autoSyncIfConnected } from '@/lib/healthkit';
@@ -64,6 +65,7 @@ installGlobalErrors();
 startLogStorage();
 // il task in background va definito nello scope globale (deve esistere anche quando il sistema avvia l'app senza interfaccia)
 defineBackgroundTask();
+defineCrossTask();
 // effetti collaterali delle operazioni di dominio (promemoria, notifiche in-app, registro di uscita): src/domain/handlers.ts
 registerDomainHandlers();
 
@@ -109,7 +111,7 @@ export default function RootLayout() {
     void autoSyncIfConnected();
     startDmSync(); // chat con gli amici veri (solo se sei collegato)
     void import('@/lib/push').then((m) => m.registerPush()); // notifiche mirate dal server (solo con account, permesso già dato e app installata)
-    void import('@/social/crossSync').then((m) => m.startCrossSync()); // «Ci siamo incrociati»: legge la posizione solo se l'hai acceso tu
+    startCrossSync(); // «Ci siamo incrociati»: legge la posizione solo se l'hai acceso tu
     startClubSync(); startSocialSync(); // post pubblicati: gli stessi su iPhone e Android (solo se il server è collegato)
     startSync(); // sincronizzazione local-first: parte solo se l'utente l'ha abilitata, dopo un ritardo e senza bloccare
     void refreshWeather();

@@ -74,6 +74,11 @@ Controlla sempre: se il tuo server conserva i dati o li passa a un fornitore AI,
 
 **Google Play, sezione Sicurezza dei dati**: stesso criterio. Senza server: "Nessun dato raccolto" e "Nessun dato condiviso". Le autorizzazioni (calendario, contatti, posizione, microfono, fotocamera) sono usate solo sul dispositivo. Con server collegato dichiara messaggi/contenuti, salute e dati finanziari se inviati.
 
+**Posizione a schermo spento («Ci siamo incrociati»)**: l'app NON chiede il permesso «sempre».
+- **Apple**, note di revisione: "UIBackgroundModes location: used only after the user turns on 'Anche con il telefono in tasca' (off by default) to notify two mutual contacts when they are about 20 metres apart, or for a 15-minute location share started by the user. When-In-Use permission only, the blue indicator is always shown, one point is kept, never a route." Serve un account di prova.
+- **Google Play**: dichiara il servizio in primo piano di tipo «location» (Contenuti dell'app > Autorizzazioni servizi in primo piano) con un breve video che mostra l'interruttore, la notifica fissa e come si spegne. Non serve la dichiarazione della posizione in background: `ACCESS_BACKGROUND_LOCATION` è bloccato in app.json.
+- **Dati raccolti**: posizione precisa, collegata all'utente, solo funzionalità dell'app, facoltativa, mai pubblicità o tracciamento.
+
 ## 5. Categoria, età, informazioni di revisione
 
 - **Categoria**: principale Produttività, secondaria Salute e fitness.

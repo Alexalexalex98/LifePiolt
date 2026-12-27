@@ -40,7 +40,7 @@ export function LiveMeet() {
       {live.mine.length ? (
         <Item>
           <Body bold>{`${live.mine.map((m) => m.display_name).join(', ')} ${tl(live.mine.length > 1 ? 'vedono dove sei' : 'vede dove sei')}`}</Body>
-          <Body small muted>{`${tl('Ancora')} ${Math.max(...live.mine.map((m) => left(m.until)))} min. ${tl('Si aggiorna finché LifePilot resta aperto.')}`}</Body>
+          <Body small muted>{`${tl('Ancora')} ${Math.max(...live.mine.map((m) => left(m.until)))} min. ${tl('Si aggiorna anche se apri Maps o spegni lo schermo, finché non chiudi del tutto LifePilot.')}`}</Body>
           <Btn danger title="Ferma la condivisione" disabled={busy} onPress={() => { void run(endLive); }} style={{ marginTop: 8 }} />
         </Item>
       ) : null}

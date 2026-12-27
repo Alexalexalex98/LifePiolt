@@ -92,6 +92,11 @@ Segna ogni voce: **OK** oppure **NO** (e poi mi mandi le info). Ordine consiglia
 | 8.1 | Allega > **Posizione** | Chiede il permesso: scegli **Mentre usi l'app**; la posizione compare come allegato | Screenshot |
 | 8.2 | Rifiuta il permesso, riprova | Un messaggio dice come riattivarlo (non resta muto) | Il messaggio |
 | 8.3 | Nuovo impegno con **Luogo** (es. "Via Roma 1, Milano") | L'impegno mostra il luogo; se e oggi compare il consiglio su quando partire | Screenshot |
+| 8.4 | **Due telefoni**, due account che si seguono a vicenda: Profilo > Il mio codice > accendi «Ci siamo incrociati» e «Anche con il telefono in tasca». Allontanatevi di 100 metri, spegnete lo schermo, tornate vicini | Entro circa un minuto e mezzo l'avviso «Vi siete incrociati» su tutti e due | Modello dei telefoni e dopo quanto è arrivato |
+| 8.5 | Con l'opzione accesa, guarda in alto | Android: notifica fissa «LifePilot usa la tua posizione». iPhone: indicatore blu | Screenshot |
+| 8.6 | Spegni l'opzione, poi riaccendila e chiudi del tutto l'app | Notifica e indicatore spariscono tutte e due le volte | Quando restano |
+| 8.7 | Dopo un incrocio tocca «Mostra dove sono per 15 minuti» e apri Maps | L'altro telefono vede la posizione che continua ad aggiornarsi; dopo 15 minuti sparisce | Dopo quanto si è fermata |
+| 8.8 | Tieni l'opzione accesa per mezza giornata | Batteria: guarda la percentuale usata da LifePilot nelle impostazioni | La percentuale |
 
 ### 9 - Blocco dell'app
 

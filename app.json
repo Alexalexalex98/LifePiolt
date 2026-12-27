@@ -15,7 +15,7 @@
         "NSHealthShareUsageDescription": "LifePilot legge i dati di Salute e Apple Watch (passi, sonno, battito, HRV, allenamenti, peso) solo per mostrarteli e analizzarli sul tuo iPhone.",
         "NSCalendarsUsageDescription": "LifePilot legge il tuo calendario per importare gli eventi nel Plan e aggiunge eventi solo quando lo scegli tu.",
         "NSCalendarsFullAccessUsageDescription": "LifePilot legge il tuo calendario per importare gli eventi nel Plan e aggiunge eventi solo quando lo scegli tu.",
-        "NSLocationWhenInUseUsageDescription": "LifePilot usa la posizione quando scegli di condividerla in una chat e, se vuoi, per il meteo della tua città e per avvisarti quando incroci una persona che conosci e mostrarle dove sei, solo se lo scegli tu.",
+        "NSLocationWhenInUseUsageDescription": "LifePilot usa la posizione quando scegli di condividerla in una chat e, se vuoi, per il meteo della tua città e per avvisarti quando incroci una persona che conosci e mostrarle dove sei, solo se lo scegli tu, anche con il telefono in tasca se accendi quell'opzione.",
         "NSCameraUsageDescription": "LifePilot usa la fotocamera per scattare foto da inviare nelle chat e per mostrare il tuo video quando tieni un seminario o una videochiamata.",
         "NSMicrophoneUsageDescription": "LifePilot usa il microfono per i messaggi vocali nelle chat e per farti sentire quando tieni un seminario o una videochiamata.",
         "NSPhotoLibraryUsageDescription": "LifePilot accede alle foto per inviarle nelle chat.",
@@ -66,7 +66,8 @@
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
       ]
     },
     "web": {
@@ -139,9 +140,12 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "LifePilot usa la posizione quando scegli di condividerla in una chat e, se vuoi, per il meteo della tua città e per avvisarti quando incroci una persona che conosci e mostrarle dove sei, solo se lo scegli tu.",
+          "locationWhenInUsePermission": "LifePilot usa la posizione quando scegli di condividerla in una chat e, se vuoi, per il meteo della tua città e per avvisarti quando incroci una persona che conosci e mostrarle dove sei, solo se lo scegli tu, anche con il telefono in tasca se accendi quell'opzione.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "androidForegroundServiceIcon": "./assets/images/android-icon-monochrome.png",
           "motionUsagePermission": false
         }
       ],
