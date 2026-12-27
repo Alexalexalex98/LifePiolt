@@ -39,7 +39,11 @@ REGOLE: nessuna scritta, logo, marchio, bandiera. Nessun volto riconoscibile. Ne
 ## Messaggio 2: le 9 immagini grandi
 
 ```
-La tavola è approvata. Ora crea i 9 riquadri come 9 immagini SEPARATE, una per una, nello stesso ordine, formato orizzontale 16:9, alla massima risoluzione disponibile. Stessa composizione, stessa luce, stessi luoghi e stesse persone della tavola: non reinventare nulla. Una sola immagine per file, senza bordi, senza griglia, senza testi. Tieni il soggetto importante nella fascia centrale, perché sul telefono ritaglierò i lati. Vai avanti senza chiedermi conferma tra una e l'altra.
+La tavola è approvata. Ora crea i 9 riquadri come 9 immagini SEPARATE, una per una, nello stesso ordine, formato orizzontale 16:9, alla massima risoluzione disponibile. Stessa composizione, stessa luce, stessi luoghi e stesse persone della tavola: non reinventare nulla. Una sola immagine per file, senza bordi, senza griglia, senza testi.
+
+UNICA DIFFERENZA IMPORTANTE: togli completamente il raggio di luce dorato da tutte le immagini, e anche il punto luminoso dove arriva. Al suo posto si deve vedere lo sfondo naturale. Il raggio lo aggiungerò io animato. Restano invece la luce del Sole, dell'alba e delle città.
+
+Nell'immagine 7 e nella 8 la piazza deve essere la stessa: stessi palazzi, stessi portici, stessi alberi; è la stessa piazza che si vede dall'alto nella 9. Tieni il soggetto importante nella fascia centrale, perché sul telefono ritaglierò i lati. Vai avanti senza chiedermi conferma tra una e l'altra.
 ```
 
 ## Messaggio 3: tavola della casa
