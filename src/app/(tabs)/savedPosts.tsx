@@ -7,7 +7,7 @@ import { useNet } from '@/store/network';
 
 /** I post che hai salvato con il segnalibro, dal più recente: per toglierli tocca di nuovo il segnalibro. */
 export default function SavedPosts() {
-  const saved = useNet((s) => s.savedPosts ?? []);
+  const saved = useNet((s) => s.savedPosts) ?? []; // il valore di riserva sta fuori: un elenco nuovo a ogni lettura blocca la pagina
   useNet((s) => s.posts); useNet((s) => s.communities);
   const rows = [...saved].reverse().map((key) => ({ key, post: postByKey(key) })).filter((r): r is { key: string; post: NonNullable<ReturnType<typeof postByKey>> } => !!r.post);
   return (
