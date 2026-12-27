@@ -70,8 +70,21 @@ REGOLE: nessuna persona. Nessuna scritta leggibile, logo o marchio, tranne 02:00
 
 ## Messaggio 4: le 9 immagini grandi della casa
 
+Scelta la **seconda** tavola (camera con la sola lampada accesa). Va allegata se si usa una chat nuova.
+
 ```
-La tavola della casa è approvata. Ora crea i 9 riquadri come 9 immagini SEPARATE, nello stesso ordine, orizzontali 16:9, alla massima risoluzione disponibile, senza bordi né griglia. Fai prima la casa dall'alto di notte. Per la seconda MODIFICA quella stessa immagine cambiando solo la luce, da notte a giorno: muri, arredi e inquadratura devono restare sovrapponibili. Poi le 7 stanze, usando la vista dall'alto come riferimento: stessi mobili, stessi materiali, stessa posizione di porte e finestre. Tutti gli oggetti elencati devono esserci, interi e ben separati. Vai avanti senza chiedermi conferma tra una e l'altra.
+Ho scelto questa tavola: quella in cui di notte è accesa solo la lampada della camera. Crea ora i suoi 9 riquadri come 9 immagini SEPARATE, nello stesso ordine, orizzontali 3:2, alla massima risoluzione e nitidezza disponibili, senza bordi né griglia. Stessi arredi, stessi materiali, stessa luce, stessa composizione: non reinventare nulla.
+
+ORDINE DI LAVORO
+Fai prima la casa dall'alto di GIORNO. Poi MODIFICA quella stessa immagine per ottenere la notte, cambiando solo la luce: muri, mobili e inquadratura devono restare identici e sovrapponibili, con accesa solo la lampada della camera. Poi le 7 stanze, usando la vista dall'alto come riferimento.
+
+CORREZIONI RISPETTO ALLA TAVOLA
+1. Casa dall'alto, vista perfettamente a piombo. L'ingresso in basso a destra oggi è vuoto: aggiungi la porta aperta verso la terrazza, il mobile in pietra con la lampada e la valigia nera.
+2. Terrazza: il tavolo è rettangolare con sei sedie, uguale nella vista dall'alto e nell'immagine dell'ingresso.
+3. Soggiorno: nelle cornici ci sono foto di gruppi di amici e famiglie, piccole e viste da lontano, non paesaggi.
+4. Cucina: al posto del dispositivo rotondo con la scritta metti un semplice orologio da cucina con le lancette.
+
+REGOLE: nessuna persona nelle stanze. Nessuna scritta leggibile, logo o marchio, tranne 02:00 sulla sveglia. Tutti gli oggetti interi e ben separati. Vai avanti senza chiedermi conferma tra una e l'altra.
 ```
 
 ---
