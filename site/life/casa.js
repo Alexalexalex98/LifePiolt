@@ -13,7 +13,7 @@ const FOTO = {
 };
 const N = Object.keys(FOTO), scene = N.map(k => ({ z: 1.02, ...FOTO[k] })), box = $('palco'), lato = $('lato'), pins = $('pins'), tel = creaTelefono($('schermo')), stretto = matchMedia('(max-width:900px)');
 let ora = 'fuori', da = 'fuori', t0 = -1e9, P = null;
-const misura = () => { $('tel').style.setProperty('--k', Math.min(1.02, (innerHeight - 96) / 804, (lato.clientWidth - 30) / 390)); metti(); };
+const misura = () => { $('tel').style.setProperty('--k', Math.min(1.02, (innerHeight - 140) / 804, (lato.clientWidth - 30) / 390)); metti(); };
 const apri = k => { tel.apri(k); if (stretto.matches) { lato.classList.add('su'); document.body.classList.add('telsu'); $('torna').focus(); } };
 const chiudi = () => { lato.classList.remove('su'); document.body.classList.remove('telsu'); tel.ferma(); tel.lista(); };
 function metti() {
