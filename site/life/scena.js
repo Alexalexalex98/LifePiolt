@@ -261,7 +261,7 @@ export function creaScena(canvas, { fermo }) {
     if (suTel) {
       giro += giroV; giroV *= .94; tel.rotation.y = giro + (fermo ? 0 : Math.sin(t * .0007) * .07); tel.rotation.x = inclina;
       /* al centro sul computer, un po' in alto sul telefono */
-      tel.position.y = stretto > .5 ? .42 : .08; tel.scale.setScalar(stretto > .5 ? .8 : .94); r.render(s2, cam2); return;
+      tel.position.y = stretto > .5 ? .7 : .14; tel.scale.setScalar(stretto > .5 ? .66 : .9); r.render(s2, cam2); return;
     }
     const m = posa(ora); let k = 1; if (da) { k = Math.min(1, (t - inizio) / durata); if (k >= 1) da = null; }
     const e = k < .5 ? 4 * k ** 3 : 1 - ((-2 * k + 2) ** 3) / 2;
