@@ -33,6 +33,7 @@ document.addEventListener('click', ev => { const q = ev.target.closest('[data-s]
 addEventListener('resize', misura); tel.stanze(); disegnaTesti(true); misura(); document.fonts?.ready.then(misura);
 try {
   P = creaPalco(box.firstElementChild, scene); await P.carica(FOTO.fuori.f); (async () => { for (const k of N) await P.carica(FOTO[k].f).catch(() => {}); })();
-  const ciclo = t => { requestAnimationFrame(ciclo); if (document.hidden || lato.classList.contains('su')) return; const x = Math.min(1, Math.max(0, (t - t0) / (P.fermo ? 1 : 1900))), m = x * x * (3 - 2 * x); if (P.disegna(t, N.indexOf(x < 1 ? da : ora), N.indexOf(ora), x < 1 ? m : 0, x < 1 ? 1 + m * .5 : 1, 1.16 - m * .16)) box.classList.add('ok'); };
+  const S01 = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const ciclo = t => { requestAnimationFrame(ciclo); if (document.hidden || lato.classList.contains('su')) return; const x = Math.min(1, Math.max(0, (t - t0) / (P.fermo ? 1 : 1300))); if (P.disegna(t, N.indexOf(x < 1 ? da : ora), N.indexOf(ora), x < 1 ? S01(.25, .75, x) : 0, x < 1 ? { ca: { z: 1 + S01(0, 1, x) * .9 }, cb: { z: 1.3 - S01(0, 1, x) * .3 }, corsa: Math.sin(x * Math.PI) * .16 } : {})) box.classList.add('ok'); };
   requestAnimationFrame(ciclo); metti();
 } catch (e) { console.warn('Scena animata non disponibile', e); P = null; }
