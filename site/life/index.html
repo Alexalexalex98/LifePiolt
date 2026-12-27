@@ -1,100 +1,17 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Life, la vita più semplice</title>
-<meta name="claude:search" content="Sito interattivo di Life. Si guarda una casa dall'alto, si sceglie una stanza, ci si entra e si gira un telefono 3D con le schermate dell'app LifePilot. In fondo c'è il modulo per chiedere di sostenere il progetto, che si compila come un biglietto. Toni alba, terracotta e verde pino.">
-<meta name="description" content="Life rende più semplice tutto ciò che riguarda la vita. Entra in casa, scopri LifePilot e scopri come sostenerlo.">
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#1c2c26">
-<style>
-@font-face{font-family:Jost;src:url(lib/jost.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light;--pino:#1c2c26;--pesca:#f4c5a8;--terra:#a3432a;--ink:#1b2622}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--pino);color:#fff;font:17px/1.55 Jost,"Century Gothic",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,p,ul,ol{margin:0}h1,h2{font-weight:400;line-height:1.08;text-wrap:balance}h2{font-size:clamp(32px,5vw,52px)}h3{font-size:22px;font-weight:500;line-height:1.25}
-a{color:inherit}button,.b{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.b{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 26px;border:0;border-radius:99px;background:#fff;color:var(--ink);font-weight:500;text-decoration:none;transition:background .2s}
-.b:hover{background:var(--pesca)}.b.v{background:rgba(20,30,26,.5);color:#fff;border:1px solid rgba(255,255,255,.5)}.b.v:hover{background:rgba(20,30,26,.8)}
-/* esperienza */
-#casa{position:relative;height:100vh;height:100svh;min-height:540px;overflow:hidden;background:#6d6a63 url(img/alba.webp) center/cover;user-select:none;-webkit-user-select:none}
-#casa canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s;touch-action:pan-y}#casa.pronta canvas{opacity:1}
-#casa::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(14,22,19,.5),transparent 20%,transparent 50%,rgba(14,22,19,.82))}
-#tenda{position:absolute;inset:0;background:#22342e;opacity:0;pointer-events:none;transition:opacity .28s;z-index:1}#tenda.su{opacity:1}
-header{position:absolute;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:26px;padding:16px clamp(18px,4vw,48px)}
-header>a:first-child{font-size:27px;letter-spacing:.16em;text-decoration:none;margin-right:auto;line-height:44px}
-header a:not(.b,:first-child){text-decoration:none;line-height:44px}header a:not(.b,:first-child):hover{text-decoration:underline;text-underline-offset:6px}
-header .b{min-height:44px;padding:6px 20px}
-.testo{position:absolute;z-index:4;left:clamp(18px,4vw,48px);right:clamp(18px,4vw,48px);bottom:84px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px 40px;flex-wrap:wrap;transition:opacity .35s;text-shadow:0 1px 18px rgba(10,18,15,.55)}
-.testo.via{opacity:0;pointer-events:none}.testo>div:first-child{flex:1 1 330px;max-width:640px}
-.testo h1{font-size:clamp(30px,4.3vw,50px)}.testo p{margin-top:10px;font-size:18px;max-width:52ch}
-.az{display:flex;gap:10px;flex-wrap:wrap;text-shadow:none}
-.pt{position:absolute;z-index:3;left:0;top:0;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border:0;background:none;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
-.pt.si{opacity:1;visibility:visible}.pt i{position:absolute;inset:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.28),0 2px 14px rgba(0,0,0,.4)}
-.pt i::before,.pt i::after{content:"";position:absolute;left:7px;right:7px;top:12px;height:2px;background:var(--terra)}.pt i::after{transform:rotate(90deg)}
-.pt span{position:absolute;left:52px;top:8px;white-space:nowrap;padding:3px 13px;border-radius:99px;background:rgba(20,30,26,.76);color:#fff;font-size:16px}
-.st{position:absolute;z-index:3;left:0;top:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}.st.si{opacity:1;visibility:visible}
-.st b{display:block;white-space:nowrap;padding:9px 20px;min-height:46px;border-radius:99px;background:rgba(20,30,26,.82);color:#fff;font-weight:500;font-size:18px;border:1px solid rgba(255,255,255,.42);transition:background .2s}.st:hover b,.st:focus-visible b{background:var(--terra)}.st{padding:0;border:0;background:none;border-radius:99px}
-.pt.sx span{left:auto;right:52px}
-#gira{position:absolute;z-index:4;right:clamp(18px,7vw,110px);top:44%;width:112px;height:112px;border-radius:50%;border:1px dashed rgba(255,255,255,.7);display:grid;place-content:center;text-align:center;font-size:24px;line-height:1.1;pointer-events:none;transition:opacity .3s}#gira small{font-size:14px;display:block}#gira[hidden]{display:none}
-@media(max-width:700px){header{gap:14px}header a.nm{display:none}.testo p{font-size:17px}.testo .b{padding:10px 18px}#gira{right:10px;top:36%;width:74px;height:74px;font-size:18px}.pt span{font-size:15px}.st b{font-size:16px}}
-/* pagina */
-section{padding:clamp(60px,9vw,120px) max(18px,calc((100vw - 1180px)/2))}
-.due{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(28px,5vw,72px)}
-#life{background:var(--pesca);color:var(--ink)}#life .g{font-size:clamp(20px,2.3vw,25px);line-height:1.45}#life .g+.g{margin-top:18px}
-#life ul{list-style:none;padding:0;margin-top:clamp(40px,6vw,72px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px 44px}#life li{border-top:2px solid var(--ink);padding-top:16px}#life li p{margin-top:6px}
-#progetto .in{font-size:20px;margin-top:18px;max-width:56ch}
-.tel{display:flex;justify-content:center;gap:16px;align-items:flex-start}.tel img{width:46%;max-width:250px;height:auto;border-radius:26px;border:5px solid #0d1512;box-shadow:0 24px 50px rgba(0,0,0,.4)}.tel img+img{margin-top:54px}
-.passi{list-style:none;padding:0;margin:clamp(44px,6vw,80px) 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:3px solid rgba(255,255,255,.3)}
-.passi li{padding:20px 16px 0 0;position:relative;color:#c3cec8}.passi li::before{content:"";position:absolute;top:-11px;left:0;width:19px;height:19px;border-radius:50%;background:var(--pino);border:3px solid #8b9c94}.passi .ok::before{background:var(--pesca);border-color:var(--pesca)}.passi .ora{color:#fff}.passi .ora::before{background:var(--terra);border-color:#fff}.passi b{display:block;color:#fff;font-weight:500;font-size:19px}
-@media(max-width:640px){.passi{grid-template-columns:1fr;border-top:0;border-left:3px solid rgba(255,255,255,.3);margin-left:9px}.passi li{padding:0 0 26px 26px}.passi li::before{left:-11px;top:4px}}
-#progetto .li ul{padding-left:20px;margin-top:12px}#progetto .li li{margin:7px 0}#progetto .li li::marker{color:var(--pesca)}#progetto .az{margin-top:40px}
-#sostieni{background:var(--terra)}#sostieni>.due{align-items:start}#sostieni .in{font-size:20px;margin-top:16px;max-width:54ch}
-form{margin-top:32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}form>*{grid-column:1/-1}@media(min-width:460px){form>.m{grid-column:auto}}
-label,legend{font-weight:500;display:block}label small,legend small{font-weight:400;font-size:15px}
-input:not([type=radio],[type=checkbox]),select,textarea{width:100%;margin-top:6px;min-height:50px;padding:11px 15px;border:0;border-radius:12px;background:#fff;color:var(--ink);font:17px/1.4 Jost,system-ui,sans-serif}textarea{min-height:120px;resize:vertical}
-fieldset{border:0;padding:0;margin:0}.sc{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}.sc label{position:relative;font-weight:400;cursor:pointer}.sc input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.sc span{display:block;padding:10px 18px;border:1px solid rgba(255,255,255,.75);border-radius:99px}.sc input:checked+span{background:#fff;color:var(--ink)}.sc input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
-.cons{display:flex;gap:12px;font-weight:400;font-size:16px}.cons input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--pino)}.tr{position:absolute;left:-9999px}
-form .b{width:100%;min-height:56px;font-size:19px}#esito{min-height:26px;font-weight:500}
-/* il biglietto */
-.big{position:sticky;top:24px;background:#fff;color:var(--ink);border-radius:20px;overflow:hidden;filter:drop-shadow(0 22px 34px rgba(50,14,4,.35))}
-.big .f{height:170px;background:url(img/alba.webp) 38% 84%/150%}.big .c{padding:22px 26px}.big .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:28px;line-height:1.15}.big .t span{overflow-wrap:anywhere}.big .t span:last-child{color:var(--terra);text-align:right}
-.big hr{border:0;border-top:2px dashed #cbbfb7;margin:0;position:relative;overflow:visible}.big hr::before,.big hr::after{content:"";position:absolute;top:-15px;width:28px;height:28px;border-radius:50%;background:var(--terra)}.big hr::before{left:-14px}.big hr::after{right:-14px}
-.big dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}.big dt{font-size:15px;color:#5d6a64}.big dd{margin:0;font-size:19px;line-height:1.3;overflow-wrap:anywhere}
-.big .n{background:#f3e3d9;font-size:16px}
-#fatto{margin-top:30px;font-size:21px}#fatto[hidden]{display:none}#fatto .b{margin-top:22px}
-footer{padding:44px max(18px,calc((100vw - 1180px)/2));background:#121d19;color:#c3cec8;font-size:16px;display:grid;gap:14px}footer b{color:#fff;font-size:24px;font-weight:400;letter-spacing:.16em}footer p{max-width:80ch}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style></head><body>
-<div id="casa">
-  <canvas id="c" aria-hidden="true"></canvas><div id="tenda"></div>
-  <header><a href="#casa" aria-label="Life, inizio">LIFE</a><a class="nm" href="#life">Chi siamo</a><a class="nm" href="#progetto">LifePilot</a><a class="b" href="#sostieni">Voglio sostenerlo</a></header>
-  <div id="segni"></div>
-  <div id="gira" hidden>360°<small>trascina</small></div>
-  <div class="testo" id="testo" aria-live="polite"><div><h1 id="tt">Quanto del tuo tempo libero se ne va per organizzare la vita?</h1><p id="tp">Life la rende più semplice, una stanza alla volta.</p></div><div class="az" id="az"><a class="b" href="#life">Scopri Life</a></div></div>
-</div>
+<title>Life</title><meta name="description" content="Life costruisce prodotti che rendono più semplice tutto ciò che riguarda la vita."><meta name="robots" content="noindex"><meta name="theme-color" content="#10151d">
+<link rel="stylesheet" href="stile.css"></head><body class="">
+<header class="top"><a href="index.html" aria-label="Life, home">LIFE</a><button id="apri" aria-expanded="false">Menu</button><nav aria-label="Menu"><a href="index.html" aria-current=page>Home</a><a href="prodotti.html">Prodotti</a><a href="chi-siamo.html">Chi siamo</a><a href="sostieni.html">Sostieni</a></nav></header>
+<div id="palco" style="background-image:url(foto/alba.webp)"><canvas aria-hidden="true"></canvas></div>
 <main>
-<section id="life"><div class="due"><h2>Life rende più semplice tutto ciò che riguarda la vita.</h2><div><p class="g">Mangiare, lavorare, tenere i conti, dormire. Sono cose di tutti i giorni, ma ognuna vive in un posto diverso: un'app, un foglio, un cassetto, la tua testa.</p><p class="g">Life è una startup che costruisce prodotti per rimetterle insieme. Si parte da quello che ti serve oggi, un progetto alla volta. Il primo si chiama LifePilot.</p></div></div>
-<ul><li><h3>Numeri veri</h3><p>Se un dato manca te lo diciamo. Non lo inventiamo.</p></li><li><h3>I dati sono tuoi</h3><p>Decidi tu che cosa condividere, e con chi.</p></li><li><h3>Mai sensi di colpa</h3><p>Ti aiutiamo a ripartire, anche dopo una settimana storta.</p></li></ul></section>
-<section id="progetto"><div class="due" style="align-items:center"><div><h2>LifePilot, la tua giornata in una sola app</h2><p class="in">Agenda, cose da fare, cucina, soldi e benessere nello stesso posto. Con Theia, l'assistente a cui chiedi le cose a parole tue.</p></div><div class="tel"><img src="img/plan.webp" width="640" height="1267" loading="lazy" alt="Schermata di LifePilot: il calendario del mese con gli impegni del giorno"><img src="img/soldi.webp" width="640" height="1267" loading="lazy" alt="Schermata di LifePilot: il quadro delle finanze personali con dati di esempio"></div></div>
-<ol class="passi"><li class="ok"><b>L'idea</b>Fatta</li><li class="ok"><b>L'app</b>Costruita e funzionante</li><li class="ora"><b>La beta</b>Siamo qui: gratuita, con pochi utenti</li><li><b>Gli store</b>App Store e Google Play</li></ol>
-<div class="due li"><div><h3>Cosa c'è già</h3><ul><li>Agenda, attività e progetti</li><li>Ricette, frigo e lista della spesa</li><li>Entrate, uscite, scadenze e garanzie</li><li>48 esercizi guidati per calmarsi e dormire</li><li>Messaggi con foto e file</li></ul></div><div><h3>Cosa manca</h3><ul><li>La prova con molte persone e telefoni diversi</li><li>La pubblicazione sugli store</li><li>Chiamate, dirette e chat di gruppo complete</li></ul></div></div>
-<div class="az"><a class="b" href="#sostieni">Voglio sostenerlo</a><a class="b v" href="https://lifepilot-beta.netlify.app">Prova la beta</a></div></section>
-<section id="sostieni"><div class="due"><div><h2>Vuoi far crescere LifePilot?</h2><p class="in">Compila la richiesta. Ti ricontatto io di persona e ti spiego tutto per filo e per segno. Poi decidi con calma.</p>
-<form id="mod" name="sostieni" method="POST" data-netlify="true" netlify-honeypot="sito" action="/">
-<input type="hidden" name="form-name" value="sostieni"><p class="tr" aria-hidden="true"><label>Lascia vuoto <input name="sito" tabindex="-1" autocomplete="off"></label></p>
-<div class="m"><label for="nome">Nome e cognome</label><input id="nome" name="nome" autocomplete="name" maxlength="90" required></div>
-<div class="m"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" required></div>
-<div class="m"><label for="tel">Telefono <small>(facoltativo)</small></label><input id="tel" name="telefono" type="tel" autocomplete="tel" maxlength="40"></div>
-<div class="m"><label for="paese">Dove vivi <small>(facoltativo)</small></label><input id="paese" name="paese" autocomplete="country-name" maxlength="60"></div>
-<fieldset><legend>Come vorresti aiutare?</legend><div class="sc" id="come"><label><input type="radio" id="come0" name="come" value="Con un contributo"><span>Con un contributo</span></label><label><input type="radio" id="come1" name="come" value="Come socio o investitore"><span>Come socio o investitore</span></label><label><input type="radio" id="come2" name="come" value="Con le mie competenze"><span>Con le mie competenze</span></label><label><input type="radio" id="come3" name="come" value="Voglio prima capire" checked><span>Voglio prima capire</span></label></div></fieldset>
-<fieldset id="soldi"><legend>Quanto, più o meno? <small>(solo un'idea, non ti impegna)</small></legend><div class="sc" id="quanto"><label><input type="radio" id="importo0" name="importo" value="Fino a 100 CHF"><span>Fino a 100 CHF</span></label><label><input type="radio" id="importo1" name="importo" value="100 - 1.000 CHF"><span>100 - 1.000 CHF</span></label><label><input type="radio" id="importo2" name="importo" value="1.000 - 10.000 CHF"><span>1.000 - 10.000 CHF</span></label><label><input type="radio" id="importo3" name="importo" value="Oltre 10.000 CHF"><span>Oltre 10.000 CHF</span></label><label><input type="radio" id="importo4" name="importo" value="Non lo so ancora" checked><span>Non lo so ancora</span></label></div></fieldset>
-<div><label for="msg">Raccontami chi sei e cosa vorresti sapere</label><textarea id="msg" name="messaggio" maxlength="3000"></textarea></div>
-<label class="cons"><input type="checkbox" id="ok" name="consenso" value="sì" required><span>Ho almeno 18 anni e accetto che questi dati siano usati solo per ricontattarmi su questo progetto.</span></label>
-<button class="b" id="invia">Invia la richiesta</button><p id="esito" role="status"></p></form>
-<div id="fatto" hidden tabindex="-1"><p>Richiesta arrivata, grazie. Ti ricontatto io alla mail che hai scritto.</p><a class="b" href="#casa">Torna alla casa</a></div></div>
-<div class="big" aria-hidden="true"><div class="f"></div><div class="c t"><span id="bn">Tu</span><span>LifePilot</span></div><hr><div class="c"><dl><div><dt>Come</dt><dd id="bc">Voglio prima capire</dd></div><div><dt>Idea di importo</dt><dd id="bq">Nessuno</dd></div><div><dt>Ti scrivo a</dt><dd id="be">la tua email</dd></div><div><dt>Da pagare ora</dt><dd>Niente</dd></div></dl></div><div class="c n">È una manifestazione di interesse. Non è un pagamento, un contratto o un'offerta di investimento.</div></div></div></section>
-</main>
-<footer><b>LIFE</b><p>I dati del modulo servono solo per ricontattarti. Passano da Netlify, il servizio che ospita questo sito. Puoi chiederne la cancellazione in qualsiasi momento rispondendo alla mail che ricevi.</p><p>Le schermate di LifePilot mostrano dati di esempio. LifePilot è in beta: per usarla devi avere almeno 16 anni.</p></footer>
-<script type="module" src="sito.js"></script>
+<section class="scena"><div><h1>La vita, più semplice.</h1><p>Life costruisce prodotti per tutto ciò che riguarda la tua vita.</p><span class="scorri">Scorri</span></div></section>
+<section class="scena d"><div><h2>Vivere è diventato complicato.</h2><p>Un'app per ogni cosa, scadenze, documenti sparsi. Passiamo il tempo a organizzare la vita invece di viverla. Life nasce per questo.</p></div></section>
+<section class="scena"><div><h2>Un solo ecosistema, intorno a te.</h2><p>Casa, lavoro, salute, soldi, persone. Prodotti diversi che si parlano, così non ricominci ogni volta da capo.</p></div></section>
+<section class="scena d"><div><h2>Un prodotto alla volta, fatto bene.</h2><p>Partiamo da un problema che sentono in tanti. Lo risolviamo, lo facciamo provare, ascoltiamo. Poi passiamo al prossimo.</p></div></section>
+<section class="scena"><div><h2>Si comincia adesso.</h2><ol class="tempi"><li><b>Oggi</b>Il primo prodotto, LifePilot, è costruito</li><li><b>Gennaio 2027</b>Beta con le prime persone</li><li><b>Febbraio 2027</b>L'obiettivo: aprirlo a tutti</li><li><b>Dopo</b>I prossimi prodotti, quando sono pronti</li></ol></div></section>
+<section class="scena"><div><h2>Il primo prodotto entra in casa tua.</h2><p>LifePilot mette ordine nella tua giornata. Lo puoi provare qui.</p><div class="az"><a class="b" href="prodotti.html">Vedi i prodotti</a><a class="b v" href="sostieni.html">Sostieni Life</a></div></div></section>
+</main><footer><p>I dati del modulo di sostegno servono solo per ricontattarti e passano da Netlify, che ospita il sito. Puoi chiederne la cancellazione quando vuoi rispondendo alla mail che ricevi.</p><p>Fotografie da Unsplash. Le schermate di LifePilot mostrano dati di esempio.</p></footer>
+<script type="module" src="menu.js"></script>
+<script type="module" src="home.js"></script>
 </body></html>
