@@ -1,5 +1,7 @@
 # La casa di LifePilot: prompt per ChatGPT
 
+> **Superato:** usa `PROMPT-SITO-LIFE.md`.
+
 **Come si usa**
 1. Apri una chat nuova con la generazione di immagini.
 2. Incolla il **messaggio 1**. ChatGPT crea la prima immagine: è quella che decide lo stile. Rifalla finché ti piace.
