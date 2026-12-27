@@ -1,49 +1,47 @@
-# Immagini del sito Life: 4 messaggi per ChatGPT
+# Immagini del sito Life: messaggi per ChatGPT
 
 Sostituisce `PROMPT-CASA-CHATGPT.md`, che non va più usato.
 
-**Totale: 2 tavole di prova + 18 immagini finali.** Si passa alle immagini grandi solo quando la tavola piace: è così che si risparmiano generazioni.
+1. **Messaggio 1**, con `guida-nasa.jpg` allegata: le 12 immagini dal Sole a Roma.
+2. **Messaggio 3**: tavola della casa, da mandare per conferma.
+3. **Messaggio 4**: le 9 immagini grandi della casa.
 
-1. Nuova chat, incolla il **messaggio 1**: esce una sola immagine con 9 riquadri. Mandamela.
-2. Se va bene, **messaggio 2**: le 9 immagini grandi.
-3. **Messaggio 3**: tavola della casa. Mandamela.
-4. Se va bene, **messaggio 4**: le 9 immagini grandi della casa.
-
-Se ChatGPT ne consegna poche alla volta, scrivi solo «Continua con le prossime». Scarica le immagini originali, non gli screenshot.
+Scarica sempre le immagini originali, non gli screenshot.
 
 ---
 
-## Messaggio 1: tavola del viaggio della luce
+## Messaggio 1: dal Sole a Roma, 12 immagini in alta definizione
+
+Allega l'immagine `guida-nasa.jpg` e incolla tutto insieme. Se si ferma, scrivi «Continua con la prossima, partendo dall'ultima immagine».
 
 ```
-Crea UNA SOLA immagine orizzontale: una tavola con 9 riquadri 16:9 uguali, griglia 3x3, sottili bordi neri, senza numeri né testi. È lo storyboard di un sito cinematografico: un unico viaggio continuo della luce, dal Sole alla vita delle persone. Ogni riquadro è il passo successivo dello stesso movimento di camera in avanti.
+Devi creare 12 immagini SEPARATE, una dopo l'altra, in orizzontale 3:2, alla massima risoluzione e nitidezza disponibili. Le userò per un solo zoom continuo, senza tagli: dal Sole fino a una piazza di Roma. Quindi ogni immagine deve essere l'INGRANDIMENTO ESATTO DEL CENTRO della precedente, circa 3 volte e mezzo più vicina.
 
-FILO CONDUTTORE: un sottile raggio di luce dorata, sempre lo stesso, presente in tutti i riquadri. Entra dall'alto e punta verso il centro, dove si trova il soggetto del riquadro successivo.
+COME LAVORARE
+- Crea le immagini in ordine. Dalla 4 in poi usa sempre l'immagine appena creata come riferimento e ingrandisci il suo centro: stessi luoghi, stesse coste, stessi colori, stessa luce.
+- L'immagine allegata è una guida con vere foto satellitari, da sinistra a destra e dall'alto in basso: corrisponde alle immagini 3, 4, 5, 6, 7 e 8. Rispetta esattamente la forma delle coste, dell'Italia, dei laghi e del Tevere.
+- Dalla 3 alla 12 la camera guarda SEMPRE perfettamente a piombo verso il basso, con il nord in alto. Mai vista inclinata, mai orizzonte.
+- Il centro esatto di ogni immagine, dalla 2 alla 12, è sempre lo stesso punto della Terra: l'obelisco di Piazza del Popolo a Roma.
 
-STILE: fotografia cinematografica realistica, come un film di fantascienza d'autore o un documentario naturalistico. Nero profondo, blu notte, avorio, luce ambra. Grana leggera. Niente aspetto da rendering, niente colori fluo, niente fantasy.
+STILE UNICO: fotografia satellitare e aerea reale, nitidissima, ricca di dettagli. Mattina serena, sole da est, ombre morbide verso ovest, toni caldi e naturali. Nessuna nuvola vicino al centro.
 
-RIQUADRI, da sinistra a destra e dall'alto in basso:
-1. Il Sole vicinissimo, enorme, che riempie metà immagine: superficie viva, protuberanze. Un raggio si stacca verso lo spazio nero.
-2. Lo spazio: il Sole ormai lontano alle spalle, il raggio attraversa il buio, al centro la Terra è un puntino azzurro.
-3. La Terra intera, metà in ombra, con il raggio che ne illumina il bordo: l'alba vista dallo spazio.
-4. L'Europa di notte vista dall'orbita, con le luci delle città collegate come una rete viva; l'alba arriva da destra. Al centro l'arco delle Alpi.
-5. Sopra le nuvole all'alba: la vetta innevata di una montagna alpina riceve la prima luce.
-6. La valle vista dall'alto: un lago tra le montagne in stile Ticino e, sulla riva, una cittadina che si sveglia.
-7. La piazza della cittadina al mattino: persone diverse per età, viste da lontano o di spalle, che vanno al lavoro, fanno la spesa, accompagnano un bambino, corrono, si salutano.
-8. Più vicino: una persona di spalle, ferma al centro della piazza nella luce dorata, mentre la vita le scorre intorno leggermente mossa.
-9. La camera risale: la stessa piazza e il lago al mattino pieno, molto cielo limpido e vuoto nei due terzi superiori.
+LE 12 IMMAGINI
+1. Il Sole intero visto dallo spazio, perfettamente centrato, largo circa metà immagine: superficie viva e granulosa, filamenti, corona luminosa, realistico come una foto della NASA. Attorno nero e poche stelle.
+2. Lo spazio profondo con stelle fini e realistiche. Al centro esatto la Terra, piccolissima.
+3. La Terra intera, centrata sull'Italia, con atmosfera azzurra sottile e poche nuvole. Largo circa 18.000 km.
+4. L'Europa e il Mediterraneo, con l'Italia al centro. Largo circa 5.000 km.
+5. L'Italia intera. Largo circa 1.500 km.
+6. L'Italia centrale, tra Tirreno e Adriatico. Largo circa 450 km.
+7. Il Lazio: la costa, il lago di Bracciano, i Colli Albani e la macchia urbana di Roma al centro. Largo circa 150 km.
+8. Roma intera, con le anse del Tevere, il raccordo anulare e la campagna attorno. Largo circa 40 km.
+9. Il centro storico di Roma: il Tevere, Villa Borghese, i tetti color ocra, le vie. Largo circa 11 km.
+10. Il quartiere attorno a Piazza del Popolo: la piazza ovale al centro, le tre vie dritte che partono verso sud, il Pincio a est, il Tevere a ovest. Largo circa 3 km.
+11. Piazza del Popolo intera vista a piombo: la forma ovale, l'obelisco al centro, le fontane, le due chiese gemelle a sud, i tetti e gli alberi. Persone piccolissime. Largo circa 800 m.
+12. Il cuore della piazza visto a piombo: l'obelisco al centro esatto, il selciato, e attorno tante persone vere che vivono la mattina: famiglie, bambini, biciclette, amici che si salutano, con le ombre lunghe. Largo circa 150 m.
 
-REGOLE: nessuna scritta, logo, marchio, bandiera. Nessun volto riconoscibile. Nessuna casa come protagonista. Nessun telefono. Soggetto principale al centro, terzo in basso a sinistra tranquillo e più scuro.
-```
+VIETATO: raggi di luce, bagliori aggiunti, scritte, nomi di città, confini, loghi, filigrane, cornici, griglie, collage, aspetto da mappa, da disegno o da rendering. Nessun volto riconoscibile.
 
-## Messaggio 2: le 9 immagini grandi
-
-```
-La tavola è approvata. Ora crea i 9 riquadri come 9 immagini SEPARATE, una per una, nello stesso ordine, formato orizzontale 16:9, alla massima risoluzione disponibile. Stessa composizione, stessa luce, stessi luoghi e stesse persone della tavola: non reinventare nulla. Una sola immagine per file, senza bordi, senza griglia, senza testi.
-
-UNICA DIFFERENZA IMPORTANTE: togli completamente il raggio di luce dorato da tutte le immagini, e anche il punto luminoso dove arriva. Al suo posto si deve vedere lo sfondo naturale. Il raggio lo aggiungerò io animato. Restano invece la luce del Sole, dell'alba e delle città.
-
-Nell'immagine 7 e nella 8 la piazza deve essere la stessa: stessi palazzi, stessi portici, stessi alberi; è la stessa piazza che si vede dall'alto nella 9. Tieni il soggetto importante nella fascia centrale, perché sul telefono ritaglierò i lati. Vai avanti senza chiedermi conferma tra una e l'altra.
+Inizia dalla numero 1 e prosegui fino alla 12 senza chiedermi conferma.
 ```
 
 ## Messaggio 3: tavola della casa
