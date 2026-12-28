@@ -1,0 +1,27 @@
+/* pagine di servizio: beta, contatti, domande, privacy, note legali, errore */
+.pag h1,.porta h1,.luna h1{font-weight:400;letter-spacing:-.025em}.pag a:not(.b),.mod a{text-underline-offset:4px}
+/* moduli */
+.mod{display:grid;gap:20px}.mod label{display:block;font-weight:500}.mod input:not([type=checkbox]),.mod textarea{width:100%;margin-top:6px;min-height:54px;padding:12px 16px;border:0;border-radius:12px;background:#fff;color:var(--ink);font:18px/1.4 Jost,system-ui,sans-serif}.mod textarea{resize:vertical}
+.mod .cons{display:flex;gap:12px;font-weight:400;font-size:16px;line-height:1.45}.cons input{flex:none;color-scheme:light;width:24px;height:24px;margin:0;accent-color:#a34a1c}.mod .b{min-height:54px}.mod>.b{justify-self:start}.tr{position:absolute;left:-9999px}.esito{min-height:26px;font-weight:500}.esito:empty{min-height:0}
+.fatto[hidden]{display:none}.fatto h2{font-size:clamp(32px,3.4vw,50px);font-weight:400}.fatto p{margin:14px 0 26px;font-size:20px;max-width:36ch}
+/* beta: la porta di casa accesa */
+.notte{background:#000}.porta{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden}.porta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.porta::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,rgba(3,6,12,.94) 18%,rgba(3,6,12,.72) 44%,rgba(3,6,12,.05) 78%)}.porta::after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:22%;background:linear-gradient(transparent,#000)}
+.porta>div{position:relative;z-index:2;width:min(100%,660px);margin-left:max(0px,calc((100vw - 1180px)/2 - 20px));padding:120px 20px 90px}.porta h1{font-size:clamp(50px,6.4vw,100px);line-height:1}.porta>div>p{font-size:clamp(20px,1.7vw,25px);line-height:1.45;max-width:34ch;margin:22px 0 34px}
+.riga{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}.fascia{padding:100px max(20px,calc((100vw - 1180px)/2)) 120px}.fascia h2{font-weight:400;letter-spacing:-.025em;font-size:clamp(34px,4vw,60px)}
+@media(max-width:760px){.riga{display:contents}.breve .cons{order:1}.breve .b{order:2;width:100%}.breve .esito{order:3}.porta{align-items:flex-end}.porta>img{height:62%;object-position:50% 50%}.porta::before{background:linear-gradient(rgba(3,6,12,.35),rgba(3,6,12,.1) 24%,#000 56%)}.porta>div{padding:38vh 20px 56px}.fascia{padding-top:56px}}
+/* contatti */
+.coppia{display:grid;grid-template-columns:7fr 5fr;gap:56px clamp(40px,7vw,104px);margin-top:52px}.vie{list-style:none;padding:0;display:grid;gap:30px;align-content:start}.vie h2{font-size:24px;font-weight:500;line-height:1.25;margin-bottom:4px}.vie a{line-height:44px}
+/* domande */
+.gruppo{display:grid;grid-template-columns:4fr 8fr;gap:18px 48px;margin-top:clamp(56px,7vw,96px)}.gruppo h2{font-size:clamp(28px,2.7vw,40px);font-weight:400;padding-top:16px}
+details{border-top:1px solid rgba(255,255,255,.26)}details:last-child{border-bottom:1px solid rgba(255,255,255,.26)}summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:24px;padding:18px 0;font-size:clamp(20px,1.6vw,23px);line-height:1.35}summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none;width:11px;height:11px;margin:7px 5px 0 0;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .25s}details[open] summary::after{transform:translateY(5px) rotate(225deg)}details p{padding:0 48px 24px 0;font-size:19px;line-height:1.55;max-width:60ch;color:#d5dbe3}
+/* privacy e note legali */
+.legge{display:grid;grid-template-columns:3fr 8fr;gap:40px 64px;margin-top:64px;align-items:start}.legge nav{position:sticky;top:96px}.legge ol{list-style:none;padding:0}.legge nav a{display:block;padding:7px 0;text-decoration:none;color:#c3ccd7}.legge nav a:hover{color:#fff;text-decoration:underline}
+.legge section{scroll-margin-top:90px;margin-bottom:52px}.legge h2{font-size:clamp(26px,2.3vw,34px);font-weight:400;margin-bottom:14px}.legge section p,.legge li,.legge dd{font-size:19px;line-height:1.6;max-width:64ch}.legge section p+p,.legge dl+p,.legge ul+p{margin-top:14px}.legge ul{padding-left:20px}.legge dl{margin:0;display:grid;gap:16px}.legge dt{font-weight:500}.legge dd{margin:0;color:#d5dbe3}.bozza{border-left:0;background:#ffd79a;color:var(--ink);border-radius:12px;padding:14px 20px;margin-bottom:44px;font-weight:500}
+@media(max-width:860px){.coppia,.gruppo,.legge{grid-template-columns:1fr}.legge nav{display:none}.gruppo h2{padding:0}details p{padding-right:0}.pag{padding-top:120px}}
+/* pagina di errore e grazie */
+.luna{position:relative;min-height:88vh;min-height:88svh;overflow:hidden;display:flex;align-items:flex-end;padding:130px max(20px,calc((100vw - 1180px)/2)) 90px}.luna img{position:absolute;right:4vw;top:52%;width:min(56vw,74vh);aspect-ratio:1;object-fit:cover;border-radius:50%;transform:translateY(-54%);opacity:.8}.luna>div{position:relative;max-width:660px;text-shadow:0 0 30px #000}.luna .b{text-shadow:none}.luna .in{font-size:22px;line-height:1.45;margin-top:22px}
+@media(max-width:760px){.luna img{width:92vw;right:-18vw;top:36%;opacity:.6}}
+/* la storia di chi ha fondato Life */
+.storia .manca{font-size:19px;padding:14px 18px;max-width:34em;margin-top:18px}.volto{margin-top:30px;width:min(100%,260px);aspect-ratio:4/5;border-radius:18px;background:#141a23;display:grid;place-items:center}.volto .manca{margin:0;padding:8px 14px}
+.chi .top.giu:not(.su),.notte .top.giu:not(.su){background:rgba(0,0,0,.66)}
