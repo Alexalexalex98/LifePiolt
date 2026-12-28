@@ -1,5 +1,5 @@
 import { creaPalco } from './palco.js';
-import { tuffati, risali } from './arrivo.js';
+import { tuffati, risali, daiQuadro, stanzaIn } from './arrivo.js';
 import { creaTelefono, STANZE, nome } from './vera.js';
 const $ = i => document.getElementById(i), caldo = [.8, .77, .72], notte = [.42, .4, .42];
 /* le foto delle stanze: per cambiarle basta sostituire il file e le coordinate dei punti (0-1 da sinistra e dall'alto) */
@@ -31,8 +31,15 @@ function disegnaTesti() {
 }
 /* dalla pianta alla stanza e ritorno */
 let inviaggio = false;
-async function entra(s) { if (inviaggio) return; inviaggio = true; if (document.body.classList.contains('instanza')) { chiudi(); document.body.classList.remove('instanza'); } const pronta = P ? P.carica(FOTO[s].f).catch(() => {}) : 0; await tuffati(s); await pronta; ora = da = s; t0 = -1e9; if (!P) box.style.backgroundImage = `url(foto/${FOTO[s].f})`; document.body.classList.add('instanza'); $('casa').removeAttribute('aria-hidden'); tel.vai(s); disegnaTesti(); misura(); inviaggio = false; }
-function esci() { chiudi(); document.body.classList.remove('instanza'); $('casa').setAttribute('aria-hidden', 'true'); risali(); }
+async function entra(s) {
+  if (inviaggio) return; inviaggio = true; const gia = document.body.classList.contains('instanza'); await Promise.race([P ? P.carica(FOTO[s].f).catch(() => {}) : 0, new Promise(r => setTimeout(r, 4000))]);
+  const volo = tuffati(s); if (gia) { chiudi(); document.body.classList.remove('instanza'); } await volo;
+  ora = da = s; t0 = -1e9; if (!P) box.style.backgroundImage = `url(foto/${FOTO[s].f})`; tel.vai(s); disegnaTesti(); misura(); document.body.classList.add('instanza'); $('casa').removeAttribute('aria-hidden'); inviaggio = false;
+}
+async function esci() { if (inviaggio) return; inviaggio = true; chiudi(); const v = risali(); document.body.classList.remove('instanza'); $('casa').setAttribute('aria-hidden', 'true'); await v; inviaggio = false; }
+/* dove cade la foto nello schermo: serve alla telecamera per arrivarci esatta */
+daiQuadro(s => { if (!P) return null; const w = box.clientWidth, h = box.clientHeight, i = N.indexOf(s), [a, b] = P.punto(i, 0, 0), [c, d] = P.punto(i, 1, 1); return { w, h, l: a * w, t: b * h, fw: (c - a) * w, fh: (d - b) * h }; });
+{ const q = document.querySelector('.quadro'); q.addEventListener('click', e => { if (e.target.closest('button')) return; const r = q.getBoundingClientRect(), s = stanzaIn(e.clientX - r.left, e.clientY - r.top); if (s) entra(s); }); q.addEventListener('pointermove', e => { const r = q.getBoundingClientRect(); q.style.cursor = stanzaIn(e.clientX - r.left, e.clientY - r.top) ? 'pointer' : ''; }); }
 document.querySelectorAll('[data-stanza]').forEach(q => { q.onclick = () => entra(q.dataset.stanza); }); $('risali').onclick = esci;
 const vai = s => { if (s !== ora) entra(s); };
 document.addEventListener('click', ev => { const q = ev.target.closest('#stanze [data-s],#schermo [data-k],.pin,#entra [data-k]'); if (!q) return; q.dataset.s ? vai(q.dataset.s) : apri(q.dataset.k); }); $('torna').onclick = chiudi; $('alla').onclick = () => tel.lista(); addEventListener('keydown', e => { if (e.key === 'Escape' && lato.classList.contains('su')) chiudi(); });
