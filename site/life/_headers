@@ -4,3 +4,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
 /film/*
   Cache-Control: public, max-age=86400
+/lifepilot-app/_expo/*
+  Cache-Control: public, max-age=31536000, immutable
+/lifepilot-app/assets/*
+  Cache-Control: public, max-age=31536000, immutable

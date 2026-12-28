@@ -1,0 +1,18 @@
+#arrivo{height:950vh;position:relative}
+#arrivo .nome h1{display:block;padding:0;font-size:min(21vw,42vh);letter-spacing:-.035em;line-height:.86}
+.quadro{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000}.quadro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.quadro::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.42),transparent 20%,transparent 60%,rgba(0,0,0,.5))}
+.stanza{position:absolute;z-index:3;left:0;top:0;min-height:46px;padding:8px 20px;border:0;border-radius:99px;background:rgba(10,12,16,.8);color:#fff;font-weight:500;font-size:clamp(16px,1.3vw,20px);white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .4s,background .2s,color .2s}.pronta .stanza{opacity:1;visibility:visible}.stanza:hover{background:#fff;color:#10151d}
+.invito{position:absolute;z-index:2;left:0;right:0;top:22px;line-height:40px;text-align:center;font-size:clamp(20px,1.7vw,26px);pointer-events:none;text-shadow:0 1px 14px #000}
+#arrivo .elenco{pointer-events:none;position:absolute;z-index:3;left:0;right:0;bottom:0;margin:0;padding:34px max(20px,calc(50vw - 380px)) 14px;gap:30px;background:linear-gradient(transparent,rgba(0,0,0,.72) 55%);opacity:0;visibility:hidden;transition:opacity .4s}.pronta .elenco{opacity:1!important;visibility:visible!important}
+.elenco button{pointer-events:auto}
+.casa{z-index:10;opacity:0;visibility:hidden;transition:opacity .55s,visibility .55s}.instanza .casa{opacity:1;visibility:visible}.instanza{overflow:hidden}.sotto h2{font-size:clamp(38px,5vw,72px)}
+#risali{border-bottom:0;opacity:.85}
+@media(max-aspect-ratio:1/1){#arrivo .elenco{padding-bottom:70px;gap:24px}#arrivo .nome h1{font-size:23vw}.invito{top:72px;font-size:21px}.stanza{padding:7px 16px}.sotto h2{font-size:44px}}
+/* dentro la stanza: la foto intera, che sfuma nel nero */
+.casa{background:#07090d}.vista{touch-action:none}.vista #palco{inset:0 0 auto;height:min(100%,calc((100vw - clamp(400px,34vw,520px))/1.78));background-color:#07090d}.vista #palco::after,.dentro #palco::after{background:linear-gradient(rgba(7,9,13,.6),transparent 22%,transparent 62%,#07090d)}
+@media(max-width:900px){.vista #palco{height:64%}.vista #palco::after{background:linear-gradient(rgba(7,9,13,.55),transparent 22%,transparent 66%,#07090d)}.sotto>p{display:block}}
+/* la vera app nel telefono: di lato sul computer, a tutto schermo sul telefono */
+.tel{position:relative}.vera{position:absolute;inset:11px;border-radius:44px;overflow:hidden;background:#05070b;isolation:isolate}.vera[hidden]{display:block;visibility:hidden}.vera iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s;background:#05070b}.vera.pronta iframe{opacity:1}.attesa{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:30px;color:#aab4c2}.vera.pronta .attesa{visibility:hidden}
+.alla{position:absolute;left:50%;top:-46px;transform:translateX(-50%);border:0;background:none;color:#f4f6fa;font-size:15px;white-space:nowrap;min-height:40px;text-decoration:underline;text-underline-offset:4px}.vera[hidden]~.alla{display:none}.lis button{cursor:pointer}
+@media(max-width:900px){.vera{inset:0;border-radius:0}.alla{display:none}.tel{padding:0;max-width:none}}

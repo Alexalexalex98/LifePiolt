@@ -48,7 +48,7 @@ $('giri').hidden = PRODOTTI.length < 2; $('prima').onclick = () => cambia(-1); $
 
 function entra(e) { // la telecamera entra nel nero del logo, poi si apre il prodotto
   if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; if (e) e.preventDefault(); if (entro) return;
-  entro = .0001; vet.classList.add('dentro'); try { sessionStorage.setItem('dal-cubo', '1'); } catch { /* memoria non disponibile */ }
+  entro = .0001; vet.classList.add('dentro');
   const link = PRODOTTI[qui].link; setTimeout(() => { location.href = link; }, fermo ? 350 : 1400);
 }
 $('entra').onclick = entra;

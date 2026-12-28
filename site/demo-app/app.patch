@@ -1,0 +1,189 @@
+--- a/src/app/(tabs)/lifefitness.tsx	2026-12-22 10:01:59.073232007 +0000
++++ b/src/app/(tabs)/lifefitness.tsx	2026-12-28 00:35:03.595301433 +0000
+@@ -50,6 +50,8 @@
+   const [pickDays, setPickDays] = useState<number[]>([]);
+   const [pass, setPass] = useState(false);
+   const [tab, setTab] = useState('Oggi');
++  const { sez, sito } = useLocalSearchParams<{ sez?: string; sito?: string }>();
++  useEffect(() => { if (sez) setTab(sez); }, [sez, sito]);
+   const [quick, setQuick] = useState(false);
+   const [barcode, setBarcode] = useState(false);
+   /* acquisto del LifePass come un abbonamento: riepilogo, conferma, elaborazione, esito */
+--- a/src/app/(tabs)/lifetask.tsx	2026-12-22 10:01:59.073232007 +0000
++++ b/src/app/(tabs)/lifetask.tsx	2026-12-28 00:35:03.595080229 +0000
+@@ -1,4 +1,5 @@
+-import { useState } from 'react';
++import { useEffect, useState } from 'react';
++import { useLocalSearchParams } from 'expo-router';
+ import { View } from 'react-native';
+ 
+ import { HomeCare } from '@/components/casa/HomeCare';
+@@ -10,6 +11,8 @@
+ export default function LifeTask() {
+   const tasks = useLife((s) => s.tasks);
+   const [section, setSection] = useState('Task');
++  const { sez, sito } = useLocalSearchParams<{ sez?: string; sito?: string }>();
++  useEffect(() => { setSection(sez === 'Casa' ? 'Casa' : 'Task'); }, [sez, sito]);
+   const [filter, setFilter] = useState('Tutti');
+   const [sheet, setSheet] = useState(false);
+   const [open, setOpen] = useState<string | null>(null);
+--- a/src/app/(tabs)/mindfulness.tsx	2026-12-26 14:17:32.601386733 +0000
++++ b/src/app/(tabs)/mindfulness.tsx	2026-12-28 00:42:39.870278101 +0000
+@@ -1,3 +1,4 @@
++import { useLocalSearchParams } from 'expo-router';
+ import { useEffect, useMemo, useReducer, useState } from 'react';
+ import { Linking, Pressable, ScrollView, View } from 'react-native';
+ 
+@@ -46,6 +47,9 @@
+   const [prog, setProg] = useState<Program | null>(null);
+   const [play, setPlay] = useState<{ s: Session; color: string; next?: Session } | null>(null);
+   const done = useMindProgress((s) => s.done);
++  const { s: sParam, sito } = useLocalSearchParams<{ s?: string; sito?: string }>();
++  useEffect(() => { const x = sParam ? SESSION_BY_ID[sParam] : undefined; setPlay(x ? { s: x, color: '#8fa4ff' } : null); }, [sParam, sito]);
++  useEffect(() => { if (typeof window === 'undefined') return; const f = () => setPlay(null); window.addEventListener('sito-chiudi', f); return () => window.removeEventListener('sito-chiudi', f); }, []);
+   const [run, setRun] = useState<Exercise | null>(null);
+   const [dDays, setDDays] = useState(30);
+   const [dNotes, setDNotes] = useState(false);
+@@ -237,7 +241,7 @@
+         </>
+       ) : null}
+ 
+-      <SessionPlayer session={play?.s ?? null} color={play?.color ?? '#8fa4ff'} onClose={() => setPlay(null)} next={play?.next ? () => setPlay({ s: play.next!, color: play.color }) : undefined} />
++      <SessionPlayer key={play?.s.id ?? 'chiuso'} session={play?.s ?? null} color={play?.color ?? '#8fa4ff'} onClose={() => setPlay(null)} next={play?.next ? () => setPlay({ s: play.next!, color: play.color }) : undefined} />
+       <ExerciseRunner ex={run} onClose={() => setRun(null)} onSave={(answers: Record<string, Answer>) => { if (run) { add(run.id, answers); toast(tl('Salvato nel diario')); } }} />
+     </Page>
+   );
+--- a/src/app/_layout.tsx	2026-12-27 01:24:45.538171079 +0000
++++ b/src/app/_layout.tsx	2026-12-28 00:41:16.933200444 +0000
+@@ -54,7 +54,7 @@
+ import { lockPortrait } from '@/lib/orientation';
+ import { DbNoticeBanner } from '@/components/security/DbNoticeBanner';
+ import { LockGate } from '@/components/security/LockGate';
+-import { MoodCheckinPrompt } from '@/components/MoodCheckinPrompt';
++import { ascoltaSito, avviaDemo } from '@/lib/sito';
+ import { scheduleMaintenance } from '@/db/diagnostics';
+ import { useSecurity } from '@/db/securityStore';
+ import { startSearchSync } from '@/lib/search';
+@@ -114,7 +114,6 @@
+     startCrossSync(); // «Ci siamo incrociati»: legge la posizione solo se l'hai acceso tu
+     startClubSync(); startSocialSync(); // post pubblicati: gli stessi su iPhone e Android (solo se il server è collegato)
+     startSync(); // sincronizzazione local-first: parte solo se l'utente l'ha abilitata, dopo un ritardo e senza bloccare
+-    void refreshWeather();
+     void refreshBriefings();
+     onAppStart();
+     startPermissionWatch();
+@@ -122,7 +121,7 @@
+     settleIncoming();
+     startSearchSync();
+     scheduleMaintenance();
+-    const wbTimer = setTimeout(() => { try { (require('@/lib/assistant/wellbeingFlow') as typeof import('@/lib/assistant/wellbeingFlow')).checkWellbeing(); } catch { /* senza benessere */ } }, 6000);
++    const wbTimer = 0;
+     try { (require('@/lib/memoSync') as typeof import('@/lib/memoSync')).startMemoSync(); } catch { /* senza promemoria */ }
+     let stopUsage: () => void = () => undefined;
+     try { stopUsage = (require('@/lib/appUsage') as typeof import('@/lib/appUsage')).startUsageTracking(); } catch { /* senza conteggio dell'uso (es. web) */ }
+@@ -130,13 +129,16 @@
+     // prova di 14 giorni: si legge dal server (solo con account verificato) e Theia fa il punto nei giorni giusti
+     const trialTimer = setTimeout(() => { void (async () => { try { await (require('@/lib/accountApi') as typeof import('@/lib/accountApi')).syncTrial(); (require('@/lib/assistant/trialNote') as typeof import('@/lib/assistant/trialNote')).trialNote(); } catch { /* senza prova */ } })(); }, 6000);
+     const teamTimer = setTimeout(() => { void (async () => { try { const a = require('@/store/account') as typeof import('@/store/account'); if (a.useAccount.getState().status !== 'verified') return; await (require('@/lib/teams') as typeof import('@/lib/teams')).refreshTeams(); await (require('@/lib/teamSync') as typeof import('@/lib/teamSync')).startTeamSync(); } catch { /* senza team */ } })(); }, 8000);
+-    const missTimer = setTimeout(() => { try { (require('@/lib/assistant/billMissing') as typeof import('@/lib/assistant/billMissing')).askMissingBills(); } catch { /* senza controllo */ } }, 9000);
++    const missTimer = 0;
+     const stopLock = startLockScreenSync(); // blocco schermo e widget: turni, impegni, task
+     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') { void refreshBriefings(); void syncLockScreen(); onForeground(); /* riprogramma anche al cambio di fuso orario/ora legale */ useFin.getState().rollMonth(); void autoSyncIfConnected(); } });
+     return () => { sub.remove(); stopLock(); stopUsage(); clearTimeout(wbTimer); clearTimeout(missTimer); clearTimeout(trialTimer); clearTimeout(teamTimer); };
+   }, [ready]);
+ 
+-  if (!ready) return null;
++  useEffect(() => { if (ready && !onboarded) avviaDemo(); }, [ready, onboarded]);
++  useEffect(() => (ready && onboarded ? ascoltaSito() : undefined), [ready, onboarded]);
++
++  if (!ready || !onboarded) return null;
+ 
+   return (
+     <View key={`${lang}|${currency}|${timeFormat}`} style={{ flex: 1, backgroundColor: t.bg }}>
+@@ -149,12 +151,9 @@
+           <Stack.Screen name="(tabs)" />
+         </Stack.Protected>
+       </Stack>
+-      <OfflineBanner />
+-      <NotifPromptHost />
+       <ToastHost />
+       <ErrorBanner />
+       <DbNoticeBanner />
+-      <MoodCheckinPrompt ready={ready} />
+       <LockGate />
+     </View>
+   );
+--- a/src/components/Discover.tsx	2026-12-22 10:01:59.080391974 +0000
++++ b/src/components/Discover.tsx	2026-12-28 00:41:16.932286468 +0000
+@@ -37,7 +37,7 @@
+ export function DiscoverHost() {
+   return (
+     <>
+-      <TourHost />
++      {null}
+       <GuideLayer />
+     </>
+   );
+--- a/src/store/demo.ts	2026-12-22 10:01:59.178254322 +0000
++++ b/src/store/demo.ts	2026-12-28 00:35:03.594572151 +0000
+@@ -168,7 +168,7 @@
+   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   const n = personalise(seed as any, me);
+   useNet.setState({
+-    lifePoints: 2840, ledger: n.ledger, identity: { verified: true, country: 'Svizzera', birthYear: 1998 }, following: n.following, suggested: n.suggested,
++    lifePoints: 2840, ledger: n.ledger, identity: { verified: true, country: 'Svizzera', birthYear: 1990 }, following: n.following, suggested: n.suggested,
+     posts: n.posts, communities: n.communities, providers: n.providers, ideas: n.ideas, seminars: n.seminars,
+     notifications: [...demoExtraNotifs(me, (n.posts as { id: number; author: string }[]).filter((x) => x.author === me).map((x) => `standalone:${x.id}`)), ...n.notifications], dailyHistory: n.dailyHistory,
+     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+--- /dev/null	2026-12-27 03:27:04.471562287 +0000
++++ b/src/lib/sito.ts	2026-12-28 00:42:39.870703208 +0000
+@@ -0,0 +1,49 @@
++/* Solo per la prova sul sito: dati di esempio in più e comandi dalla pagina che contiene l'app. */
++import { router } from 'expo-router';
++import { useApp } from '@/store/app';
++import { applyDemo } from '@/store/demo';
++import { useLife } from '@/store/life';
++import { useTour } from '@/store/tour';
++import { usePantry } from '@/store/pantry';
++import { useShifts } from '@/store/shifts';
++import { useWarranty } from '@/store/warranty';
++import { usePayroll } from '@/store/payroll';
++import { useCasa } from '@/store/casa';
++import { useMonthPlan } from '@/store/monthPlan';
++import { defaultContract, type Day } from '@/lib/payroll';
++import { CATALOG, choreFrom, type Chore, type RoomType } from '@/lib/homeCare';
++import { dayKey } from '@/lib/format';
++import { pageHref } from '@/lib/nav';
++
++const giorno = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return dayKey(d); };
++export function datiSito() {
++  useLife.setState({ drive: ([['Contratto di affitto (esempio).pdf', 'Casa', '1,2 MB'], ['Polizza auto (esempio).pdf', 'Assicurazioni', '840 KB'], ['Busta paga novembre (esempio).pdf', 'Lavoro', '210 KB'], ['Fattura lavatrice (esempio).pdf', 'Garanzie', '95 KB']] as const).map(([n, folder, s], i) => ({ id: `sd${i}`, n, folder, s, date: giorno(-3 - i * 9) })) });
++  const P = usePantry.getState();
++  P.addLines([{ name: 'Yogurt greco', qty: 300, unit: 'g' }, { name: 'Mozzarella', qty: 250, unit: 'g' }, { name: 'Pomodori', qty: 600, unit: 'g' }, { name: 'Uova', qty: 6, unit: 'pz' }, { name: 'Zucchine', qty: 400, unit: 'g' }, { name: 'Pasta', qty: 500, unit: 'g' }, { name: 'Riso', qty: 700, unit: 'g' }, { name: 'Latte', qty: 1000, unit: 'ml' }]);
++  P.addShop('Pane', 1, 'pz'); P.addShop('Insalata', 1, 'pz'); P.addShop('Pollo', 400, 'g'); P.makePlan();
++  useShifts.setState({ shifts: [{ id: 's1', name: 'Mattina', start: '07:00', end: '15:00', weekdays: [0, 1, 2], dates: [], color: '#8fa4ff' }, { id: 's2', name: 'Pomeriggio', start: '14:00', end: '22:00', weekdays: [3, 4], dates: [], color: '#ffb86b' }] });
++  useWarranty.setState({ items: [
++    { id: 'w1', store: 'Elettro Centro', date: giorno(-320), currency: 'CHF', total: 749, products: [{ id: 'p1', name: 'Lavatrice', price: 749, months: 24 }], pages: [], source: 'manuale', createdAt: new Date().toISOString() },
++    { id: 'w2', store: 'Tecno Shop', date: giorno(-695), currency: 'CHF', total: 599, products: [{ id: 'p2', name: 'Telefono', price: 599, months: 24 }], pages: [], source: 'manuale', createdAt: new Date().toISOString() },
++    { id: 'w3', store: 'Casa Bella', date: giorno(-40), currency: 'CHF', total: 129, products: [{ id: 'p3', name: 'Macchina del caffè', price: 129, months: 36 }], pages: [], source: 'manuale', createdAt: new Date().toISOString() }] });
++  const days: Record<string, Day> = {}, oggi = dayKey();
++  for (let n = -45; n <= 10; n++) { const date = giorno(n), w = new Date(`${date}T12:00:00`).getDay(); if (w && w < 6) days[date] = { date, kind: 'work', start: w < 4 ? '07:00' : '14:00', end: w < 4 ? '15:30' : '22:30', pause: 30, hours: 8, confirmed: date < oggi, source: 'turno', shiftName: w < 4 ? 'Mattina' : 'Pomeriggio' }; }
++  usePayroll.setState({ contract: { ...defaultContract(), hourly: 28, weekHours: 40, currency: 'CHF', employer: 'Azienda di esempio' }, ready: true, days });
++  const C = useCasa.getState(), R: [string, RoomType, string, number, number][] = [['r1', 'cucina', 'Cucina', 3.5, 3], ['r2', 'bagno', 'Bagno', 2.5, 2], ['r3', 'soggiorno', 'Soggiorno', 5, 4], ['r4', 'camera', 'Camera', 4, 3.5]];
++  C.addMember({ id: 'm1', name: 'Andrea', kind: 'adulto', color: '#2563EB' }); C.addMember({ id: 'm2', name: 'Marta', kind: 'adulto', color: '#DB2777' }); C.addMember({ id: 'm3', name: 'Luca', kind: 'ragazzo', color: '#16A34A' });
++  C.addRooms(R.map(([id, type, name, w, l]) => ({ id, type, name, w, l })));
++  const ch: Chore[] = []; R.forEach(([id, type]) => CATALOG[type].slice(0, 3).forEach((it, i) => ch.push({ ...choreFrom(`${id}-${i}`, id, it), assignee: 'rotate', due: i === 0 ? oggi : null }))); C.addChores(ch, oggi);
++  const M = useMonthPlan.getState(); M.setIncome({ mode: 'fixed', amount: 4200 }); M.addExtraFixed('Affitto', 1450); M.addExtraFixed('Assicurazione malattia', 390);
++  const f = new Date(); f.setMonth(f.getMonth() + 7); M.addGoal({ name: 'Vacanza al mare', kind: 'vacation', total: 1800, saved: 400, targetYm: dayKey(f).slice(0, 7) });
++}
++export function avviaDemo() {
++  applyDemo('Andrea', ''); datiSito(); useTour.getState().init('demo' as never, {} as never); useTour.getState().unlockEverything(); useTour.getState().setTutOff(true);
++  const a = useApp.getState(); a.set({ account: { ...a.account, name: 'Andrea', email: '' }, demo: true, language: 'it', moodAskedDay: dayKey(), onboarded: true });
++}
++/** La pagina che contiene l'app dice quale sezione aprire; l'app risponde quando è pronta. */
++export function ascoltaSito() {
++  if (typeof window === 'undefined' || window.parent === window) return () => undefined;
++  const su = (e: MessageEvent) => { if (e.origin !== window.location.origin || e.data?.lp !== 'apri') return; const { page, params: p0 } = e.data as { page: string; params?: Record<string, string> }; const params = page === 'focus' ? { id: useLife.getState().tasks.find((x) => !x.done)?.id ?? '' } : p0; window.dispatchEvent(new Event('sito-chiudi')); try { router.dismissAll(); } catch { /* prima pagina */ } router.navigate(pageHref(page, { ...params, sito: String(Date.now()) })); window.parent.postMessage({ lp: 'aperta', page }, window.location.origin); };
++  window.addEventListener('message', su); const h = setTimeout(() => window.parent.postMessage({ lp: 'pronta' }, window.location.origin), 700);
++  return () => { clearTimeout(h); window.removeEventListener('message', su); };
++}
