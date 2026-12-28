@@ -7,13 +7,15 @@ const S = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 /* si scaricano pochi fotogrammi sparsi, poi solo quelli vicini a dove si è: chi non scorre non consuma dati */
 const sparsi = [32, 16, 8].flatMap(p => Array.from({ length: N / p }, (_, i) => i * p)), BASE = { v: 'film/hv/', o: 'film/ho/' };
-let est = 'avif', inviati = new Set(), attivi = 0;
+const VICINI = 28; let est = 'avif', inviati = new Set(), attivi = 0;
 function carica(v) { verso = v; foto = new Array(N); ultimo = ''; giro++; inviati = new Set(); attivi = 0; riempi(); }
-function prossimo() { for (const i of sparsi) if (!inviati.has(i)) return i; const c = ora(); for (let k = 0; k < 36; k++) for (const i of [c + k, c - k]) if (i >= 0 && i < N && !inviati.has(i)) return i; return -1; }
+function prossimo() { for (const i of sparsi) if (!inviati.has(i)) return i; const c = ora(); for (let k = 0; k < VICINI; k++) for (const i of [c + k, c - k]) if (i >= 0 && i < N && !inviati.has(i)) return i; return -1; }
+/* un fotogramma aperto pesa 8 MB in memoria: si tengono solo quelli sparsi e quelli vicini */
+function sgombra() { const c = ora(); for (let i = 0; i < N; i++) if (foto[i] && i % 8 && Math.abs(i - c) > VICINI + 8) { foto[i].onload = foto[i].onerror = null; foto[i].src = ''; foto[i] = undefined; inviati.delete(i); } }
 function riempi() {
   while (attivi < 6) {
     const i = prossimo(); if (i < 0) return; inviati.add(i); attivi++; const io = giro, m = new Image(); m.decoding = 'async';
-    m.onload = async () => { try { await m.decode(); } catch {} if (io !== giro) return; foto[i] = m; ultimo = ''; attivi--; riempi(); };
+    m.onload = async () => { if (Math.abs(i - ora()) < VICINI) try { await m.decode(); } catch {} if (io !== giro) return; foto[i] = m; ultimo = ''; attivi--; riempi(); };
     m.onerror = () => { if (io !== giro) return; if (est === 'avif' && !foto.some(Boolean)) { est = 'webp'; carica(verso); return; } attivi--; riempi(); }; /* i telefoni vecchi usano il film di prima */
     m.src = est === 'avif' ? `${BASE[verso]}${nome(i)}.avif` : `film/${verso}/${nome(i)}.webp`;
   }
@@ -34,7 +36,7 @@ function disegna() {
   if (r.bottom > 0) {
     const t = tempo(), i = vicino(ora()), f = i + '|' + tela.width + '|' + verso;
     if (i >= 0 && f !== ultimo) { const m = foto[i], k = Math.max(tela.width / m.width, tela.height / m.height), w = m.width * k, h = m.height * k; cx.drawImage(m, (tela.width - w) / 2, (tela.height - h) / 2, w, h); ultimo = f; }
-    if (attivi < 6) riempi();
+    sgombra(); if (attivi < 6) riempi();
     for (const { e, a, b, su } of frasi) {
       const o = (a < 0 ? 1 : S((t - a) / .55)) * (b > DUR ? 1 : 1 - S((t - b + .5) / .5)), y = a < 0 ? 0 : (1 - S((t - a) / .8)) * su, z = b > DUR ? 0 : S((t - b + .5) / .6) * su;
       e.style.opacity = o; e.style.visibility = o < .01 ? 'hidden' : 'visible'; e.style.transform = fermo ? '' : `translate3d(0,${(y - z).toFixed(1)}px,0)`;
