@@ -72,14 +72,14 @@ const S = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return
 /* p: la stanza nella pianta (sinistra, alto, destra, basso); z: la stessa stanza nel primo piano. Sono la stessa immagine: la pianta è costruita con i primi piani */
 const STANZE = {
   camera: { p: [79, 58, 196, 167], z: [76, 46, 428, 420] }, bagno: { p: [201, 58, 284, 140], z: [136, 45, 425, 421] }, studio: { p: [287, 58, 394, 167], z: [118, 41, 497, 416] }, palestra: { p: [405, 58, 492, 167], z: [136, 40, 378, 403] },
-  cucina: { p: [78, 173, 195, 268], z: [38, 73, 405, 385] }, soggiorno: { p: [232, 173, 397, 269], z: [82, 90, 489, 393], n: [290, 222] }, fuori: { p: [178, 279, 412, 336], z: null, n: [345, 308] },
+  cucina: { p: [78, 173, 195, 268], z: [38, 73, 405, 385] }, soggiorno: { p: [232, 173, 397, 269], z: [82, 90, 489, 393], n: [290, 222] }, lavanderia: { p: [398, 165, 507, 280], z: null, zoom: .88 }, fuori: { p: [178, 279, 412, 336], z: null, n: [345, 308] },
 };
 for (const s of Object.values(STANZE)) { const m = ([a, b, c, d]) => [(a + c) / 2, (b + d) / 2, c - a, d - b]; s.a = m(s.p); s.b = s.z ? m(s.z) : [277, 234, s.a[2], s.a[3]]; s.k = s.b[2] / s.a[2]; s.hv = s.b[3] / s.k; s.n ??= [s.a[0], s.a[1]]; }
 let W = 0, H = 0, dpr = 1, alto = false, V = null, giro = 0, sale = 0, luce = 0, volo = null, visto = true, prima = 0, lento = 16, qual = 1, chiave = '', dentro = null, riquadro = () => ({ x: 0, y: 80, w: W, h: H * .55 }), alVolo = () => {};
 export const collega = (f, g) => { riquadro = f; alVolo = g; };
 function misura() {
   const w = tela.clientWidth, h = tela.clientHeight; if (!w || !h) return; W = w; H = h; dpr = Math.min(devicePixelRatio || 1, 2) * qual; tela.width = Math.round(W * dpr); tela.height = Math.round(H * dpr); gl.viewport(0, 0, tela.width, tela.height); chiave = ''; alto = W < H;
-  const su = 104, giu = alto ? 128 : 66, hh = H - su - giu, sc = alto ? Math.min(hh / 440, (W - 44) / 296) : Math.min(hh / 296, W * .86 / 440);
+  const su = 104, giu = (alto ? 128 : 66) + h - tela.parentElement.clientHeight, hh = H - su - giu, sc = alto ? Math.min(hh / 440, (W - 44) / 296) : Math.min(hh / 296, W * .86 / 440);
   V = { sc, x: 281, y: 192, cx: W / 2, cy: su + hh / 2, roll: alto ? Math.PI / 2 : 0, r: Math.max(27, Math.min(W, H) * .052), F: 1400 * W / (alto ? 1165 : Math.max(1240, 760 * W / H)) };
   V.oriz = alto ? H * .62 : Math.max(H * .64, H - 178 * V.F / 1400); /* dove sta l'orizzonte nella facciata */
 }
@@ -98,7 +98,7 @@ function davanti() {
 }
 /* posa dall'alto: u = 0 tutta la casa, u = 1 dentro la stanza */
 function posa(s, u) {
-  const b = { s, sc: V.sc, x: V.x, y: V.y, cx: V.cx, cy: V.cy, roll: V.roll, buio: 0, zk: 0, zz: 0, u: 0 }; if (!s || u <= 0) return b; const r = STANZE[s], q = riquadro(), e = S(0, 1, u), larga = q.w / (r.a[2] * (s === 'fuori' ? 1.02 : 1.13)), alta = q.h / (r.hv * 1.13), fin = s === 'fuori' ? Math.max(alta * .9, larga) : Math.min(larga, alta), sc = Math.exp(mix(Math.log(V.sc), Math.log(fin), e)), w = (1 / V.sc - 1 / sc) / (1 / V.sc - 1 / fin || 1);
+  const b = { s, sc: V.sc, x: V.x, y: V.y, cx: V.cx, cy: V.cy, roll: V.roll, buio: 0, zk: 0, zz: 0, u: 0 }; if (!s || u <= 0) return b; const r = STANZE[s], q = riquadro(), e = S(0, 1, u), larga = q.w / (r.a[2] * (s === 'fuori' ? 1.02 : 1.13)), alta = q.h / (r.hv * 1.13), fin = s === 'fuori' ? Math.max(alta * .9, larga)  : Math.min(larga, alta) * (r.zoom ?? 1), sc = Math.exp(mix(Math.log(V.sc), Math.log(fin), e)), w = (1 / V.sc - 1 / sc) / (1 / V.sc - 1 / fin || 1);
   return { ...b, sc, x: mix(V.x, r.a[0], w), y: mix(V.y, r.a[1], w), cx: mix(V.cx, q.x + q.w / 2, e), cy: mix(V.cy, q.y + q.h / 2, e), roll: V.roll * (1 - S(0, .8, u)), buio: S(.1, .75, u), zk: r.z ? S(.04, .22, u) : 0, zz: S(.2, .9, u), u };
 }
 const unisci = (a, b, w) => { const o = { ...(w < .5 ? a : b) }; for (const k of ['x', 'y', 'cx', 'cy', 'roll']) o[k] = mix(a[k], b[k], w); o.sc = Math.exp(mix(Math.log(a.sc), Math.log(b.sc), w)); return o; };

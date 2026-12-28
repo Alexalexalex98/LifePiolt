@@ -1,5 +1,5 @@
-#arrivo{position:relative}
-.quadro{position:relative;height:100vh;height:100svh;overflow:hidden;background:#000}.quadro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#arrivo{position:relative;height:100vh;height:100lvh}
+.quadro{position:sticky;top:0;height:100vh;height:100svh;overflow-x:clip;background:#000;clip-path:inset(0);clip-path:inset(0 0 calc(100svh - 100lvh) 0)}.quadro canvas{position:absolute;left:0;top:0;width:100%;height:100%;height:100lvh;display:block}
 .quadro::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.16),transparent 14%)}
 .stanza{position:absolute;z-index:3;left:0;top:0;min-height:46px;padding:8px 20px;border:0;border-radius:99px;background:rgba(10,12,16,.8);color:#fff;font-weight:500;font-size:clamp(16px,1.3vw,20px);white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .4s,background .2s,color .2s}.pronta .stanza{opacity:1;visibility:visible}.stanza:hover{background:#fff;color:#10151d}
 .titolo{position:absolute;z-index:2;left:0;right:0;bottom:clamp(18px,3.4vh,34px);text-align:center;pointer-events:none;transition:opacity .6s;text-shadow:0 1px 22px #000}.titolo.via{opacity:0}.titolo h1{font-size:clamp(34px,3.4vw,52px);font-weight:400;letter-spacing:-.02em}.titolo p{font-size:clamp(18px,1.4vw,21px);line-height:1.4}
@@ -10,10 +10,14 @@
 @media(max-aspect-ratio:1/1){#arrivo .elenco{padding-bottom:70px;gap:24px}.titolo{bottom:74px}.stanza{padding:7px 16px}.sotto h2{font-size:44px}}
 /* dentro la stanza si vede sempre la scena: qui sopra stanno solo testi, punti e telefono */
 .casa{background:none;pointer-events:none}.instanza .casa button,.instanza .casa .lato,.instanza .casa .stanze,.instanza .casa .entra{pointer-events:auto}.casa .lato{background:none}
+@media(min-width:901px){.casa .lato{padding:106px 0 48px}}
 @media(max-width:900px){.casa .lato{background:#05070b}.sotto>p{display:block}}
 /* la vera app nel telefono: di lato sul computer, a tutto schermo sul telefono */
-.tel{position:relative}.vera{position:absolute;inset:11px;border-radius:44px;overflow:hidden;background:#05070b;isolation:isolate}.vera[hidden]{display:block;visibility:hidden}.vera iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s;background:#05070b}.vera.pronta iframe{opacity:1}.attesa{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:30px;color:#aab4c2}.vera.pronta .attesa{visibility:hidden}
+/* rimpicciolito, il telefono occupa solo lo spazio che si vede: così resta intero anche sugli schermi bassi */
+.tel{position:relative;margin-block:calc((var(--k,1) - 1)*400px)}.vera{position:absolute;inset:11px;border-radius:44px;overflow:hidden;background:#05070b;isolation:isolate}.vera[hidden]{display:block;visibility:hidden}.vera iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s;background:#05070b}.vera.pronta iframe{opacity:1}.attesa{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:30px;color:#aab4c2}.vera.pronta .attesa{visibility:hidden}
 .alla{position:absolute;left:50%;top:-46px;transform:translateX(-50%);border:0;background:none;color:#f4f6fa;font-size:15px;white-space:nowrap;min-height:40px;text-decoration:underline;text-underline-offset:4px}.vera[hidden]~.alla{display:none}.lis button{cursor:pointer}
-@media(max-width:900px){.vera{inset:0;border-radius:0}.alla{display:none}.tel{padding:0;max-width:none}}
+@media(max-width:900px){.vera{inset:0;border-radius:0}.alla{display:none}.tel{padding:0;max-width:none;margin-block:0}}
 /* sul telefono la barra per tornare sta in basso: l'app riempie il resto e i suoi tasti restano liberi */
 @media(max-width:900px){.torna{order:2;min-height:64px;text-align:left;padding:0 20px calc(4px + env(safe-area-inset-bottom))}}
+/* la sfumatura sotto i nomi delle stanze continua fino in fondo allo schermo */
+.quadro::before{content:"";position:absolute;z-index:1;left:0;right:0;top:100%;height:calc(100lvh - 100svh);background:rgba(0,0,0,.72);opacity:0;pointer-events:none;transition:opacity .4s}.pronta .quadro::before{opacity:1}

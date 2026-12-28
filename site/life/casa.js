@@ -1,19 +1,20 @@
 import { tuffati, risali, collega, punto, stanzaIn } from './arrivo.js';
 import { creaTelefono, STANZE, nome } from './vera.js';
 const $ = i => document.getElementById(i);
-/* i punti sugli oggetti: 0-1 da sinistra e dall'alto, nel primo piano della stanza (per la terrazza, nella pianta) */
+/* i punti sugli oggetti: 0-1 da sinistra e dall'alto, nel primo piano della stanza (per lavanderia e terrazza, nella pianta) */
 const FOTO = {
   camera: { p: { sospiro: [.47, .53], dormire: [.665, .225], sos: [.265, .225], diario: [.4, .825], umore: [.6, .83] }, d: 'Il posto per calmarsi, dormire e guardarsi dentro.' },
   bagno: { p: { acqua: [.46, .25], salute: [.665, .5] }, d: 'Il corpo, giorno per giorno.' },
   cucina: { p: { frigo: [.635, .25], cucino: [.14, .43], pasti: [.52, .565], digiuno: [.225, .22] }, d: 'Che cosa hai, che cosa manca, che cosa si mangia.' },
   soggiorno: { p: { theia: [.7, .295], agenda: [.525, .52], persone: [.42, .215], garanzie: [.5, .76] }, d: 'Il centro della casa: chiedi a Theia, ritrova le persone, organizza.' },
   studio: { p: { soldi: [.575, .375], mese: [.565, .485], stipendio: [.685, .455], task: [.29, .22], turni: [.87, .485], concentra: [.58, .6], documenti: [.285, .43] }, d: 'Soldi, lavoro e documenti, senza più rincorrerli.' },
-  palestra: { p: { allena: [.38, .47], casa: [.6, .77] }, d: 'Allenamenti guidati e faccende divise tra tutti.' },
+  palestra: { p: { allena: [.38, .47] }, d: 'Allenamenti guidati, per casa e palestra.' },
+  lavanderia: { p: { casa: [.8537, .5695] }, d: 'Le pulizie divise tra tutti, un giorno alla volta.' },
   fuori: { p: { viaggi: [.483, .905], rete: [.56, .9] }, d: 'La valigia pronta e la tavola per gli amici.' },
 };
 const lato = $('lato'), pins = $('pins'), tel = creaTelefono($('schermo'), $('vera')), stretto = matchMedia('(max-width:900px)');
 let ora = 'soggiorno';
-const misura = () => { $('tel').style.setProperty('--k', Math.min(1.02, (innerHeight - 140) / 804, (lato.clientWidth - 30) / 390)); metti(); };
+const misura = () => { $('tel').style.setProperty('--k', Math.min(1.02, (innerHeight - 156) / 804, (lato.clientWidth - 30) / 390)); metti(); };
 /* lo spazio libero per la stanza: sotto il menu, sopra il testo, a sinistra del telefono */
 const riquadro = () => { const w = stretto.matches ? innerWidth : innerWidth - lato.clientWidth, y = 76, giu = $('sotto').getBoundingClientRect().top; return { x: 0, y, w, h: Math.max(180, giu - y - 8) }; };
 const apri = k => { tel.apri(k); if (stretto.matches) { lato.classList.add('su'); document.body.classList.add('telsu'); $('torna').focus(); } };
@@ -34,7 +35,7 @@ let inviaggio = false; const C = document.body.classList;
 collega(riquadro, () => {});
 async function entra(s) {
   if (inviaggio) return; inviaggio = true; if (C.contains('instanza')) { chiudi(); C.remove('instanza'); await new Promise(r => setTimeout(r, 120)); }
-  ora = s; tel.vai(s); disegnaTesti(); $('tel').style.setProperty('--k', Math.min(1.02, (innerHeight - 140) / 804, (lato.clientWidth - 30) / 390)); await tuffati(s);
+  ora = s; tel.vai(s); disegnaTesti(); $('tel').style.setProperty('--k', Math.min(1.02, (innerHeight - 156) / 804, (lato.clientWidth - 30) / 390)); await tuffati(s);
   metti(); C.add('instanza'); $('casa').removeAttribute('aria-hidden'); setTimeout(() => { metti(); for (const q of pins.children) q.classList.add('on'); }, 150); inviaggio = false;
 }
 async function esci() { if (inviaggio) return; inviaggio = true; chiudi(); C.remove('instanza'); $('casa').setAttribute('aria-hidden', 'true'); await risali(); inviaggio = false; }

@@ -11,7 +11,7 @@ const F = {
 };
 export const STANZE = {
   camera: ['Camera', ['sospiro', 'dormire', 'sos', 'diario', 'umore']], cucina: ['Cucina', ['frigo', 'cucino', 'pasti', 'digiuno']], soggiorno: ['Soggiorno', ['theia', 'agenda', 'persone', 'garanzie']],
-  studio: ['Studio', ['soldi', 'mese', 'stipendio', 'task', 'turni', 'concentra', 'documenti']], bagno: ['Bagno', ['acqua', 'salute']], palestra: ['Palestra e lavanderia', ['allena', 'casa']], fuori: ['Ingresso e terrazza', ['viaggi', 'rete']],
+  studio: ['Studio', ['soldi', 'mese', 'stipendio', 'task', 'turni', 'concentra', 'documenti']], bagno: ['Bagno', ['acqua', 'salute']], palestra: ['Palestra', ['allena']], lavanderia: ['Lavanderia', ['casa']], fuori: ['Ingresso e terrazza', ['viaggi', 'rete']],
 };
 export const nome = k => F[k][0];
 
