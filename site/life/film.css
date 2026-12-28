@@ -1,0 +1,22 @@
+body{background:#000}.film .top.giu:not(.su){background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#film{height:1250vh;position:relative}
+.schermo{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000}
+.schermo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.schermo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.5),transparent 20%,transparent 56%,rgba(0,0,0,.55))}
+.frase{position:absolute;z-index:2;left:clamp(20px,6vw,104px);right:clamp(20px,6vw,104px);opacity:0;visibility:hidden;will-change:transform,opacity;text-shadow:0 0 34px rgba(0,0,0,.75),0 1px 5px rgba(0,0,0,.45)}
+.frase h2{font-size:clamp(38px,5.6vw,92px);line-height:1.02;font-weight:400;letter-spacing:-.025em;max-width:11.5ch}
+.frase p{font-size:clamp(19px,1.6vw,25px);line-height:1.45;max-width:32ch;margin-top:20px}
+.frase.sx{bottom:15vh}.frase.dx{bottom:15vh;left:60vw}
+/* il nome, grande quanto lo schermo */
+.nome{left:0;right:0;text-align:center;bottom:clamp(96px,15vh,150px)}
+.nome h1,.nome .life{display:flex;justify-content:space-between;padding:0 clamp(20px,6vw,104px);font-size:clamp(104px,27vw,46vh);line-height:.8;font-weight:500;letter-spacing:0}
+.nome p{max-width:none;margin-top:clamp(26px,4.5vh,46px);padding:0 20px;font-size:clamp(20px,1.9vw,29px)}
+.nome.alto{bottom:auto;top:clamp(110px,17vh,170px)}.nome.alto .life{font-size:clamp(92px,20vw,32vh)}
+.scendi{position:absolute;z-index:2;left:50%;bottom:26px;transform:translateX(-50%);font-size:17px;padding-bottom:26px;pointer-events:none}.scendi::after{content:"";position:absolute;left:50%;bottom:0;width:1px;height:20px;background:#fff;transform-origin:top;animation:giu 2.4s infinite}
+@keyframes giu{0%{transform:scaleY(0)}55%,80%{transform:none;opacity:1}100%{opacity:0}}
+.fondo{position:absolute;z-index:3;left:0;right:0;bottom:clamp(92px,13vh,120px);display:flex;justify-content:center;gap:12px;flex-wrap:wrap;opacity:0;visibility:hidden;padding:0 20px}
+.dopo{position:relative;background:#000;padding:130px max(20px,calc((100vw - 1180px)/2)) 120px}
+.dopo h2{font-size:clamp(38px,5.6vw,84px);font-weight:400;letter-spacing:-.025em;line-height:1.02;max-width:13ch}.dopo>p{font-size:clamp(20px,1.8vw,25px);line-height:1.5;max-width:40ch;margin-top:24px}
+.dopo .tempi{margin-top:84px}
+@media(max-aspect-ratio:1/1){.frase h2{font-size:clamp(38px,11.4vw,76px)}.frase.sx,.frase.dx{bottom:clamp(100px,15vh,150px)}.frase.dx{left:clamp(20px,6vw,104px)}.nome h1{font-size:30vw}.nome.alto .life{font-size:28vw}.fondo .b{flex:1 1 150px;padding:10px 18px}.dopo{padding-top:96px}}
+@media(prefers-reduced-motion:reduce){.scendi::after{animation:none}}
