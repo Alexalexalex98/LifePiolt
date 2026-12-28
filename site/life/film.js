@@ -5,28 +5,36 @@ const fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, nome = i =>
 let verso = '', foto = [], pos = 0, ultimo = '', giro = 0;
 const S = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
-function carica(v) { // prima pochi fotogrammi sparsi, poi quelli in mezzo: si può scorrere subito
-  verso = v; foto = new Array(N); ultimo = ''; const io = ++giro, coda = [], visti = new Set();
-  for (const p of [32, 8, 4, 2, 1]) for (let i = 0; i < N; i += p) if (!visti.has(i)) { visti.add(i); coda.push(i); }
-  const avanti = () => {
-    if (io !== giro || !coda.length) return;
-    const i = coda.shift(), m = new Image(); m.decoding = 'async';
-    m.onload = () => { if (io === giro) { foto[i] = m; ultimo = ''; } avanti(); }; m.onerror = avanti; m.src = `film/${v}/${nome(i)}.webp`;
-  };
-  for (let k = 0; k < 6; k++) avanti();
+/* si scaricano pochi fotogrammi sparsi, poi solo quelli vicini a dove si è: chi non scorre non consuma dati */
+const sparsi = [32, 16, 8].flatMap(p => Array.from({ length: N / p }, (_, i) => i * p)), BASE = { v: 'film/hv/', o: 'film/ho/' };
+let est = 'avif', inviati = new Set(), attivi = 0;
+function carica(v) { verso = v; foto = new Array(N); ultimo = ''; giro++; inviati = new Set(); attivi = 0; riempi(); }
+function prossimo() { for (const i of sparsi) if (!inviati.has(i)) return i; const c = ora(); for (let k = 0; k < 36; k++) for (const i of [c + k, c - k]) if (i >= 0 && i < N && !inviati.has(i)) return i; return -1; }
+function riempi() {
+  while (attivi < 6) {
+    const i = prossimo(); if (i < 0) return; inviati.add(i); attivi++; const io = giro, m = new Image(); m.decoding = 'async';
+    m.onload = async () => { try { await m.decode(); } catch {} if (io !== giro) return; foto[i] = m; ultimo = ''; attivi--; riempi(); };
+    m.onerror = () => { if (io !== giro) return; if (est === 'avif' && !foto.some(Boolean)) { est = 'webp'; carica(verso); return; } attivi--; riempi(); }; /* i telefoni vecchi usano il film di prima */
+    m.src = est === 'avif' ? `${BASE[verso]}${nome(i)}.avif` : `film/${verso}/${nome(i)}.webp`;
+  }
 }
+const tempo = () => Math.min(DUR - .08, 1.1 + pos * DUR * 1.02), ora = () => Math.min(N - 1, Math.round(tempo() / DUR * N));
+let LW = 0, LH = 0;
+/* la tela ha sempre la stessa forma dello spazio che occupa: si ricontrolla a ogni fotogramma, così il Sole resta tondo */
 function misura() {
-  const r = tela.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); tela.width = Math.round(r.width * d); tela.height = Math.round(r.height * d); ultimo = '';
-  const v = r.width < r.height ? 'v' : 'o'; if (v !== verso) carica(v);
+  const w = tela.clientWidth, h = tela.clientHeight; if (!w || !h || (w === LW && h === LH)) return; LW = w; LH = h;
+  const v = w < h ? 'v' : 'o', d = Math.min(devicePixelRatio || 1, 3, (v === 'v' ? 1170 : 2200) / w); tela.width = Math.round(w * d); tela.height = Math.round(h * d); cx.imageSmoothingQuality = 'high'; ultimo = ''; if (v !== verso) carica(v);
 }
 function vicino(i) { for (let k = 0; k < N; k++) { if (foto[i - k]) return i - k; if (foto[i + k]) return i + k; } return -1; }
 function disegna() {
+  misura();
   const r = film.getBoundingClientRect(), meta = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
   pos += (meta - pos) * (fermo ? 1 : .14); if (Math.abs(meta - pos) < .00004) pos = meta;
   document.body.classList.toggle('film', r.bottom > 90);
   if (r.bottom > 0) {
-    const t = Math.min(DUR - .08, 1.1 + pos * DUR * 1.02), i = vicino(Math.min(N - 1, Math.round(t / DUR * N))), f = i + '|' + tela.width + '|' + verso;
+    const t = tempo(), i = vicino(ora()), f = i + '|' + tela.width + '|' + verso;
     if (i >= 0 && f !== ultimo) { const m = foto[i], k = Math.max(tela.width / m.width, tela.height / m.height), w = m.width * k, h = m.height * k; cx.drawImage(m, (tela.width - w) / 2, (tela.height - h) / 2, w, h); ultimo = f; }
+    if (attivi < 6) riempi();
     for (const { e, a, b, su } of frasi) {
       const o = (a < 0 ? 1 : S((t - a) / .55)) * (b > DUR ? 1 : 1 - S((t - b + .5) / .5)), y = a < 0 ? 0 : (1 - S((t - a) / .8)) * su, z = b > DUR ? 0 : S((t - b + .5) / .6) * su;
       e.style.opacity = o; e.style.visibility = o < .01 ? 'hidden' : 'visible'; e.style.transform = fermo ? '' : `translate3d(0,${(y - z).toFixed(1)}px,0)`;
@@ -34,4 +42,4 @@ function disegna() {
   }
   requestAnimationFrame(disegna);
 }
-addEventListener('resize', misura); misura(); disegna();
+disegna();

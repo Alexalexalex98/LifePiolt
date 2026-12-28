@@ -8,9 +8,9 @@
 .casa{z-index:10;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}.instanza .casa{opacity:1;visibility:visible;transition:opacity .5s}.instanza{overflow:hidden}.sotto h2{font-size:clamp(38px,5vw,72px)}
 #risali{border-bottom:0;opacity:.85}
 @media(max-aspect-ratio:1/1){#arrivo .elenco{padding-bottom:70px;gap:24px}.titolo{bottom:74px}.stanza{padding:7px 16px}.sotto h2{font-size:44px}}
-/* dentro la stanza: la foto intera, che sfuma nel nero */
-.casa{background:#07090d}.vista{touch-action:none}.vista #palco{inset:0 0 auto;height:min(100%,calc((100vw - clamp(400px,34vw,520px))/1.78));background-color:#07090d}.vista #palco::after{background:linear-gradient(rgba(7,9,13,.58),rgba(7,9,13,0) 22%,rgba(7,9,13,0) 62%,#07090d),linear-gradient(90deg,rgba(7,9,13,0) 86%,#07090d)}
-@media(max-width:900px){.vista #palco{height:64%}.vista #palco::after{background:linear-gradient(rgba(7,9,13,.58),rgba(7,9,13,0) 22%,rgba(7,9,13,0) 62%,#07090d)}.sotto>p{display:block}}
+/* dentro la stanza si vede sempre la scena: qui sopra stanno solo testi, punti e telefono */
+.casa{background:none;pointer-events:none}.instanza .casa button,.instanza .casa .lato,.instanza .casa .stanze,.instanza .casa .entra{pointer-events:auto}.casa .lato{background:none}
+@media(max-width:900px){.casa .lato{background:#05070b}.sotto>p{display:block}}
 /* la vera app nel telefono: di lato sul computer, a tutto schermo sul telefono */
 .tel{position:relative}.vera{position:absolute;inset:11px;border-radius:44px;overflow:hidden;background:#05070b;isolation:isolate}.vera[hidden]{display:block;visibility:hidden}.vera iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s;background:#05070b}.vera.pronta iframe{opacity:1}.attesa{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:30px;color:#aab4c2}.vera.pronta .attesa{visibility:hidden}
 .alla{position:absolute;left:50%;top:-46px;transform:translateX(-50%);border:0;background:none;color:#f4f6fa;font-size:15px;white-space:nowrap;min-height:40px;text-decoration:underline;text-underline-offset:4px}.vera[hidden]~.alla{display:none}.lis button{cursor:pointer}
