@@ -16,3 +16,5 @@
 .tel{position:relative}.vera{position:absolute;inset:11px;border-radius:44px;overflow:hidden;background:#05070b;isolation:isolate}.vera[hidden]{display:block;visibility:hidden}.vera iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s;background:#05070b}.vera.pronta iframe{opacity:1}.attesa{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:30px;color:#aab4c2}.vera.pronta .attesa{visibility:hidden}
 .alla{position:absolute;left:50%;top:-46px;transform:translateX(-50%);border:0;background:none;color:#f4f6fa;font-size:15px;white-space:nowrap;min-height:40px;text-decoration:underline;text-underline-offset:4px}.vera[hidden]~.alla{display:none}.lis button{cursor:pointer}
 @media(max-width:900px){.vera{inset:0;border-radius:0}.alla{display:none}.tel{padding:0;max-width:none}}
+/* sul telefono la barra per tornare sta in basso: l'app riempie il resto e i suoi tasti restano liberi */
+@media(max-width:900px){.torna{order:2;min-height:64px;text-align:left;padding:0 20px calc(4px + env(safe-area-inset-bottom))}}
