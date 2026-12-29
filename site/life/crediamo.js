@@ -1,22 +1,16 @@
-/* I pensieri arrivano, la nebbia si alza; poi se ne vanno uno alla volta e il cielo si apre.
+/* I tre principi di Life passano uno alla volta con lo scorrimento, mentre la nebbia si apre sull'alba.
    La nebbia è disegnata a bassa risoluzione e solo quando si vede, per non pesare sui telefoni. */
-const q = document.querySelector('.testa'), s = document.getElementById('mente'), v = [...s.querySelectorAll('li')], tela = q.querySelector('canvas');
-const S = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, dove = [[-1, -.5], [1, -.6], [1, .5], [-1, .6], [1.1, 0], [0, -1]];
-let nebbia = .3;
+const q = document.querySelector('.testa'), s = document.getElementById('crediamo'), v = [...s.querySelectorAll('dl>div')], tela = q.querySelector('canvas');
+const S = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+let nebbia = 1;
 if (matchMedia('(prefers-reduced-motion:reduce)').matches) tela.remove();
 else {
   s.classList.remove('ferma');
   const giu = () => {
-    const r = s.getBoundingClientRect(), t = -r.top / (r.height - innerHeight), via = S((t - .42) / .34), chiaro = S((t - .46) / .36), dopo = S((t - 1) / .12), telefono = innerWidth < innerHeight;
-    if (t < -.7) return;
-    v.forEach((e, i) => {
-      const e1 = S((t - i * .055 + .02) / .08), k = S((t - .42 - i * .05) / .13), d = dove[i];
-      e.style.setProperty('--o', (e1 * (1 - k)).toFixed(3)); e.style.setProperty('--z', (.86 + e1 * .14 + k * .3).toFixed(3));
-      e.style.setProperty('--x', (d[0] * k * (telefono ? 90 : 260)).toFixed(1) + 'px'); e.style.setProperty('--y', ((1 - e1) * 40 + d[1] * k * 190).toFixed(1) + 'px');
-    });
-    s.style.setProperty('--d', (1 - S((t - .62) / .1)).toFixed(3)); s.style.setProperty('--f', S((t - .75) / .12).toFixed(3));
-    q.style.setProperty('--luce', chiaro.toFixed(3)); q.style.setProperty('--buio', (.72 - chiaro * .5 + dopo * .4).toFixed(3));
-    nebbia = .25 + S(t / .36) * .75 - via * .88;
+    const r = s.getBoundingClientRect(), t = -r.top / (r.height - innerHeight), chiaro = S(t / .9), dopo = S((t - 1) / .15); if (t < -.7) return;
+    v.forEach((e, i) => { const a = i ? S((t - i * .34 + .02) / .1) : 1, k = i < 2 ? S((t - i * .34 - .23) / .09) : 0; e.style.setProperty('--o', (a * (1 - k)).toFixed(3)); e.style.setProperty('--y', ((1 - a) * 90 - k * 90).toFixed(1) + 'px'); });
+    q.style.setProperty('--luce', chiaro.toFixed(3)); q.style.setProperty('--buio', (.62 - chiaro * .42 + dopo * .38).toFixed(3));
+    nebbia = 1 - chiaro * .86;
   };
   addEventListener('scroll', giu, { passive: true }); addEventListener('resize', giu); giu();
   const g = tela.getContext('webgl', { premultipliedAlpha: true, antialias: false });

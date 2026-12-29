@@ -20,3 +20,9 @@
 ## Reel: poche emoji, molte schermate (regola di Alex, 24 dicembre 2026)
 - Da ora in poi pochissime emoji: al massimo una o due per video, solo se servono al gancio. Al loro posto schermate vere dell'app, grandi e leggibili, in quasi ogni scena dopo il gancio.
 - «Link in bio» resta vietato, con una sola eccezione chiesta da Alex: il video pilastro «Quanto costa un assistente personale?», che chiude con la beta gratuita e l'iscrizione dal link in bio.
+
+## Sito Life: la home parla SOLO di Life (regola di Alex, ripetuta più volte)
+- La home racconta Life in generale: un ecosistema di prodotti e servizi che comunicano tra loro, per una vita più piacevole da vivere, senza sovraccaricare corpo e mente.
+- Mai LifePilot nella home, neanche senza nominarlo: niente app, bollette, spesa, frigo, cena, visite, garanzie, scadenze, promemoria, né «meno cose da tenere a mente». Quelle cose stanno solo in Prodotti e nelle pagine di LifePilot.
+- I testi del viaggio dal Sole sono approvati da Alex: non si cambiano senza il suo sì.
+- Prima di mostrare la home si rilegge ogni frase chiedendosi: «sto descrivendo una funzione di LifePilot?». Se sì, si toglie.
