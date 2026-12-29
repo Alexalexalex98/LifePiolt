@@ -28,9 +28,16 @@ body{background:#000}.film .top.giu:not(.su){background:none;backdrop-filter:non
 @media(prefers-reduced-motion:reduce){.scendi::after{animation:none}}
 .nome.alto::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-24vh;bottom:-16vh;background:linear-gradient(rgba(10,6,4,.5),rgba(10,6,4,.56) 78%,transparent)}.nome.alto .motto{font-weight:500}
 
-/* le cose da tenere a mente se ne vanno una alla volta, e resta spazio */
-.mente{position:relative;height:270vh;background:#000}.mente>div{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-content:center;padding:84px max(20px,calc((100vw - 1180px)/2)) 40px;overflow:hidden}
-.mente h2{font-size:clamp(20px,1.8vw,26px);font-weight:400;line-height:1.3;letter-spacing:0;color:#ffd79a;max-width:none}.mente ul{list-style:none;padding:0;margin-top:clamp(16px,3vh,30px)}.mente li{font-size:min(8.6vh,clamp(32px,5.6vw,84px));line-height:1.16;letter-spacing:-.025em;opacity:var(--o,1);transform:translateX(var(--x,0))}
-.mente p{position:absolute;left:max(20px,calc((100vw - 1180px)/2));right:20px;top:50%;font-size:clamp(38px,5.6vw,84px);line-height:1.05;letter-spacing:-.025em;max-width:15ch;opacity:var(--f,0);transform:translateY(calc(-50% + (1 - var(--f,0))*30px))}
-.mente.ferma{height:auto}.mente.ferma>div{position:static;height:auto;padding-block:120px 0}.mente.ferma p{position:static;transform:none;opacity:1;margin-top:48px}
-.top.giu:not(.su){background:rgba(0,0,0,.66)}.frase p,.mente p{text-wrap:balance}
+/* la testa piena: i pensieri arrivano e la nebbia sale, poi se ne vanno uno alla volta e si apre il cielo */
+.testa{position:relative;background:#000}.aria{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}.aria img,.aria canvas,.aria i{position:absolute;inset:0;width:100%;height:100%}.aria img{object-fit:cover;object-position:30% 45%;transform:scale(calc(1.16 - var(--luce,1)*.12))}.aria i{background:#04070d;opacity:var(--buio,.5)}.aria::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,7,13,.62),rgba(4,7,13,.34) 45%,transparent 75%)}
+.mente{position:relative;height:430vh;margin-top:-100vh;margin-top:-100svh}.mente>div{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.mente h2,.libera{position:absolute;left:max(20px,calc((100vw - 1180px)/2));right:20px;top:50%}.mente h2,.libera p:first-child{font-size:clamp(40px,6vw,92px);font-weight:400;line-height:1.03;letter-spacing:-.025em;max-width:13ch}.mente h2{opacity:var(--d,1);transform:translateY(-50%)}
+.libera{opacity:var(--f,0);transform:translateY(calc(-50% + (1 - var(--f,0))*40px))}.libera p+p{font-size:clamp(20px,1.9vw,27px);line-height:1.4;margin-top:24px}
+.mente ul{list-style:none;padding:0}.mente li{position:absolute;left:var(--l);top:var(--a);font-size:clamp(19px,var(--g),38px);line-height:1.2;white-space:nowrap;opacity:var(--o,0);transform:translate3d(var(--x,0),var(--y,0),0) scale(var(--z,1))}.mente li span{display:block;animation:galla 7s ease-in-out infinite alternate}
+.mente li:nth-child(1){--l:9%;--a:21%;--g:2.3vw}.mente li:nth-child(2){--l:62%;--a:27%;--g:2.6vw}.mente li:nth-child(3){--l:57%;--a:73%;--g:2.1vw}.mente li:nth-child(4){--l:13%;--a:80%;--g:2.5vw}.mente li:nth-child(5){--l:66%;--a:49%;--g:1.9vw}.mente li:nth-child(6){--l:36%;--a:17%;--g:1.8vw}
+.mente li:nth-child(2n) span{animation-duration:9s;animation-delay:-4s}.mente li:nth-child(3n) span{animation-duration:11s;animation-delay:-7s}@keyframes galla{from{transform:translate(-9px,8px)}to{transform:translate(11px,-10px)}}
+@media(max-aspect-ratio:1/1){.aria img{object-position:20% 45%}.aria::after{background:rgba(4,7,13,.3)}.mente li:nth-child(1){--l:6%;--a:16%}.mente li:nth-child(6){--l:22%;--a:24%}.mente li:nth-child(2){--l:36%;--a:32%}.mente li:nth-child(5){--l:7%;--a:66%}.mente li:nth-child(3){--l:9%;--a:82%}.mente li:nth-child(4){--l:33%;--a:74%}}
+.testa .dopo{background:none}.frase p,.libera p{text-wrap:balance}
+/* senza animazioni: tutto fermo e leggibile */
+.mente.ferma{height:auto}.mente.ferma>div{position:static;height:auto;padding:130px max(20px,calc((100vw - 1180px)/2)) 40px}.mente.ferma h2,.mente.ferma .libera,.mente.ferma li{position:static;transform:none;opacity:1}.mente.ferma li span{animation:none}.mente.ferma ul{margin:36px 0 90px;display:grid;gap:10px}
+.top.giu:not(.su){background:rgba(0,0,0,.5)}
