@@ -21,3 +21,8 @@
 @media(max-width:900px){.torna{order:2;min-height:64px;text-align:left;padding:0 20px calc(4px + env(safe-area-inset-bottom))}}
 /* la sfumatura sotto i nomi delle stanze continua fino in fondo allo schermo */
 .quadro::before{content:"";position:absolute;z-index:1;left:0;right:0;top:100%;height:calc(100lvh - 100svh);background:rgba(0,0,0,.72);opacity:0;pointer-events:none;transition:opacity .4s}.pronta .quadro::before{opacity:1}
+
+/* mentre dalla notte si passa al giorno, sotto il nome compare a che cosa serve LifePilot */
+.frasi{display:grid;justify-items:center;align-items:start;padding:0 20px}.frasi p{grid-area:1/1}.titolo .scopo{opacity:0;font-size:clamp(20px,1.75vw,27px);line-height:1.35;max-width:36ch;text-wrap:balance;text-shadow:0 0 3px rgba(0,0,0,.55),0 1px 18px #000,0 0 34px rgba(0,0,0,.8)}
+/* sugli schermi larghi sta nel cielo, tra il sole e il tetto, e il titolo in basso non cambia */
+@media(min-aspect-ratio:1/1){.frasi p:first-child{opacity:1!important}.titolo .scopo{position:absolute;left:20px;right:20px;margin:auto;bottom:calc(55svh - 30px);max-width:40ch;font-size:clamp(20px,min(3.2vw,6.2vh),58px);line-height:1.18;letter-spacing:-.015em;text-shadow:0 0 4px rgba(10,30,70,.35),0 2px 30px rgba(8,26,64,.75),0 0 70px rgba(8,26,64,.6)}}

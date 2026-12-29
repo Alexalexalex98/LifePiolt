@@ -110,13 +110,13 @@ function sopra(p, alfa) {
 }
 /* da un punto della stanza (0-1 nel primo piano) allo schermo: serve ai pulsanti sugli oggetti */
 export const punto = (s, x, y) => { const r = STANZE[s], p = posa(s, 1); return r.z ? [p.cx + (x * 555 - r.b[0]) / r.k * p.sc, p.cy + (y * 468 - r.b[1]) / r.k * p.sc] : [p.cx + (x * 555 - r.a[0]) * p.sc, p.cy + (y * 338 - r.a[1]) * p.sc]; };
-const pins = [...sez.querySelectorAll('.stanza')], titolo = sez.querySelector('.titolo'), GIRO = fermo ? 1 : 6500, SALE = fermo ? 1 : 2800;
+const pins = [...sez.querySelectorAll('.stanza')], titolo = sez.querySelector('.titolo'), [inizio, scopo] = titolo.querySelectorAll('p'), GIRO = fermo ? 1 : 6500, SALE = fermo ? 1 : 2800;
 export const pronta = () => sale >= 1 && !volo;
 function passo(ms) {
   requestAnimationFrame(passo); const dt = Math.min(100, ms - prima); prima = ms; if (!visto || !V || document.hidden || !BASE.every(f => T[f]?.x)) return;
   if (dt < 90) { lento += (dt - lento) * .05; if (lento > 34 && qual > .55 && ms > 5000) { qual -= .15; lento = 18; misura(); } }
   luce = Math.min(1, luce + dt / 1100); if (luce > .6) giro = Math.min(1, giro + dt / GIRO); if (giro >= .97) sale = Math.min(1, sale + dt / SALE); const t = volo ? Math.min(1, (ms - volo.da) / volo.dura) : 0, ch = [luce, giro, sale, t, dentro, volo?.b, volo?.tipo, tela.width, tela.height].join();
-  sez.classList.toggle('pronta', sale > .96 && !volo && !dentro); titolo.classList.toggle('via', sale > .1); if (ch === chiave) return; chiave = ch;
+  sez.classList.toggle('pronta', sale > .96 && !volo && !dentro); titolo.classList.toggle('via', sale > .1); inizio.style.opacity = 1 - S(.2, .27, giro); scopo.style.opacity = S(.27, .36, giro); if (ch === chiave) return; chiave = ch;
   /* mentre si vola, più scatti sovrapposti: è la scia di una vera telecamera */
   const n = volo && !fermo && t > 0 && t < 1 ? 4 : 1; gl[n > 1 ? 'enable' : 'disable'](gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   if (sale < 1) davanti(); else for (let i = 0; i < n; i++) sopra(posaVolo(n > 1 ? Math.min(1, Math.max(0, t + ((i + .5) / n - .5) * 13 / volo.dura)) : t), 1 / (i + 1));
