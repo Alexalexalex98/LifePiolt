@@ -1,7 +1,7 @@
 /* Chi siamo: l'universo sta fermo a tutto schermo e le stelle si riorganizzano (luci.js). La classe .vivo c'è solo quando le animazioni funzionano */
 html{background:#000}.chi{background:none}.chi h1,.chi h2{font-weight:400;letter-spacing:-.025em}#luci{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;background:#000}
 /* finché le stelle non sono pronte (o se non partono) c'è già la foto del cosmo */
-.chi:not(.pronto)::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12)),url(foto/cosmo.webp) 50% 47%/cover;pointer-events:none}.pronto:not(.vivo) #luci,.chi:not(.pronto):not(.vivo)::after{filter:brightness(.5)}
+.chi:not(.pronto)::after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(rgba(0,0,0,.73),rgba(0,0,0,.6) 60%,rgba(0,0,0,.55)),url(foto/cosmo.webp) 50% 47%/cover;pointer-events:none}
 .atto{padding:90px max(20px,calc((100vw - 1240px)/2))}.atto h1{font-size:clamp(60px,min(10.5vw,20vh),176px);line-height:1}.atto h2{font-size:clamp(34px,min(4.8vw,9.4vh),76px);line-height:1.04;text-wrap:balance}
 .atto p{font-size:clamp(18px,min(1.75vw,3.2vh),27px);line-height:1.45;max-width:31ch;margin-top:min(24px,2.6vh)}.atto p+p{margin-top:min(18px,1.8vh);color:rgba(255,255,255,.84)}.atto .manca{margin-top:18px;font-size:18px;padding:12px 18px}
 .apre,.chiude{text-align:center}.apre p,.chiude p{text-wrap:balance}.apre p{margin-inline:auto;max-width:34ch;font-size:clamp(20px,min(2vw,3.6vh),29px);line-height:1.4}.chiude p{margin-inline:auto;max-width:40ch}.chiude .az{justify-content:center}.cenno{display:none}
