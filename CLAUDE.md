@@ -26,4 +26,4 @@
 - Mai LifePilot nella home, neanche senza nominarlo: niente app, bollette, spesa, frigo, cena, visite, garanzie, scadenze, promemoria, né «meno cose da tenere a mente». Quelle cose stanno solo in Prodotti e nelle pagine di LifePilot.
 - I testi del viaggio dal Sole sono approvati da Alex: non si cambiano senza il suo sì.
 - Home (viaggio dal Sole con il raggio di luce), Prodotti e casa di LifePilot sono APPROVATE: non si toccano, nemmeno per piccole aggiunte, se Alex non lo chiede in modo esplicito. Si cambia solo ciò che ha chiesto.
-- Gli sfondi delle altre pagine restano in linea con la home: Sole, raggio di luce, Terra, spazio nero. Niente montagne o altre foto.
+- Le altre pagine restano in linea con la home (nero, luce calda, carattere Jost) ma NON la copiano: Chi siamo non può essere uguale alla home, ha le sue luci che cambiano forma (`luci.js`). Niente montagne o altre foto.

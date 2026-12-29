@@ -22,6 +22,4 @@ details{border-top:1px solid rgba(255,255,255,.26)}details:last-child{border-bot
 /* pagina di errore e grazie */
 .luna{position:relative;min-height:88vh;min-height:88svh;overflow:hidden;display:flex;align-items:flex-end;padding:130px max(20px,calc((100vw - 1180px)/2)) 90px}.luna img{position:absolute;right:4vw;top:52%;width:min(56vw,74vh);aspect-ratio:1;object-fit:cover;border-radius:50%;transform:translateY(-54%);opacity:.8}.luna>div{position:relative;max-width:660px;text-shadow:0 0 30px #000}.luna .b{text-shadow:none}.luna .in{font-size:22px;line-height:1.45;margin-top:22px}
 @media(max-width:760px){.luna img{width:92vw;right:-18vw;top:36%;opacity:.6}}
-/* la storia di chi ha fondato Life */
-.storia .manca{font-size:19px;padding:14px 18px;max-width:34em;margin-top:18px}.volto{margin-top:30px;width:min(100%,260px);aspect-ratio:4/5;border-radius:18px;background:#141a23;display:grid;place-items:center}.volto .manca{margin:0;padding:8px 14px}
 .chi .top.giu:not(.su),.notte .top.giu:not(.su){background:rgba(0,0,0,.66)}
