@@ -45,5 +45,4 @@ footer{position:relative;background:#0b0f15;color:#aeb8c4;font-size:16px;padding
 .salta{position:fixed;z-index:60;left:16px;top:-80px;background:#fff;color:var(--ink);padding:12px 20px;border-radius:99px}.salta:focus{top:14px}
 /* pezzi che aspettano una risposta di Alex: da togliere prima di pubblicare */
 .manca{display:inline-block;border:1px dashed #ffd79a;color:#ffd79a;border-radius:8px;padding:2px 10px;font-size:max(.8em,16px);line-height:1.45}
-.top>a.prova{font-size:17px;letter-spacing:0;font-weight:500;background:#fff;color:var(--ink);border-radius:99px;padding:0 20px;margin:0 26px 0 0}.top>a.prova:hover{background:var(--rosa)}@media(max-width:760px){.top>a.prova{margin:0;padding:0 16px;font-size:16px}.top.su>a.prova{visibility:hidden}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

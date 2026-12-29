@@ -9,9 +9,7 @@ const S = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const sparsi = [32, 16, 8].flatMap(p => Array.from({ length: N / p }, (_, i) => i * p)), BASE = { v: 'film/hv/', o: 'film/ho/' };
 const VICINI = 28; let est = 'avif', inviati = new Set(), attivi = 0;
 function carica(v) { verso = v; moto = null; fetch(`film/moto-${v}.json`).then(r => r.json()).then(m => { if (verso === v) { moto = m; ultimo = ''; } }).catch(() => {}); foto = new Array(N); ultimo = ''; giro++; inviati = new Set(); attivi = 0; riempi(); }
-/* all'apertura bastano pochi fotogrammi: gli altri partono al primo movimento, o poco dopo che la pagina è pronta */
-let tutto = false; const via = () => { tutto = true; }; for (const e of ['scroll', 'wheel', 'touchstart', 'keydown']) addEventListener(e, via, { passive: true, once: true }); addEventListener('load', () => setTimeout(via, 900));
-function prossimo() { for (const i of tutto ? sparsi : sparsi.slice(0, 30)) if (!inviati.has(i)) return i; const c = ora(); for (let k = 0; k < (tutto ? VICINI : 6); k++) for (const i of [c + k, c - k]) if (i >= 0 && i < N && !inviati.has(i)) return i; return -1; }
+function prossimo() { for (const i of sparsi) if (!inviati.has(i)) return i; const c = ora(); for (let k = 0; k < VICINI; k++) for (const i of [c + k, c - k]) if (i >= 0 && i < N && !inviati.has(i)) return i; return -1; }
 /* un fotogramma aperto pesa 8 MB in memoria: si tengono solo quelli sparsi e quelli vicini */
 function sgombra() { const c = ora(); for (let i = 0; i < N; i++) if (foto[i] && i % 8 && Math.abs(i - c) > VICINI + 8) { foto[i].onload = foto[i].onerror = null; foto[i].src = ''; foto[i] = undefined; inviati.delete(i); } }
 function riempi() {

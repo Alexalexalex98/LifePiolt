@@ -1,0 +1,9 @@
+/* il raggio della home dietro le altre pagine */
+#luce{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;background:#000}html{background:#000}.chi,.raggio{background:none}
+footer{background:rgba(6,9,14,.88)}
+.chi .apre::after{background:linear-gradient(transparent 45%,rgba(0,0,0,.6) 78%,transparent)}.chi .apre picture{transition:opacity .7s}#luce.pronta~main .apre picture{opacity:0}
+.chi .passo{grid-template-columns:1fr 1fr;gap:28px clamp(90px,12vw,190px);min-height:78vh;align-content:center;padding-block:7vh}
+.chi .chiude{margin-top:70vh;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-block:90px}.chi .chiude h2{font-size:clamp(44px,6vw,92px);max-width:8ch;line-height:1}.chi .chiude p{max-width:25ch}
+.raggio .coppia{gap:56px clamp(110px,13vw,190px)}.raggio .gruppo{grid-template-columns:3fr 7fr;gap:18px clamp(110px,13vw,190px)}.raggio .top.giu:not(.su),.chi .top.giu:not(.su){background:rgba(0,0,0,.84)}
+@media(max-width:860px){.raggio .coppia,.raggio .gruppo{grid-template-columns:1fr}}
+@media(max-width:760px){.chi .passo{grid-template-columns:1fr;min-height:0;padding-block:11vh}.chi .passo p+p,.chi .passo dd{color:rgba(255,255,255,.88)}.chi .chiude{justify-content:flex-end;padding-bottom:70px}}

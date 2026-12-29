@@ -25,4 +25,5 @@
 - La home racconta Life in generale: un ecosistema di prodotti e servizi che comunicano tra loro, per una vita più piacevole da vivere, senza sovraccaricare corpo e mente.
 - Mai LifePilot nella home, neanche senza nominarlo: niente app, bollette, spesa, frigo, cena, visite, garanzie, scadenze, promemoria, né «meno cose da tenere a mente». Quelle cose stanno solo in Prodotti e nelle pagine di LifePilot.
 - I testi del viaggio dal Sole sono approvati da Alex: non si cambiano senza il suo sì.
-- Prima di mostrare la home si rilegge ogni frase chiedendosi: «sto descrivendo una funzione di LifePilot?». Se sì, si toglie.
+- Home (viaggio dal Sole con il raggio di luce), Prodotti e casa di LifePilot sono APPROVATE: non si toccano, nemmeno per piccole aggiunte, se Alex non lo chiede in modo esplicito. Si cambia solo ciò che ha chiesto.
+- Gli sfondi delle altre pagine restano in linea con la home: Sole, raggio di luce, Terra, spazio nero. Niente montagne o altre foto.
