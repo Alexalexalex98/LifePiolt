@@ -123,7 +123,7 @@ export default function FriendsPage() {
             ) : null}
           </Card>
 
-          <Body small muted>I messaggi con gli amici passano dal server e per ora non sono cifrati da un capo all'altro: non scrivere dati che non vuoi che si possano leggere. Online passa solo il testo.</Body>
+          <Body small muted>I messaggi con gli amici passano dal server e per ora non sono cifrati da un capo all'altro: non scrivere dati che non vuoi che si possano leggere. Online passano testo, foto e file.</Body>
         </>
       )}
     </Page>

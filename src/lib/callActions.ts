@@ -5,6 +5,7 @@ import { buildRef, pushData } from '@/lib/notifyLinks';
 import { cancelByPrefix, scheduleAt } from '@/lib/notify';
 import { applyEnd, applyHand, applyInvite, applyJoin, applyLeave, applyMute, applyRemove, applyRsvp, makeInstant, makeScheduled, reminderTimes, type CallRsvp, type CallShare } from '@/lib/groupCall';
 import { t as tl } from '@/i18n/core';
+import { canUse, NOT_READY_TEXT } from '@/lib/ready';
 import { useApp } from '@/store/app';
 import { useChat, type ChatMessage } from '@/store/chat';
 import { fmtDate, fmtTime } from '@/i18n/format';
@@ -17,6 +18,13 @@ const callOf = (chatId: string, mid: string): { msg: ChatMessage; call: CallShar
 };
 const say = (chatId: string, text: string) => { st().receive(chatId, 'system', { kind: 'system', text }); };
 export const whenLabel = (ts: number) => `${fmtDate(ts, { weekday: 'short', day: 'numeric', month: 'short' })} · ${fmtTime(ts)}`;
+
+/** In un account vero le chiamate restano spente finché non c'è il servizio che collega i telefoni. */
+function callsOn(): boolean {
+  if (canUse('calls', useApp.getState().demo)) return true;
+  toast(NOT_READY_TEXT.calls);
+  return false;
+}
 
 /** Promemoria sul telefono di chi ha confermato: poco prima, all'apertura e se non è ancora entrato. */
 export async function scheduleReminders(chatId: string, mid: string, call: CallShare): Promise<void> {
@@ -59,6 +67,7 @@ export function respond(chatId: string, mid: string, me: string, ans: CallRsvp):
 
 /** Entra nella stanza (solo se aperta e se hai confermato o sei stato invitato: lo controlla chi chiama). */
 export function enter(chatId: string, mid: string, me: string): void {
+  if (!callsOn()) return;
   patchCall(chatId, mid, (c) => applyJoin(c, me));
   void cancelReminders(mid);
   go('groupCall', { chat: chatId, mid });
@@ -66,6 +75,7 @@ export function enter(chatId: string, mid: string, me: string): void {
 
 /** Chiamata o videochiamata subito, come in una chat: in un gruppo chiama tutti, in una chat a due l'altra persona; poi si può aggiungere chiunque. */
 export function startCall(chatId: string, me: string, video: boolean): string | null {
+  if (!callsOn()) return null;
   const chat = st().chats[chatId];
   if (!chat) return null;
   const invited = chat.members.filter((n) => n !== me);

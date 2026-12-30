@@ -250,8 +250,8 @@ export function agendaMaxMode(optionId: string | undefined): AgendaMode | null {
 export function whereNote(w: Where): string {
   switch (w) {
     case 'telefono': return 'Sul tuo telefono';
-    case 'account su server': return 'Account sui nostri server (quando il server sarà attivo)';
+    case 'account su server': return 'Account sui nostri server';
     case 'rete pubblica': return 'Rete pubblica LifeNetwork';
-    default: return 'Cifrato end-to-end con l\'altra persona (predisposto, si attiva col server)';
+    default: return 'Cifrato end-to-end con l\'altra persona (predisposto, non ancora attivo)';
   }
 }

@@ -1,4 +1,5 @@
 import { CASH_FEE_PCT, sendBlockReason, splitPayment, type PayVia, type PaymentRecord, type ReceiveMode } from '@/lib/payments';
+import { canUse, NOT_READY_TEXT } from '@/lib/ready';
 import { weekdayShortDate } from '@/lib/format';
 import { useApp } from '@/store/app';
 import { useChat } from '@/store/chat';
@@ -8,6 +9,7 @@ const newId = () => `pay${Date.now().toString(36)}${Math.random().toString(36).s
 
 /** Invia LifePoints a una persona (dal QR, dalla chat o dalla pagina LifePoints). Chi paga paga sempre l'importo intero. */
 export function sendLP(to: string, amount: number, o: { note?: string; mode?: ReceiveMode; via: PayVia; /** cassa di un negozio: niente messaggio in chat */ merchant?: boolean }): { ok: boolean; message: string; id?: string } {
+  if (!canUse('payments', useApp.getState().demo)) return { ok: false, message: NOT_READY_TEXT.payments };
   const me = useApp.getState().account.name;
   const net = useNet.getState();
   const why = sendBlockReason({ from: me, to, amount, balance: net.lifePoints });

@@ -12,6 +12,8 @@ import { go } from '@/lib/nav';
 import { useOnline } from '@/lib/offline';
 import { countdownLabel, liveKey, networkAdvice, resolveOnline, roomTiming, startReminder, type LiveKind } from '@/lib/liveRoom';
 import { fmtHour } from '@/lib/when';
+import { canUse, NOT_READY_TEXT } from '@/lib/ready';
+import { useApp } from '@/store/app';
 import { useLive } from '@/store/live';
 import { t as tr } from '@/i18n/core';
 
@@ -40,6 +42,7 @@ export function LiveAccess({ kind, refId, title, host, dataMode, startsAt, durat
   const summaries = all.filter((s) => s.key === key);
   const online = resolveOnline(override, dataMode);
   const net = useOnline();
+  const ready = canUse('live', useApp((s) => s.demo));
   const netType = useNetType();
   const now = useNow(5000);
   const noun = kind === 'seminar' ? 'seminario' : 'sessione';
@@ -69,6 +72,8 @@ export function LiveAccess({ kind, refId, title, host, dataMode, startsAt, durat
     ) : null
   );
 
+  /* account vero: finché manca il servizio di streaming non si promette una stanza che non collega nessuno */
+  if (!ready) return online ? <Card><H>Diretta online</H><Body small muted>{NOT_READY_TEXT.live}</Body></Card> : null;
   if (!online && !isHost) return summaries.length ? <SummariesCard summaries={summaries} remove={remove} /> : null;
 
   let body: React.ReactNode = null;

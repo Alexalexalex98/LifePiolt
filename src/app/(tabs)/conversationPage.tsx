@@ -18,6 +18,7 @@ import { Body, Item, Sheet, IL } from '@/components/ui';
 import { KeyboardDock } from '@/components/KeyboardDock';
 import { useKeyboardInset } from '@/hooks/use-keyboard-inset';
 import { startCall, scheduleCall, simulateIncoming } from '@/lib/callActions';
+import { canUse } from '@/lib/ready';
 import { pinnedFor } from '@/lib/groupCall';
 import { useNow } from '@/lib/enroll';
 import { PinnedCalls } from '@/components/chat/PinnedCalls';
@@ -280,7 +281,7 @@ export default function Conversation() {
                 <Text numberOfLines={1} style={{ color: t.muted, fontSize: 12 }}>{chat.type === 'club' ? 'LifeClub · tocca per le info' : chat.type === 'group' ? chat.members.join(', ') : 'tocca per le info'}</Text>
               </View>
             </Pressable>
-            {chat.type !== 'club' && !isBlocked ? (
+            {chat.type !== 'club' && !isBlocked && canUse('calls', demo) ? (
               <>
                 <Pressable onPress={() => startCall(id, me, false)} hitSlop={8} accessibilityRole="button" accessibilityLabel={translateText('Chiamata')}><Icon name="phone" size={21} color={t.text} /></Pressable>
                 <Pressable onPress={() => startCall(id, me, true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={translateText('Videochiamata')}><Icon name="video" size={22} color={t.text} /></Pressable>
@@ -335,7 +336,7 @@ export default function Conversation() {
           me={me} draft={draft} enterSends={settings.enterSends} fontSize={font}
           replyTo={replyTo} editing={editing}
           disabledReason={isBlocked ? `Hai bloccato ${peer}. Sbloccalo dalle info per scrivere.` : chat.type === 'club' ? clubReason : left ? 'Non sei più un membro di questo gruppo.' : undefined}
-          onDraft={setDraft} onSendText={sendText} onSendPicked={sendPicked} onSendVoice={sendVoice} onSendPoll={sendPoll} onSendShare={sendShare} onScheduleCall={chat.type === 'group' ? (o) => scheduleCall(id, me, o) : undefined}
+          onDraft={setDraft} onSendText={sendText} onSendPicked={sendPicked} onSendVoice={sendVoice} onSendPoll={sendPoll} onSendShare={sendShare} onScheduleCall={chat.type === 'group' && canUse('calls', demo) ? (o) => scheduleCall(id, me, o) : undefined}
           onCancelContext={() => { setReplyTo(undefined); if (editing) { setEditing(undefined); setDraft(''); } }}
         />
       </View>

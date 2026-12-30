@@ -140,7 +140,7 @@ export default function PrivacyCenter() {
         <H>Informativa sulla privacy (GDPR / nLPD)</H>
         <Body small muted style={{ marginTop: 4 }}>{LEGAL.controller ? `${tl('Titolare del trattamento')}: ${LEGAL.controller}, ${LEGAL.address}.${LEGAL.privacyEmail ? ` ${tl('Contatto privacy')}: ${LEGAL.privacyEmail}.` : ''}${LEGAL.dpo ? ` ${tl('Responsabile protezione dati')}: ${LEGAL.dpo}.` : ''}` : tl('Titolare del trattamento: in corso di definizione prima del lancio.')}</Body>
         <Body bold style={{ marginTop: 10 }}>Quali dati e perché</Body>
-        <Body small muted>I dati che inserisci nell'app (agenda, finanze, salute, cibo, viaggi, rete) restano sul tuo telefono e servono a farti funzionare le funzioni dell'app. Non vendiamo i tuoi dati e non li usiamo per la pubblicità.</Body>
+        <Body small muted>I dati che inserisci nell'app (agenda, finanze, salute, cibo, viaggi) restano sul tuo telefono e servono a farti funzionare le funzioni dell'app. Sui nostri server stanno i dati dell'account e ciò che metti online tu: profilo pubblico, post, annunci, LifeClub, workspace e messaggi e file delle chat con gli amici. Non vendiamo i tuoi dati e non li usiamo per la pubblicità.</Body>
         <Body bold style={{ marginTop: 10 }}>Base giuridica</Body>
         <Body small muted>Per mandare i tuoi dati all'AI esterna: il tuo consenso esplicito (art. 6.1.a e 9.2.a GDPR; consenso nLPD). Per il funzionamento dell'app sul telefono: l'esecuzione del servizio che hai richiesto. Puoi revocare il consenso quando vuoi, senza conseguenze sulle funzioni che restano sul telefono.</Body>
         <Body bold style={{ marginTop: 10 }}>A chi vanno e dove</Body>

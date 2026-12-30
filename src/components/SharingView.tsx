@@ -107,10 +107,10 @@ export function SharingView() {
           <Stat n={sum.secret} label="Segreti" tone={t.positive} />
         </Row>
         <Body small muted style={{ marginTop: 10 }}>{tl('Sul tuo telefono: {0} tipi di dato', phone)}</Body>
-        <Body small muted>Sui nostri server: solo nome, cognome, email, data di nascita e info di account.</Body>
+        <Body small muted>Sui nostri server: i dati dell'account e ciò che scegli di mettere online, come profilo pubblico, post, annunci, LifeClub, workspace di lavoro e messaggi e file delle chat con gli amici.</Body>
         <Body small muted>{tl('Condivisi: {0} · Segreti: {1} · Critici sempre segreti: {2}', sum.shared, sum.secret, sum.critical)}</Body>
         <View style={{ backgroundColor: t.accent + '1f', borderRadius: 12, padding: 10, marginTop: 10 }}>
-          <Body small>Il server di LifePilot non è ancora attivo: oggi nulla lascia il telefono, salvo ciò che invii tu (per esempio in chat) e le domande all'assistente AI. Le voci "predisposte" avranno effetto quando il server sarà attivo.</Body>
+          <Body small>Finanze, salute, note, impegni e documenti restano sul telefono, salvo ciò che condividi o sincronizzi tu e ciò che mandi all'assistente AI con il tuo consenso. Le voci "predisposte" non sono ancora attive.</Body>
         </View>
       </Card>
 

@@ -81,7 +81,7 @@ export function InfoSheet({ m, onClose }: { m: ChatMessage | null; onClose: () =
       <Item><Row><Body>Stato</Body><Body muted>{label}</Body></Row></Item>
       {m.edited && <Item><Row><Body>Modificato</Body><Body muted>sì</Body></Row></Item>}
       {m.expiresAt && <Item><Row><Body>Scompare</Body><Body muted>{dt(m.expiresAt)}</Body></Row></Item>}
-      <Body small muted style={{ marginTop: 10 }}>Senza un server di messaggistica collegato, lo stato “Consegnato/Letto” non è reale: nella modalità demo viene simulato.</Body>
+      <Body small muted style={{ marginTop: 10 }}>Nella modalità demo lo stato “Consegnato/Letto” è simulato.</Body>
     </Sheet>
   );
 }

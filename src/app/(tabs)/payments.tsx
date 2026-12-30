@@ -15,6 +15,7 @@ import { CASH_FEE_PCT, buildPayLink, parsePayLink, payLinkFits, splitPayment, ty
 import { receiveLP, sendLP } from '@/lib/paymentActions';
 import { useApp } from '@/store/app';
 import { useNet } from '@/store/network';
+import { canUse, NOT_READY_TEXT } from '@/lib/ready';
 import { toast } from '@/store/toast';
 import { t as tl } from '@/i18n/core';
 
@@ -65,6 +66,7 @@ export default function Payments() {
 
   return (
     <Page id="payments" back title="Pagamenti">
+      {!canUse('payments', demo) ? <Card><Body muted>{NOT_READY_TEXT.payments}</Body></Card> : null}
       <Seg options={[...TABS]} value={tab} onChange={(v) => setTab(v as Tab)} />
 
       {tab === 'Ricevi' && (

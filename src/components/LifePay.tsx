@@ -26,6 +26,7 @@ import { go } from '@/lib/nav';
 import { buildPayLink } from '@/lib/payments';
 import { QrView } from '@/components/profile/CardFace';
 import { daysLeft, passPayload, premiumState, PREMIUM_PRICE_LP } from '@/lib/fitness/premium';
+import { canUse, NOT_READY_TEXT } from '@/lib/ready';
 import { useApp } from '@/store/app';
 import { useFitness } from '@/store/fitness';
 import { useNet } from '@/store/network';
@@ -134,6 +135,7 @@ export function LifePayHost() {
   const setPay = useUI((s) => s.setPay);
   const me = useApp((s) => s.account.name);
   const demo = useApp((s) => s.demo);
+  const ready = canUse('payments', demo);
   const lp = useNet((s) => s.lifePoints);
   const crypto = useNet((s) => s.crypto);
   const [tab, setTab] = useState<(typeof TABS)[number]>('Paga');
@@ -197,7 +199,7 @@ export function LifePayHost() {
         <Text style={{ color: '#fff', fontWeight: '700', marginTop: 2 }}>{me}</Text>
       </LinearGradient>
       <Seg options={[...TABS]} value={tab} onChange={(v) => setTab(v as (typeof TABS)[number])} />
-      {tab === 'LifePass' ? <PassTab onClose={close} /> : tab === 'Paga' ? (
+      {tab === 'LifePass' ? <PassTab onClose={close} /> : !ready ? <Body muted style={{ marginVertical: 14 }}>{NOT_READY_TEXT.payments}</Body> : tab === 'Paga' ? (
         flow?.step === 'scan' ? (
           <>
             <QrScanner onCode={onCode} onClose={() => setFlow(null)} />

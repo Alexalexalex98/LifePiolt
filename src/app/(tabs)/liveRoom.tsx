@@ -24,6 +24,8 @@ import {
   can, countdownLabel, liveKey, modeFor, networkAdvice, pinnedComment, roomTiming, startReminder, summarize,
   type LiveComment, type LiveKind, type LiveSummary, type Participant,
 } from '@/lib/liveRoom';
+import { NotReady } from '@/components/NotReady';
+import { canUse } from '@/lib/ready';
 import { useApp } from '@/store/app';
 import { useLive } from '@/store/live';
 import { toast } from '@/store/toast';
@@ -54,6 +56,8 @@ function useNetType(): string | null {
 /** Colloquio di lavoro (1-a-1, chiama l'azienda) o stanza standard di seminari e servizi. */
 export default function LiveRoom() {
   const q = useLocalSearchParams<{ kind?: string; ref?: string; title?: string }>();
+  const demo = useApp((a) => a.demo);
+  if (!canUse('live', demo)) return <NotReady service="live" />;
   if (q.kind === 'interview') return <InterviewRoom appId={String(q.ref ?? '')} title={String(q.title ?? 'Colloquio')} />;
   return <StandardLiveRoom />;
 }

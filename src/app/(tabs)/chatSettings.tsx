@@ -50,7 +50,7 @@ export default function ChatSettings() {
         ))}
       </Card>
       <View style={{ height: 6 }} />
-      <Body small muted>I messaggi sono salvati solo su questo dispositivo. Finché non è collegato un server di messaggistica, i messaggi non vengono recapitati ad altre persone e le conferme di consegna/lettura sono simulate solo in modalità demo.</Body>
+      <Body small muted>Con gli amici collegati testi, foto e file passano dal nostro server e per ora non sono cifrati da un capo all'altro. Posizione, sondaggi e gruppi restano su questo telefono. Nella demo consegna e lettura sono simulate.</Body>
     </Page>
   );
 }
