@@ -39,3 +39,6 @@ test('frasi più lunghe con altre parole: vince la voce con più parole in comun
   assert.equal(matchFaq('dove vedo chi ha pagato il mio seminario').faq.page, 'seminarPage');
   assert.equal(matchFaq('scusa dove posso trovare tutti i post che ho salvato').faq.page, 'savedPosts');
 });
+test('garanzie: Theia sa dove sono', () => {
+  for (const q of ['dove vedo le garanzie?', 'come aggiungo una garanzia', 'quando scade la garanzia del frigorifero']) assert.equal(matchFaq(q)?.faq.page, 'warranties', q);
+});

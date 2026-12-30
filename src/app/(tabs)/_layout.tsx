@@ -40,7 +40,7 @@ export default function TabsLayout() {
 
   /* via i file e le foto finti di prova rimasti sul telefono */
   useEffect(() => { useLife.setState((st) => (st.drive.some(isFakeDriveFile) ? { drive: st.drive.filter((f) => !isFakeDriveFile(f)) } : st)); }, []);
-  useEffect(() => { ensureSampleShops(); ensureSampleParticipants(useApp.getState().account.name, useApp.getState().demo); ensureSampleRecordings(useApp.getState().account.name, useApp.getState().demo); settleIdeas(); settleEscrow(); }, []);
+  useEffect(() => { ensureSampleShops(useApp.getState().demo); ensureSampleParticipants(useApp.getState().account.name, useApp.getState().demo); ensureSampleRecordings(useApp.getState().account.name, useApp.getState().demo); settleIdeas(); settleEscrow(); }, []);
   useEffect(() => {
     setBadges({ msg: unreadMessages(me), notif: notifications.filter((n) => !n.read).length });
   }, [me, chats, messages, notifications, setBadges]);

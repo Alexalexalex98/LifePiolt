@@ -4,7 +4,8 @@ import type { IncomeModel, PaymentPlan, SaveGoal } from '@/lib/monthPlan';
 
 import { persisted } from './persist';
 
-export type ExtraFixed = { id: string; name: string; amount: number };
+/** keep: contala anche se somiglia a una spesa dell'estratto */
+export type ExtraFixed = { id: string; name: string; amount: number; keep?: boolean };
 /** Piano del mese: entrata prevista, spese fisse aggiunte a mano, obiettivi di risparmio, dilazioni di fatture grosse e risposte dell'utente alle domande. */
 type State = {
   income: IncomeModel | null;

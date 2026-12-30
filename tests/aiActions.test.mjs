@@ -99,7 +99,8 @@ test('giroconti ricorrenti: stesso conto o contanti, non conti diversi', () => {
   assert.notEqual(transferSource('Giro da Mario', p), transferSource('Giro da Anna', p));
 });
 
-import { estimateIncome, spreadOver, monthsNeeded, buildMonthPlan, detectLumpy, detectDuplicates, matchRefunds, findSavingsMove, goalMonthly } from '../src/lib/monthPlan.ts';
+import { payeeKey } from '../src/lib/statementAnalysis.ts';
+import { estimateIncome, spreadOver, monthsNeeded, buildMonthPlan, mergeFixed, spentSoFar, detectLumpy, detectDuplicates, matchRefunds, findSavingsMove, goalMonthly } from '../src/lib/monthPlan.ts';
 test('entrata prevista: fissa, a ore con straordinari, a percentuale, manuale vince', () => {
   assert.equal(estimateIncome({ mode: 'fixed', amount: 4200 }).total, 4200);
   assert.equal(estimateIncome({ mode: 'hourly', hours: 160, rate: 30, overtimeHours: 10, overtimeRate: 40 }).total, 5200);
@@ -116,6 +117,25 @@ test('piano del mese: entrata - fisse - da parte = da vivere', () => {
   const p = buildMonthPlan({ ym: '2026-11', income: { mode: 'fixed', amount: 4000 }, fixed: [{ label: 'Affitto', amount: 1900 }, { label: 'Cassa', amount: 500 }], goals: [{ id: 'g', name: 'Vacanza', kind: 'vacation', total: 1200, targetYm: '2027-02' }], plans: [{ id: 'p', name: 'Fattura', total: 600, startYm: '2026-11', months: 3 }], daysLeft: 30 });
   assert.equal(p.fixedTotal, 2400); assert.equal(p.setAsideTotal, 500); assert.equal(p.free, 1100); assert.equal(p.status, 'ok');
   assert.equal(goalMonthly({ id: 'g', name: 'v', kind: 'vacation', total: 1200, targetYm: '2027-02' }, '2026-11'), 300);
+});
+test('spese fisse: la stessa spesa scritta a mano e trovata nell\'estratto conta una volta', () => {
+  const st = [{ name: 'Affitto: S.Immo Sa', key: 's.immo sa', cls: 'Affitto', monthly: 1905 }, { name: 'Cassa malati e assicurazioni: Css', key: 'css', cls: 'Cassa malati e assicurazioni', monthly: 505.95 }, { name: 'Abbonamenti: Netflix', key: 'netflix', cls: 'Abbonamenti', monthly: 20 }, { name: 'Abbonamenti: Activ Fitness', key: 'activ fitness', cls: 'Abbonamenti', monthly: 69 }];
+  const man = (name, amount, keep) => ({ id: name, name, amount, ...(keep ? { keep } : {}) });
+  const dup = (...a) => Object.keys(mergeFixed(st, a).duplicates);
+  assert.deepEqual(dup(man('Affitto', 1900), man('Cassa malati', 480), man('Netflix', 18), man('Palestra', 70)), ['Affitto', 'Cassa malati', 'Netflix', 'Palestra']);
+  // spese diverse dello stesso tipo: si contano tutte e due
+  assert.deepEqual(dup(man('Affitto garage', 120), man('Assicurazione auto', 90), man('Spotify', 20), man('Asilo', 1905)), []);
+  assert.deepEqual(dup(man('Affitto', 1900, true)), []);
+  const total = mergeFixed(st, [man('Affitto', 1900), man('Asilo', 300)]).lines.reduce((a, x) => a + x.amount, 0);
+  assert.equal(Math.round(total * 100) / 100, 2799.95);
+});
+test('piano del mese: al giorno toglie ciò che è già stato speso, senza contare due volte le fisse', () => {
+  const rows = [{ date: '2026-11-01', label: 'Pagamento S.Immo SA', amount: -1905 }, { date: '2026-11-03', label: 'Acquisto Coop Lugano', amount: -200 }, { date: '2026-11-04', label: 'Pagamento Asilo Girasole', amount: -300 }, { date: '2026-11-05', label: 'Giroconto risparmio', amount: -500 }, { date: '2026-10-30', label: 'Acquisto Coop Lugano', amount: -99 }, { date: '2026-11-25', label: 'Acquisto Migros', amount: -40 }];
+  const statement = [{ name: 'Affitto', key: payeeKey('Pagamento S.Immo SA'), cls: 'Affitto', monthly: 1905 }];
+  const spent = spentSoFar(rows, { ym: '2026-11', today: '2026-11-15', statement, manual: [{ id: 'a', name: 'Asilo', amount: 300 }], plans: [] });
+  assert.equal(spent, 200);
+  const p = buildMonthPlan({ ym: '2026-11', income: { mode: 'fixed', amount: 4000 }, fixed: [{ label: 'Affitto', amount: 2000 }], goals: [], plans: [], daysLeft: 10, spent });
+  assert.equal(p.free, 2000); assert.equal(p.left, 1800); assert.equal(p.perDay, 180);
 });
 test('fattura troppo alta, doppi addebiti, rimborsi, spostamento risparmi', () => {
   const rows = [{ date: '2026-07-01', label: 'Axa', amount: -100 }, { date: '2026-08-01', label: 'Axa', amount: -100 }, { date: '2026-09-01', label: 'Axa', amount: -100 }, { date: '2026-10-01', label: 'Axa', amount: -900 }];

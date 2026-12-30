@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as C from '../src/lib/profile/card.ts';
@@ -89,4 +90,8 @@ test('editor stile Canva: livelli, duplicati, allineamento, scala, rotazione', a
   const es = clean.front.els;
   assert.equal(es[0].rot, 180); assert.equal(es[0].op, 0.1);
   assert.equal(es[1].rot, 30); assert.equal(es[1].op, 0.5);
+});
+test('nessuna foto di una persona vera è inclusa nel codice come foto predefinita', () => {
+  const src = readFileSync(new URL('../src/lib/embeddedAssets.ts', import.meta.url), 'utf8');
+  assert.ok(!/data:image\/jpe?g/.test(src));
 });

@@ -7,7 +7,7 @@ La pagina `lifepilot.html` apre la vera app (esportata per il web) in `lifepilot
 2. in `src/lib/aiServer.ts` svuotare gli indirizzi dei server: la prova non deve chiamare niente fuori;
 3. in `app.json`, `expo.experiments.baseUrl` = `/lifepilot-app`;
 4. `NODE_ENV=production npx expo export -p web --output-dir demo-web2`, senza variabili `EXPO_PUBLIC_*`;
-5. `python3 pulisci.py` (toglie la foto profilo incorporata e azzera i dati a ogni apertura);
+5. `python3 pulisci.py` (azzera i dati a ogni apertura);
 6. `python3 lingue.py demo-web2` (restano italiano e inglese), dando poi un nome nuovo al file `__common`;
 7. copiare in `lifepilot-app/` solo `index.html`, `favicon.ico`, `_expo` e `assets`.
 

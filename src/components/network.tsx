@@ -1,4 +1,4 @@
-import { DEFAULT_USER_PHOTO, LOGO, LP_ICON_B, LP_ICON_W } from '@/lib/embeddedAssets';
+import { LOGO, LP_ICON_B, LP_ICON_W } from '@/lib/embeddedAssets';
 import { buildRef } from '@/lib/notifyLinks';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView } from 'expo-video';

@@ -1,4 +1,4 @@
-import { DEFAULT_USER_PHOTO, LOGO, LP_ICON_B, LP_ICON_W } from '@/lib/embeddedAssets';
+import { LOGO, LP_ICON_B, LP_ICON_W } from '@/lib/embeddedAssets';
 import { useState } from 'react';
 import { Mascot } from '@/components/mascot/Mascot';
 import { Image, View } from 'react-native';

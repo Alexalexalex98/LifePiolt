@@ -1,5 +1,5 @@
 import type { ComponentRef } from 'react';
-import { DEFAULT_USER_PHOTO, LOGO, LP_ICON_B, LP_ICON_W } from '@/lib/embeddedAssets';
+import { LOGO, LP_ICON_B, LP_ICON_W } from '@/lib/embeddedAssets';
 import { onPageRefresh } from '@/lib/pageRefresh';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -504,19 +504,18 @@ export function TabRow({ options, value, onChange }: { options: string[]; value:
   );
 }
 
-/** La foto della persona (la sua, scelta dal profilo; altrimenti quella predefinita) compare ovunque il suo nome ha un avatar. */
-const DEFAULT_PHOTO = DEFAULT_USER_PHOTO;
+/** La foto della persona (la sua, scelta dal profilo; altrimenti il cerchio con l'iniziale: mai la foto di qualcun altro) compare ovunque il suo nome ha un avatar. */
 export function Avatar({ name, size = 30, uri }: { name: string; size?: number; uri?: any }) {
   const me = useApp((a) => a.account.name);
   const photo = useApp((a) => a.account.photo);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => { setFailed(false); setLoaded(false); }, [photo, uri]);
-  /* se la foto scelta non compare entro 2,5 secondi (file sparito o illeggibile, senza errore) si usa quella predefinita */
+  /* se la foto scelta non compare entro 2,5 secondi (file sparito o illeggibile, senza errore) resta l'iniziale */
   useEffect(() => { if (loaded || failed || !photo || uri) return; const h = setTimeout(() => setFailed(true), 2500); return () => clearTimeout(h); }, [loaded, failed, photo, uri]);
-  // se la foto scelta non si carica più (file temporaneo sparito) si ripiega su quella predefinita o sulle iniziali
+  // se la foto scelta non si carica più (file temporaneo sparito) resta l'iniziale
   const mine = !!name && name === me;
-  const src = !failed ? (uri ?? (mine ? (photo ? { uri: photo } : DEFAULT_PHOTO) : undefined)) : (mine ? DEFAULT_PHOTO : undefined);
+  const src = failed ? undefined : (uri ?? (mine && photo ? { uri: photo } : undefined));
   const hash = Math.abs([...name].reduce((h, c) => ((h << 5) - h + c.charCodeAt(0)) | 0, 0)) % 360;
   // sotto c'è sempre il cerchio con l'iniziale: se la foto non si carica (o sta ancora caricando) non resta mai un buco vuoto
   return (

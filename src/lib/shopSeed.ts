@@ -21,9 +21,14 @@ export function sampleProducts(): Product[] {
   ];
 }
 
-/** Una sola volta per telefono: aggiunge gli annunci di esempio (non tocca quelli già presenti). */
-export function ensureSampleShops(): void {
+/** Solo in demo, una volta: aggiunge gli annunci di esempio. In un account vero i negozi inventati non ci sono, e quelli messi da versioni vecchie si tolgono. */
+export function ensureSampleShops(demo: boolean): void {
   const st = useNet.getState();
+  if (!demo) {
+    const fake = new Set(sampleProducts().map((p) => p.id));
+    if (st.sampleShops || (st.products ?? []).some((p) => fake.has(p.id))) useNet.setState({ products: (st.products ?? []).filter((p) => !fake.has(p.id)), sampleShops: false });
+    return;
+  }
   if (st.sampleShops) return;
   const have = new Set((st.products ?? []).map((p) => p.id));
   useNet.setState({ products: [...(st.products ?? []), ...sampleProducts().filter((p) => !have.has(p.id))], sampleShops: true });

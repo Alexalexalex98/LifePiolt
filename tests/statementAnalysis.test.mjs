@@ -49,3 +49,7 @@ test('regola della media: finestra di mesi e mediana/media aritmetica', () => {
   assert.equal(last3.monthly, 4000);
   assert.equal(last3.months.filter((m) => m.used).length, 3);
 });
+test('la palestra è un abbonamento, non un trasporto', () => {
+  assert.equal(classify('Abbonamento palestra'), 'Abbonamenti'); assert.equal(classify('Pagamento Activ Fitness AG'), 'Abbonamenti');
+  assert.equal(classify('Abbonamento Arcobaleno'), 'Trasporti'); assert.equal(classify('SBB abbonamento generale'), 'Trasporti');
+});

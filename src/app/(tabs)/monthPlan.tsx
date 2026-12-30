@@ -11,11 +11,12 @@ import { useTheme } from '@/hooks/use-theme';
 import { t as tl } from '@/i18n/core';
 import { formatMoney } from '@/i18n/format';
 import { listMovements } from '@/lib/explain';
-import { addMonths, buildMonthPlan, monthsNeeded, spreadOver, type IncomeMode } from '@/lib/monthPlan';
+import { addMonths, buildMonthPlan, mergeFixed, monthsNeeded, spentSoFar, spreadOver, type IncomeMode } from '@/lib/monthPlan';
 import { findPlanChecks } from '@/lib/monthPlanChecks';
 import { staleDays } from '@/lib/statementChecks';
 import { monthName } from '@/lib/vacationPlan';
-import { moveKey } from '@/lib/financeCalc';
+import { moveKey, oneOffTransfers, transferSource } from '@/lib/financeCalc';
+import { payeeKey } from '@/lib/statementAnalysis';
 import { useFin, type StatementInfo } from '@/store/finance';
 import { useMonthPlan } from '@/store/monthPlan';
 import { toast } from '@/store/toast';
@@ -32,6 +33,7 @@ export default function MonthPlan() {
   const info = f.statementInfo;
   const ym = ymNow();
   const today = new Date();
+  const todayIso = today.toISOString().slice(0, 10);
   const daysLeft = Math.max(1, new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - today.getDate() + 1);
   const [fx, setFx] = useState<StatementInfo['fixed'][number] | null>(null);
   const [newFixed, setNewFixed] = useState<{ name: string; amount: string } | null>(null);
@@ -42,11 +44,11 @@ export default function MonthPlan() {
 
   const rows = useMemo(() => listMovements(f.months, () => true).map((r) => ({ date: r.sort, label: r.label, amount: r.amount })), [f.months]);
   const inc = mp.income;
-  const fixedLines = [
-    ...(info?.fixed ?? []).map((x) => ({ label: x.name, amount: x.monthly })),
-    ...mp.extraFixed.map((x) => ({ label: x.name, amount: x.amount })),
-  ];
-  const plan = buildMonthPlan({ ym, income: inc, fixed: fixedLines, goals: mp.goals, plans: mp.plans, daysLeft });
+  const merged = mergeFixed(info?.fixed ?? [], mp.extraFixed);
+  const skip = oneOffTransfers(f.months, f.moveKind ?? {}, (l) => transferSource(l, payeeKey));
+  const live = listMovements(f.months, (x, m) => !skip.has(moveKey(m.label, x as Parameters<typeof moveKey>[1]))).map((r) => ({ date: r.sort, label: r.label, amount: r.amount }));
+  const spent = spentSoFar(live, { ym, today: todayIso, statement: info?.fixed ?? [], manual: mp.extraFixed, plans: mp.plans });
+  const plan = buildMonthPlan({ ym, income: inc, fixed: merged.lines, goals: mp.goals, plans: mp.plans, daysLeft, spent });
   const checks = useMemo(() => findPlanChecks({ rows, monthlyIncome: plan.income.total || info?.salary.monthly || 0, answers: mp.answers, setAside: plan.setAsideTotal, today: today.toISOString().slice(0, 10), savingsHint: mp.savingsAccount, tr: tl }), [rows, plan.income.total, plan.setAsideTotal, mp.answers, mp.savingsAccount]);
   const tone = plan.status === 'ok' ? th.positive : plan.status === 'stretto' ? th.warn : th.danger;
   const verdict = plan.status === 'ok' ? 'Il mese quadra' : plan.status === 'stretto' ? 'Quadra, ma con poco margine' : plan.status === 'in-rosso' ? 'Così non quadra: le uscite superano l\'entrata' : 'Dimmi quanto entra: senza non posso calcolare';
@@ -92,7 +94,9 @@ export default function MonthPlan() {
         <Row><Body style={{ flex: 1 }}>Da mettere da parte</Body><Body bold>{`−${formatMoney(plan.setAsideTotal)}`}</Body></Row>
         <View style={{ height: 1, backgroundColor: th.border, marginVertical: 8 }} />
         <Row><Body bold style={{ flex: 1 }}>Ti restano da vivere</Body><Body bold color={plan.free >= 0 ? th.positive : th.danger}>{formatMoney(plan.free)}</Body></Row>
-        {plan.income.total > 0 ? <Body small muted>{`${tl(verdict)}. ${plan.free > 0 ? tl('Sono circa {0} al giorno per i {1} giorni che restano.', formatMoney(plan.perDay), daysLeft) : ''}`}</Body> : <Body small color={th.warn}>{tl(verdict)}</Body>}
+        {plan.spent > 0 ? <Row><Body style={{ flex: 1 }}>Già speso questo mese</Body><Body bold>{`−${formatMoney(plan.spent)}`}</Body></Row> : null}
+        {plan.spent > 0 ? <Row><Body bold style={{ flex: 1 }}>Ti restano da oggi</Body><Body bold color={plan.left >= 0 ? th.positive : th.danger}>{formatMoney(plan.left)}</Body></Row> : null}
+        {plan.income.total > 0 ? <Body small muted>{`${tl(verdict)}. ${plan.left > 0 ? tl('Sono circa {0} al giorno per i {1} giorni che restano.', formatMoney(plan.perDay), daysLeft) : ''}`}</Body> : <Body small color={th.warn}>{tl(verdict)}</Body>}
         {plan.setAsideTotal > 0 ? (
           <View style={{ marginTop: 8, gap: 6 }}>
             <Body small bold>{`${tl('Appena arriva lo stipendio sposta {0}', formatMoney(plan.setAsideTotal))}${mp.savingsAccount ? ` ${tl('su')} «${mp.savingsAccount}»` : ''}.`}</Body>
@@ -155,7 +159,11 @@ export default function MonthPlan() {
         ))}
         {mp.extraFixed.map((x) => (
           <Row key={x.id} style={{ paddingVertical: 6 }}>
-            <Body style={{ flex: 1, flexShrink: 1 }} numberOfLines={2}>{x.name}</Body>
+            <View style={{ flex: 1, flexShrink: 1 }}>
+              <Body numberOfLines={2}>{x.name}</Body>
+              {merged.duplicates[x.id] ? <Body small color={th.warn}>{tl('È già nell\'estratto come «{0}»: la conto una volta sola.', merged.duplicates[x.id])}</Body> : null}
+              {merged.duplicates[x.id] ? <Btn small ghost title="No, sono due spese diverse" onPress={() => mp.patchExtraFixed(x.id, { keep: true })} /> : null}
+            </View>
             <View style={{ width: 90 }}><Input value={String(x.amount)} onChangeText={(v) => mp.patchExtraFixed(x.id, { amount: num(v) })} keyboardType="numeric" /></View>
             <Btn small ghost danger icon="trash" title="" label="Elimina" onPress={() => mp.delExtraFixed(x.id)} />
           </Row>

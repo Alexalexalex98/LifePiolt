@@ -3,7 +3,7 @@
  * meno le spese fisse (dall'estratto, modificabili), meno i soldi da mettere da parte (obiettivi, dilazioni di fatture grosse).
  * Quello che resta è da vivere. Tutto si può correggere a mano; ciò che l'app non sa, lo chiede.
  */
-import { payeeKey } from './statementAnalysis.ts';
+import { classify, payeeKey, type Cls } from './statementAnalysis.ts';
 
 export type IncomeMode = 'fixed' | 'hourly' | 'commission';
 export type IncomeModel = {
@@ -73,16 +73,61 @@ export function goalMonthly(g: SaveGoal, ym: string): number {
 
 /* ------------------------------------------------------------------ il piano */
 export type PlanLine = { label: string; amount: number };
+
+/* le spese fisse arrivano da due parti (estratto e aggiunte a mano): la stessa spesa va contata una volta sola */
+export type StatementFixed = { name: string; key: string; cls?: string; monthly: number };
+/** `keep`: l'utente ha detto che non è un doppione e va contata comunque */
+export type ManualFixed = { id: string; name: string; amount: number; keep?: boolean };
+const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/** parole che dicono solo il tipo di spesa: non distinguono «Affitto» da «Affitto casa» */
+const GENERIC = new Set('affitto pigione locazione casa appartamento mutuo ipoteca cassa malati malattia assicurazione assicurazioni telefono telefonino cellulare internet energia elettricita corrente luce acqua gas abbonamento abbonamenti bolletta spesa fissa mensile mese altro prestiti prestito leasing tasse imposte trasporti rata pagamento della delle del dei per con sagl gmbh immo'.split(' '));
+const ownWords = (s: string) => plain(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !GENERIC.has(w));
+const HEALTH = /cassa malati|kranken|\bcss\b|concordia|helsana|sanitas|swica|visana|assura|mutuel|atupri|\bkpt\b|sympany|sana24/;
+/** soldi spostati da parte: non sono spese */
+const SAVINGS = /fondo emergenza|risparmi|sparkonto|giroconto/i;
+const GYM = /palestra|fitness|\bgym\b/;
+const ONE_ONLY: Cls[] = ['Affitto', 'Mutuo', 'Telefono e internet', 'Energia e acqua', 'Tasse e imposte'];
+
+function sameExpense(name: string, amount: number, s: StatementFixed): boolean {
+  const mine = ownWords(name), theirs = new Set(ownWords(`${s.name} ${s.key}`));
+  if (mine.some((w) => theirs.has(w))) return true;
+  const a = plain(name), b = plain(`${s.name} ${s.key}`);
+  if (GYM.test(a) || GYM.test(b)) return GYM.test(a) && GYM.test(b);
+  const cls = s.cls ?? classify(s.key);
+  if (cls === 'Altro' || cls === 'Abbonamenti' || classify(name) !== cls) return false;
+  if (HEALTH.test(a) !== HEALTH.test(b) && cls === 'Cassa malati e assicurazioni') return false;
+  if (!mine.length && (ONE_ONLY.includes(cls as Cls) || HEALTH.test(a))) return true;
+  return Math.abs(amount - s.monthly) <= Math.max(1, s.monthly * 0.02);
+}
+/** Unisce le spese fisse dell'estratto e quelle scritte a mano. I doppioni non si cancellano: restano in elenco, ma non si sommano. */
+export function mergeFixed(statement: StatementFixed[], manual: ManualFixed[]): { lines: PlanLine[]; duplicates: Record<string, string> } {
+  const duplicates: Record<string, string> = {};
+  for (const m of manual) { const hit = m.keep ? undefined : statement.find((s) => sameExpense(m.name, m.amount, s)); if (hit) duplicates[m.id] = hit.name; }
+  return { duplicates, lines: [...statement.map((s) => ({ label: s.name, amount: s.monthly })), ...manual.filter((m) => !duplicates[m.id]).map((m) => ({ label: m.name, amount: m.amount }))] };
+}
+/** Spese di tutti i giorni già fatte nel mese: senza le fisse, le rate e i soldi messi da parte, che il piano ha già tolto. */
+export function spentSoFar(rows: Row[], a: { ym: string; today: string; statement: StatementFixed[]; manual: ManualFixed[]; plans: PaymentPlan[] }): number {
+  const fixedKeys = new Set(a.statement.map((s) => s.key));
+  const planned = [...a.manual.map((m) => ({ name: m.name, amount: m.amount })), ...a.plans.map((p) => ({ name: p.name, amount: planInstallment(p, a.ym) }))];
+  const out = rows.filter((r) => r.amount < 0 && r.date.startsWith(a.ym) && r.date <= a.today).filter((r) => {
+    const key = payeeKey(r.label);
+    if (fixedKeys.has(key) || SAVINGS.test(r.label)) return false;
+    return !planned.some((p) => sameExpense(p.name, p.amount, { name: r.label, key, monthly: -r.amount }));
+  });
+  return r2(-out.reduce((s, r) => s + r.amount, 0));
+}
 export type MonthPlan = {
   income: IncomeEstimate;
   fixed: PlanLine[]; fixedTotal: number;
   setAside: PlanLine[]; setAsideTotal: number;
   /** quello che resta da vivere nel mese, dopo spese fisse e soldi da mettere da parte */
   free: number;
+  /** già speso nel mese (spese non fisse) e quanto resta ancora da oggi */
+  spent: number; left: number;
   perDay: number;
   status: 'ok' | 'stretto' | 'in-rosso' | 'senza-entrata';
 };
-export function buildMonthPlan(a: { ym: string; income: IncomeModel | null; fixed: PlanLine[]; goals: SaveGoal[]; plans: PaymentPlan[]; daysLeft: number }): MonthPlan {
+export function buildMonthPlan(a: { ym: string; income: IncomeModel | null; fixed: PlanLine[]; goals: SaveGoal[]; plans: PaymentPlan[]; daysLeft: number; spent?: number }): MonthPlan {
   const income = estimateIncome(a.income);
   const fixed = a.fixed.filter((x) => x.amount > 0);
   const setAside: PlanLine[] = [
@@ -91,8 +136,9 @@ export function buildMonthPlan(a: { ym: string; income: IncomeModel | null; fixe
   ].filter((x) => x.amount > 0);
   const fixedTotal = r2(fixed.reduce((s, x) => s + x.amount, 0)), setAsideTotal = r2(setAside.reduce((s, x) => s + x.amount, 0));
   const free = r2(income.total - fixedTotal - setAsideTotal);
+  const spent = r2(Math.max(0, a.spent ?? 0)), left = r2(free - spent);
   const status = income.total <= 0 ? 'senza-entrata' : free < 0 ? 'in-rosso' : free < income.total * 0.1 ? 'stretto' : 'ok';
-  return { income, fixed, fixedTotal, setAside, setAsideTotal, free, perDay: a.daysLeft > 0 ? r2(free / a.daysLeft) : 0, status };
+  return { income, fixed, fixedTotal, setAside, setAsideTotal, free, spent, left, perDay: a.daysLeft > 0 ? r2(left / a.daysLeft) : 0, status };
 }
 
 /* ------------------------------------------------------------------ cose da chiedere all'utente */
