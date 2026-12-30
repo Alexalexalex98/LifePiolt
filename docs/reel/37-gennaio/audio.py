@@ -1,0 +1,15 @@
+# musica e suoni: la voce resta intera, spostata di 0,1 s
+import sys,json;sys.dont_write_bytecode=True;sys.path.insert(0,'/home/user/lifepiolt/docs/reel/kit-mano')
+import synth as s,numpy as np,wave,subprocess
+D=46.4;s.init(D)
+x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','voce/enea.mp3','-f','f32le','-ac','1','-ar','44100','-'],capture_output=True).stdout,np.float32).astype(float)
+v=np.zeros(s.N);v[4410:4410+len(x)]=x
+w=wave.open('voce/voce.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(44100);w.writeframes((v/np.abs(v).max()*.9*32767).astype('<i2').tobytes());w.close()
+ch=[(57,60,64,69),(53,57,60,65),(48,55,60,64),(55,59,62,67)]
+s.music(2.5,40.8,104,ch,[(2.4,12.45)]);s.music(40.85,D-1,104,ch,[(39.85,D)])
+for i in range(20):s.add(s.S,s.pop(900-28*i),.3+i*.08,.10+.004*i,(-1)**i*.3)
+s.add(s.S,s.boom(),1.95,.6)
+for t,k,g in json.load(open('suoni.json')):
+  y={'via':lambda:s.whoosh(.5),'tocco':lambda:s.pop(620),'colpo':lambda:s.pop(210),'tic':lambda:s.pop(1100),'nota':lambda:s.bell(880)}[k]()
+  s.add(s.S,y,t,{'via':.34,'tocco':.5,'colpo':.6,'tic':.18,'nota':.16}[k]*g)
+s.finish('voce/voce.wav','a.wav')

@@ -1,0 +1,5 @@
+const {chromium}=require('/opt/node-tools/node_modules/playwright');(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const mk=async()=>{const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+__dirname+'/v/index.html');await p.evaluate(async()=>{await Promise.all([...document.fonts].map(f=>f.load()));await Promise.all(['f0','f1','f2','f3','feb','lista','piano'].map(n=>{const i=new Image();i.src=n+'.png';return i.decode()}));for(let k=0;k<DUR;k+=.5)render(k)});return p};
+const [,,m,...a]=process.argv;if(m=='t'){const p=await mk();for(const t of a){await p.evaluate(t=>render(t),+t);await p.screenshot({path:`p/${t}.jpg`,type:'jpeg',quality:88})}}
+else if(m=='suoni'){const p=await mk();require('fs').writeFileSync('suoni.json',JSON.stringify(await p.evaluate(()=>SUONI)))}
+else{const [da,fa]=a.map(Number);const p=await mk();for(let i=da;i<fa;i++){await p.evaluate(t=>render(t),i/30);await p.screenshot({path:`fr/${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:93})}}
+await b.close()})()
